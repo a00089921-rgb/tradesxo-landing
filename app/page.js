@@ -15,8 +15,8 @@ export default function HomePage() {
           </nav>
 
           <div className="header-actions">
-            <a href="#pricing" className="btn btn-ghost">Login</a>
-            <a href="#pricing" className="btn btn-primary">Open Account</a>
+            <a href="/login" className="btn btn-ghost">Login</a>
+            <a href="/open-account" className="btn btn-primary">Open Account</a>
           </div>
         </div>
       </header>
@@ -35,7 +35,7 @@ export default function HomePage() {
                 Execute across equities, F&amp;O, commodities, and global indices from one fast, transparent platform.
               </p>
               <div className="hero-btns">
-                <a href="#pricing" className="btn btn-white">Open Free Account</a>
+                <a href="/open-account" className="btn btn-white">Open Free Account</a>
                 <a href="#features" className="btn btn-outline-white">Explore Platform</a>
               </div>
             </div>
@@ -161,8 +161,8 @@ export default function HomePage() {
               <a href="#markets">Markets</a>
               <a href="#pricing">Pricing</a>
               <a href="#features">Platforms</a>
-              <a href="#">Terms</a>
-              <a href="#">Privacy</a>
+              <a href="/login">Client Login</a>
+              <a href="/admin/login">Admin Panel</a>
             </div>
           </div>
           <div className="footer-bottom">
