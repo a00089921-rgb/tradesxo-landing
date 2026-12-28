@@ -3,129 +3,536 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradesXO — Smart Trading Platform</title>
+  <title>TradesXO — Trade Every Market</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0b0f19;
-      color: #f1f5f9;
-      line-height: 1.6;
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f4f4;
+      --brand-deep: #0f2f63;
+      --brand: #2563c9;
+      --brand-light: #5790e6;
+      --ink: #0a0a0a;
+      --ink-soft: #565d6d;
+      --hairline: #e6e8ec;
+      --green: #22c55e;
     }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Onest', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      letter-spacing: -0.005em;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* Shell & Container */
+    .shell { max-width: 1440px; margin: 0 auto; padding: 0 16px; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 20px 8%;
-      border-bottom: 1px solid #1e293b;
+      padding: 20px 24px;
+      max-width: 1440px;
+      margin: 0 auto;
     }
-    .logo {
-      font-size: 1.5rem;
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       font-weight: 700;
-      color: #38bdf8;
-      letter-spacing: 0.5px;
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-deep);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
     }
     nav a {
-      color: #cbd5e1;
-      text-decoration: none;
-      margin-left: 24px;
       font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--ink);
+      transition: color 0.2s;
     }
-    nav a:hover { color: #38bdf8; }
+    nav a:hover { color: var(--brand); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .login-link {
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .pill-navy { background: var(--brand-deep); color: #ffffff; }
+    .pill-navy:hover { background: var(--brand); }
+    .pill-light { background: #ffffff; color: var(--brand-deep); }
+    .pill-light:hover { background: var(--brand-light); color: #ffffff; }
+    .pill-outline-white {
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      background: transparent;
+    }
+    .pill-outline-white:hover {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Hero */
     .hero {
-      text-align: center;
-      padding: 100px 8% 80px;
-      max-width: 820px;
-      margin: 0 auto;
+      background: radial-gradient(circle at 80% 25%, #1c4c9c 0%, var(--brand-deep) 65%);
+      color: #ffffff;
+      border-radius: 28px;
+      padding: 72px 56px 56px;
+      min-height: 580px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
     }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 18px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-light);
+    }
+    .eyebrow-dark { color: var(--brand); }
+    .eyebrow-dark::before { background: var(--brand); }
+
     .hero h1 {
-      font-size: 3rem;
-      font-weight: 800;
-      margin-bottom: 20px;
-      background: linear-gradient(90deg, #38bdf8, #818cf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero p {
-      font-size: 1.15rem;
-      color: #94a3b8;
+      font-size: clamp(2.8rem, 6.2vw, 5.4rem);
+      font-weight: 500;
+      line-height: 0.94;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+      max-width: 820px;
       margin-bottom: 36px;
     }
-    .btn {
-      display: inline-block;
-      padding: 14px 32px;
-      background: #38bdf8;
-      color: #0b0f19;
-      font-weight: 600;
-      border-radius: 8px;
-      text-decoration: none;
-      transition: background 0.2s;
+    .hero-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 32px;
+      flex-wrap: wrap;
     }
-    .btn:hover { background: #7dd3fc; }
-    .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 24px;
-      padding: 40px 8% 80px;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-    .card {
-      background: #111827;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 28px;
-    }
-    .card h3 {
-      color: #38bdf8;
-      margin-bottom: 10px;
+    .hero-copy { max-width: 480px; }
+    .hero-copy h2 {
       font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
     }
-    .card p {
-      color: #94a3b8;
+    .hero-copy p {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 1rem;
+      margin-bottom: 24px;
+    }
+    .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .hero-widgets {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 18px 22px;
+      min-width: 210px;
+    }
+    .glass-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 6px;
+    }
+    .glass-value {
+      font-size: 1.45rem;
+      font-weight: 600;
+    }
+    .glass-sub {
+      font-size: 0.85rem;
+      color: var(--green);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* Sections */
+    .section { padding: 84px 0; }
+    .section-tint { background: var(--surface); }
+    .section-title {
+      font-size: clamp(2rem, 3.6vw, 3.1rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+    .section-lead {
+      font-size: 1.1rem;
+      color: var(--ink-soft);
+      max-width: 600px;
+      margin-bottom: 44px;
+    }
+
+    /* Stats Navy Block */
+    .stats-block {
+      background: var(--brand-deep);
+      color: #ffffff;
+      border-radius: 28px;
+      padding: 64px 56px;
+      margin: 24px auto;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 32px;
+      margin-top: 36px;
+      padding-top: 36px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .stat-num {
+      font-size: clamp(2.4rem, 4vw, 3.6rem);
+      font-weight: 500;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-label {
+      color: rgba(255, 255, 255, 0.78);
       font-size: 0.95rem;
     }
+
+    /* Pricing Grid */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .plan-card {
+      background: #ffffff;
+      border: 1px solid var(--hairline);
+      border-radius: 22px;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .plan-card.featured {
+      background: var(--brand-deep);
+      border-color: var(--brand-deep);
+      color: #ffffff;
+    }
+    .plan-name {
+      font-size: 1.25rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .plan-price {
+      font-size: 2.4rem;
+      font-weight: 600;
+      color: var(--brand);
+      margin-bottom: 12px;
+    }
+    .plan-card.featured .plan-price { color: var(--brand-light); }
+    .plan-desc {
+      font-size: 0.95rem;
+      color: var(--ink-soft);
+      margin-bottom: 24px;
+    }
+    .plan-card.featured .plan-desc { color: rgba(255, 255, 255, 0.8); }
+    .plan-list {
+      list-style: none;
+      margin-bottom: 28px;
+      font-size: 0.92rem;
+    }
+    .plan-list li {
+      padding: 8px 0;
+      border-top: 1px solid var(--hairline);
+    }
+    .plan-card.featured .plan-list li {
+      border-top-color: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--bg);
+      border: 1px solid var(--hairline);
+      border-radius: 20px;
+      padding: 32px;
+    }
+    .feature-card h3 {
+      font-size: 1.2rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+      color: var(--brand-deep);
+    }
+    .feature-card p {
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
     footer {
-      text-align: center;
-      padding: 24px;
-      border-top: 1px solid #1e293b;
-      color: #64748b;
-      font-size: 0.9rem;
+      background: var(--brand-deep);
+      color: #ffffff;
+      border-radius: 28px;
+      padding: 56px;
+      margin: 24px auto 16px;
+    }
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+    .footer-links a:hover { color: #ffffff; }
+    .footer-bottom {
+      padding-top: 24px;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.65);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 768px) {
+      nav { display: none; }
+      .hero { padding: 40px 24px; min-height: auto; }
+      .stats-block, footer { padding: 36px 24px; }
     }
   </style>
 </head>
 <body>
+
   <header>
-    <div class="logo">TradesXO</div>
+    <a href="#" class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#0f2f63"/>
+        <path d="M8 21L14 15L18 19L24 11" stroke="#5790e6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 11H24V15" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      TradesXO
+    </a>
     <nav>
-      <a href="#features">Features</a>
-      <a href="#start">Get Started</a>
+      <a href="#markets">Markets</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#features">Platforms</a>
+      <a href="#about">About</a>
     </nav>
+    <div class="nav-actions">
+      <a href="#pricing" class="login-link">Login</a>
+      <a href="#pricing" class="pill pill-navy">Open Account</a>
+    </div>
   </header>
 
-  <section class="hero">
-    <h1>Trade Smarter, Faster, Anywhere</h1>
-    <p>A modern, reliable trading platform built for speed, clarity, and real-time market insights.</p>
-    <a href="#start" class="btn">Get Started Free</a>
-  </section>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Institutional-Grade Trading</div>
+        <h1>Trade Every Market</h1>
+      </div>
+      <div class="hero-bottom">
+        <div class="hero-copy">
+          <h2>Real Capital, Real Control</h2>
+          <p>Execute across equities, F&amp;O, commodities, and global indices from one fast, transparent platform.</p>
+          <div class="hero-ctas">
+            <a href="#pricing" class="pill pill-light">Open Free Account</a>
+            <a href="#features" class="pill pill-outline-white">Explore Platform</a>
+          </div>
+        </div>
+        <div class="hero-widgets">
+          <div class="glass-card">
+            <div class="glass-label">NIFTY 50</div>
+            <div class="glass-value">24,180.45</div>
+            <div class="glass-sub">+0.75% Today</div>
+          </div>
+          <div class="glass-card">
+            <div class="glass-label">Active Community</div>
+            <div class="glass-value">5,000+</div>
+            <div class="glass-sub">Traders on TradesXO</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <section id="features" class="features">
-    <div class="card">
-      <h3>Real-Time Execution</h3>
-      <p>Fast order routing with minimal latency so you never miss a market move.</p>
-    </div>
-    <div class="card">
-      <h3>Secure by Design</h3>
-      <p>Encrypted connections and modern authentication to keep your account safe.</p>
-    </div>
-    <div class="card">
-      <h3>Clean Analytics</h3>
-      <p>Track your portfolio, performance, and trade history in one simple dashboard.</p>
-    </div>
-  </section>
+    <section id="markets" class="stats-block">
+      <div class="eyebrow">By The Numbers</div>
+      <h2 class="section-title">Built for speed and reliability</h2>
+      <div class="stats-grid">
+        <div>
+          <div class="stat-num">0.02s</div>
+          <div class="stat-label">Average order execution speed</div>
+        </div>
+        <div>
+          <div class="stat-num">₹0</div>
+          <div class="stat-label">Account opening &amp; AMC</div>
+        </div>
+        <div>
+          <div class="stat-num">99.98%</div>
+          <div class="stat-label">Platform uptime</div>
+        </div>
+        <div>
+          <div class="stat-num">24/7</div>
+          <div class="stat-label">Dedicated trader support</div>
+        </div>
+      </div>
+    </section>
 
-  <footer>
-    &copy; 2026 TradesXO. All rights reserved.
-  </footer>
+    <section id="pricing" class="section section-tint" style="border-radius: 28px; margin: 24px 0;">
+      <div class="container">
+        <div class="eyebrow eyebrow-dark">Transparent Pricing</div>
+        <h2 class="section-title">Simple plans, zero hidden fees</h2>
+        <p class="section-lead">Choose an account tier built for your trading volume and style.</p>
+        <div class="pricing-grid">
+          <div class="plan-card">
+            <div>
+              <div class="plan-name">Starter</div>
+              <div class="plan-price">₹0</div>
+              <p class="plan-desc">For new traders getting started with delivery &amp; basic charts.</p>
+              <ul class="plan-list">
+                <li>Zero account opening fee</li>
+                <li>Real-time market watch</li>
+                <li>Instant UPI deposits</li>
+              </ul>
+            </div>
+            <a href="#" class="pill pill-navy">Get Started</a>
+          </div>
+
+          <div class="plan-card featured">
+            <div>
+              <div class="plan-name">Active Trader</div>
+              <div class="plan-price">₹20 / order</div>
+              <p class="plan-desc">Flat fee for intraday, F&amp;O, and high-frequency execution.</p>
+              <ul class="plan-list">
+                <li>Ultra-low latency routing</li>
+                <li>Advanced option chain &amp; Greeks</li>
+                <li>Priority margin &amp; support</li>
+              </ul>
+            </div>
+            <a href="#" class="pill pill-light">Open Active Account</a>
+          </div>
+
+          <div class="plan-card">
+            <div>
+              <div class="plan-name">Pro Desk</div>
+              <div class="plan-price">Custom</div>
+              <p class="plan-desc">API access and dedicated relationship manager for desks.</p>
+              <ul class="plan-list">
+                <li>REST &amp; WebSocket APIs</li>
+                <li>Multi-account management</li>
+                <li>Custom reporting &amp; analytics</li>
+              </ul>
+            </div>
+            <a href="#" class="pill pill-navy">Contact Desk</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="eyebrow eyebrow-dark">Trading Toolkit</div>
+        <h2 class="section-title">Everything you need in one place</h2>
+        <p class="section-lead">Clean analytics, fast execution, and institutional-grade security.</p>
+        <div class="features-grid">
+          <div class="feature-card">
+            <h3>Real-Time Execution</h3>
+            <p>Direct order routing with minimal slippage so you never miss a market move.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Secure by Design</h3>
+            <p>256-bit encryption, 2FA protection, and strict session controls for your capital.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Portfolio Analytics</h3>
+            <p>Track P&amp;L, margin utilization, and trade history in one clean dashboard.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer id="about">
+      <div class="footer-top">
+        <div class="brand" style="color: #ffffff;">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#2563c9"/>
+            <path d="M8 21L14 15L18 19L24 11" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          TradesXO
+        </div>
+        <div class="footer-links">
+          <a href="#markets">Markets</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#features">Platforms</a>
+          <a href="#">Terms</a>
+          <a href="#">Privacy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 TradesXO. All rights reserved.</span>
+        <span>Trading involves market risk. Please trade responsibly.</span>
+      </div>
+    </footer>
+  </main>
+
 </body>
 </html>
