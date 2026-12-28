@@ -70,10 +70,24 @@ export default function HomePage() {
             </div>
 
             <div className="ticker-stack">
-              <div className="ticker-card">
-                <div className="ticker-label">NIFTY 50</div>
-                <div className="ticker-val">24,180.45</div>
-                <div className="ticker-up">+0.75% Today</div>
+              <div className="ticker-card ticker-chart-card">
+                <div className="ticker-row">
+                  <div>
+                    <div className="ticker-label">NIFTY 50</div>
+                    <div className="ticker-val">24,180.45</div>
+                    <div className="ticker-up">+0.75% Today</div>
+                  </div>
+                  <svg width="96" height="44" viewBox="0 0 96 44" fill="none" aria-hidden="true">
+                    <path d="M2 36L18 28L30 31L46 18L60 22L78 8L94 4" stroke="#22c55e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M2 36L18 28L30 31L46 18L60 22L78 8L94 4V42H2V36Z" fill="url(#chartGrad)" opacity="0.25" />
+                    <defs>
+                      <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="44" gradientUnits="userSpaceOnUse">
+                        <stop stopColor="#22c55e" />
+                        <stop offset="1" stopColor="#22c55e" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
               </div>
               <div className="ticker-card">
                 <div className="ticker-label">Active Community</div>
