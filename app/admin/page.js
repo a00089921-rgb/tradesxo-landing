@@ -7,6 +7,7 @@ export default function AdminPanelPage() {
   const router = useRouter();
   const [users, setUsers] = useState([]);
   const [tab, setTab] = useState('users');
+  const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const perPage = 5;
@@ -75,15 +76,24 @@ export default function AdminPanelPage() {
 
   return (
     <div className="admin-layout">
-      <aside className="admin-sidebar">
+      <div className="admin-mobile-bar">
         <Link href="/" className="admin-brand">
           <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
         </Link>
+        <button onClick={() => setMenuOpen(!menuOpen)} className="btn btn-ghost" aria-label="Toggle Menu">
+          {menuOpen ? '✕' : '☰'}
+        </button>
+      </div>
+
+      <aside className={`admin-sidebar ${menuOpen ? 'open' : ''}`}>
+        <Link href="/" className="admin-brand desktop-only-brand">
+          <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
+        </Link>
         <nav className="admin-nav">
-          <button onClick={() => setTab('users')} className={`admin-nav-item ${tab === 'users' ? 'active' : ''}`}>
+          <button onClick={() => { setTab('users'); setMenuOpen(false); }} className={`admin-nav-item ${tab === 'users' ? 'active' : ''}`}>
             Registered Users ({users.length})
           </button>
-          <button onClick={() => setTab('create-admin')} className={`admin-nav-item ${tab === 'create-admin' ? 'active' : ''}`}>
+          <button onClick={() => { setTab('create-admin'); setMenuOpen(false); }} className={`admin-nav-item ${tab === 'create-admin' ? 'active' : ''}`}>
             Create Admin
           </button>
           <Link href="/" className="admin-nav-item">View Website</Link>
