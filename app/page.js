@@ -4,8 +4,7 @@ export default function HomePage() {
       <header className="site-header">
         <div className="wrap header-inner">
           <a href="#" className="brand">
-            <img src="/logo.jpg" alt="TradesXO Logo" className="brand-logo" />
-            <span>TradesXO</span>
+            <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
           </a>
 
           <nav className="main-nav">

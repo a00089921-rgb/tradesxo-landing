@@ -59,6 +59,11 @@ a { text-decoration: none; color: inherit; }
   border-radius: 8px;
   object-fit: cover;
 }
+.brand-wordmark {
+  height: 36px;
+  width: auto;
+  display: block;
+}
 .main-nav {
   display: flex;
   align-items: center;
@@ -338,6 +343,7 @@ a { text-decoration: none; color: inherit; }
   .header-inner { height: 60px; }
   .brand { font-size: 0.95rem; gap: 8px; }
   .brand-logo { width: 28px; height: 28px; }
+  .brand-wordmark { height: 28px; }
   .header-actions { gap: 8px; }
   .header-actions .btn { padding: 8px 12px; font-size: 0.76rem; border-radius: 8px; }
 
