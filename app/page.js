@@ -1,4 +1,9 @@
+'use client';
+import { useState } from 'react';
+
 export default function HomePage() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <>
       <header className="site-header">
@@ -14,12 +19,36 @@ export default function HomePage() {
             <a href="#about">About</a>
           </nav>
 
-          <div className="header-actions">
+          <div className="header-actions desktop-actions">
             <a href="/login" className="btn btn-ghost">Login</a>
             <a href="/open-account" className="btn btn-primary">Open Account</a>
           </div>
+
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="btn btn-ghost mobile-menu-btn"
+            aria-label="Toggle Menu"
+          >
+            {menuOpen ? '✕' : '☰'}
+          </button>
         </div>
       </header>
+
+      <aside className={`mobile-drawer ${menuOpen ? 'open' : ''}`}>
+        <div className="mobile-drawer-head">
+          <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
+          <button onClick={() => setMenuOpen(false)} className="btn btn-ghost">✕</button>
+        </div>
+        <nav className="mobile-drawer-nav">
+          <a href="#markets" onClick={() => setMenuOpen(false)}>Markets</a>
+          <a href="#pricing" onClick={() => setMenuOpen(false)}>Pricing</a>
+          <a href="#features" onClick={() => setMenuOpen(false)}>Platforms</a>
+          <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
+          <hr style={{ borderColor: '#e2e8f0', margin: '8px 0' }} />
+          <a href="/login" className="btn btn-ghost" style={{ width: '100%' }}>Login</a>
+          <a href="/open-account" className="btn btn-primary" style={{ width: '100%' }}>Open Account</a>
+        </nav>
+      </aside>
 
       <main>
         <section className="hero-section">
