@@ -301,6 +301,19 @@ a { text-decoration: none; color: inherit; }
 .feature-card p { font-size: 0.92rem; color: var(--muted); }
 
 /* Footer */
+.footer-brand-pill {
+  background: #ffffff;
+  padding: 4px 14px;
+  border-radius: 12px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+}
+.footer-brand-pill .brand-wordmark {
+  height: 88px;
+  margin-left: -8px;
+}
 .site-footer {
   background: var(--navy-dark);
   color: #ffffff;

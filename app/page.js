@@ -153,9 +153,8 @@ export default function HomePage() {
       <footer id="about" className="site-footer">
         <div className="wrap">
           <div className="footer-top">
-            <div className="brand" style={{ color: '#ffffff' }}>
-              <img src="/logo.jpg" alt="TradesXO Logo" className="brand-logo" />
-              <span>TradesXO</span>
+            <div className="footer-brand-pill">
+              <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
             </div>
             <div className="footer-links">
               <a href="#markets">Markets</a>
