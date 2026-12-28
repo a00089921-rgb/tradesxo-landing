@@ -67,6 +67,9 @@ export default function AdminPanelPage() {
         <h1 className="auth-title">Admin Panel — Registered Accounts ({users.length})</h1>
 
         <div className="admin-users-list">
+          {users.length === 0 && (
+            <p style={{ color: 'var(--muted)', fontSize: '0.92rem' }}>No registered users yet.</p>
+          )}
           {users.map((u) => (
             <div key={u._id} className="admin-user-card">
               <div className="admin-user-head">

@@ -40,18 +40,18 @@ export default function AdminLoginPage() {
         </div>
 
         <h1 className="auth-title">Admin Panel Login</h1>
-        <p className="auth-sub">Default Admin ID: <b>TXOADMIN</b> / Password: <b>Admin@123</b></p>
+        <p className="auth-sub">Sign in with your Admin ID and password.</p>
 
         {error && <div className="alert-error">{error}</div>}
 
         <form onSubmit={handleSubmit} className="form-grid">
           <label className="field">
             <span>Admin ID</span>
-            <input required placeholder="TXOADMIN" value={adminId} onChange={(e) => setAdminId(e.target.value)} />
+            <input required placeholder="Enter Admin ID" value={adminId} onChange={(e) => setAdminId(e.target.value)} />
           </label>
           <label className="field">
             <span>Password</span>
-            <input required type="password" placeholder="Admin@123" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <input required type="password" placeholder="Enter password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
           <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: '14px' }}>
             {loading ? 'Signing In...' : 'Login to Admin Panel'}
