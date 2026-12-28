@@ -376,8 +376,8 @@ a { text-decoration: none; color: inherit; }
   align-items: center;
 }
 .auth-card .brand-wordmark {
-  height: 84px;
-  margin: -16px 0;
+  height: 180px;
+  margin: -42px 0 -42px -12px;
 }
 .auth-card {
   width: 100%;
