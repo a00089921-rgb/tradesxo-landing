@@ -733,3 +733,16 @@ a { text-decoration: none; color: inherit; }
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+.doc-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 120px;
+}
+.doc-box span { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.doc-box small { font-size: 0.8rem; color: #94a3b8; }

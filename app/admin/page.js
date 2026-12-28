@@ -188,13 +188,20 @@ export default function AdminPanelPage() {
                     <div><span>Registered</span><strong>{selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleString() : '-'}</strong></div>
                   </div>
 
-                  {(selectedUser.panImage || selectedUser.aadhaarImage || selectedUser.selfieImage) && (
-                    <div className="admin-docs" style={{ marginTop: 16 }}>
-                      {selectedUser.panImage && <img src={selectedUser.panImage} alt="PAN" className="doc-thumb-lg" />}
-                      {selectedUser.aadhaarImage && <img src={selectedUser.aadhaarImage} alt="Aadhaar" className="doc-thumb-lg" />}
-                      {selectedUser.selfieImage && <img src={selectedUser.selfieImage} alt="Selfie" className="doc-thumb-lg" />}
+                  <div className="admin-docs" style={{ marginTop: 16 }}>
+                    <div className="doc-box">
+                      <span>PAN Card Photo</span>
+                      {selectedUser.panImage ? <img src={selectedUser.panImage} alt="PAN" className="doc-thumb-lg" /> : <small>Not Uploaded</small>}
                     </div>
-                  )}
+                    <div className="doc-box">
+                      <span>Aadhaar Photo</span>
+                      {selectedUser.aadhaarImage ? <img src={selectedUser.aadhaarImage} alt="Aadhaar" className="doc-thumb-lg" /> : <small>Not Uploaded</small>}
+                    </div>
+                    <div className="doc-box">
+                      <span>Selfie / Photo</span>
+                      {selectedUser.selfieImage ? <img src={selectedUser.selfieImage} alt="Selfie" className="doc-thumb-lg" /> : <small>Not Uploaded</small>}
+                    </div>
+                  </div>
 
                   <div className="admin-actions" style={{ marginTop: 20 }}>
                     <button onClick={() => { updateStatus(selectedUser._id, 'Verified'); setSelectedUser(null); }} className="btn btn-primary">Verify KYC</button>
