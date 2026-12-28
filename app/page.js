@@ -183,7 +183,6 @@ export default function HomePage() {
         <div className="wrap">
           <div className="footer-grid">
             <div className="footer-col-brand">
-              <div className="footer-brand-name">TradesXO</div>
               <p className="footer-tagline">
                 Institutional-grade execution across equities, F&amp;O, commodities, and global indices.
               </p>
