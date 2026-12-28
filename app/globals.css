@@ -713,3 +713,23 @@ a { text-decoration: none; color: inherit; }
 @media (max-width: 540px) {
   .modal-details-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Spinner Preloader */
+.admin-loader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 48px 0;
+}
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--navy);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

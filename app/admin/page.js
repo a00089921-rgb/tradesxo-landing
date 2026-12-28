@@ -6,6 +6,7 @@ import Link from 'next/link';
 export default function AdminPanelPage() {
   const router = useRouter();
   const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('users');
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
@@ -17,12 +18,16 @@ export default function AdminPanelPage() {
   const [adminMsg, setAdminMsg] = useState('');
 
   const loadUsers = () => {
+    setLoading(true);
     fetch('/api/admin/users')
       .then((r) => {
         if (!r.ok) throw new Error('Unauthorized');
         return r.json();
       })
-      .then((d) => setUsers(d.users || []))
+      .then((d) => {
+        setUsers(d.users || []);
+        setLoading(false);
+      })
       .catch(() => router.push('/admin/login'));
   };
 
@@ -116,7 +121,11 @@ export default function AdminPanelPage() {
               <p style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>Total users: {filtered.length}</p>
             </div>
 
-            {paginated.length === 0 ? (
+            {loading ? (
+              <div className="admin-loader">
+                <div className="spinner" />
+              </div>
+            ) : paginated.length === 0 ? (
               <div className="admin-empty">No registered users found.</div>
             ) : (
               <div className="admin-users-list">
