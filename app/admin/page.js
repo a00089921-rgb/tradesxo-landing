@@ -86,12 +86,12 @@ export default function AdminPanelPage() {
       </div>
 
       <aside className={`admin-sidebar ${menuOpen ? 'open' : ''}`}>
-        <Link href="/" className="admin-brand desktop-only-brand">
+        <Link href="/" className="admin-brand">
           <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
         </Link>
         <nav className="admin-nav">
           <button onClick={() => { setTab('users'); setMenuOpen(false); }} className={`admin-nav-item ${tab === 'users' ? 'active' : ''}`}>
-            Registered Users ({users.length})
+            Registered Users
           </button>
           <button onClick={() => { setTab('create-admin'); setMenuOpen(false); }} className={`admin-nav-item ${tab === 'create-admin' ? 'active' : ''}`}>
             Create Admin
@@ -105,7 +105,6 @@ export default function AdminPanelPage() {
         {tab === 'users' ? (
           <>
             <div className="admin-topbar">
-              <h1 className="admin-heading">Registered Users ({filtered.length})</h1>
               <input
                 type="search"
                 placeholder="Search by Name, User ID, Mobile, Email, PAN..."
@@ -113,6 +112,7 @@ export default function AdminPanelPage() {
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 className="admin-search"
               />
+              <p style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>Total users: {filtered.length}</p>
             </div>
 
             {paginated.length === 0 ? (
