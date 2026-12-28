@@ -1,87 +1,93 @@
 export default function HomePage() {
   return (
     <>
-      <header>
-        <a href="#" className="brand">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect width="32" height="32" rx="9" fill="#0f2f63" />
-            <path d="M8 21L14 15L18 19L24 11" stroke="#5790e6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M20 11H24V15" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          TradesXO
-        </a>
-        <nav>
-          <a href="#markets">Markets</a>
-          <a href="#pricing">Pricing</a>
-          <a href="#features">Platforms</a>
-          <a href="#about">About</a>
-        </nav>
-        <div className="nav-actions">
-          <a href="#pricing" className="login-link">Login</a>
-          <a href="#pricing" className="pill pill-navy">Open Account</a>
+      <header className="site-header">
+        <div className="wrap header-inner">
+          <a href="#" className="brand">
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="36" height="36" rx="10" fill="#0f2f63" />
+              <path d="M9 24L15 18L19.5 22.5L27 13" stroke="#5790e6" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M22 13H27V18" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>TradesXO</span>
+          </a>
+
+          <nav className="main-nav">
+            <a href="#markets">Markets</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#features">Platforms</a>
+            <a href="#about">About</a>
+          </nav>
+
+          <div className="header-actions">
+            <a href="#pricing" className="btn btn-ghost">Login</a>
+            <a href="#pricing" className="btn btn-primary">Open Account</a>
+          </div>
         </div>
       </header>
 
-      <main className="shell">
-        <section className="hero">
-          <div>
-            <div className="eyebrow">Institutional-Grade Trading</div>
-            <h1>Trade Every Market</h1>
-          </div>
-          <div className="hero-bottom">
-            <div className="hero-copy">
-              <h2>Real Capital, Real Control</h2>
-              <p>Execute across equities, F&amp;O, commodities, and global indices from one fast, transparent platform.</p>
-              <div className="hero-ctas">
-                <a href="#pricing" className="pill pill-light">Open Free Account</a>
-                <a href="#features" className="pill pill-outline-white">Explore Platform</a>
+      <main>
+        <section className="hero-section">
+          <div className="wrap hero-grid">
+            <div>
+              <div className="badge">
+                <span className="badge-dot" />
+                Institutional-Grade Trading
+              </div>
+              <h1>Trade Every Market</h1>
+              <div className="hero-sub">Real Capital, Real Control</div>
+              <p className="hero-desc">
+                Execute across equities, F&amp;O, commodities, and global indices from one fast, transparent platform.
+              </p>
+              <div className="hero-btns">
+                <a href="#pricing" className="btn btn-white">Open Free Account</a>
+                <a href="#features" className="btn btn-outline-white">Explore Platform</a>
               </div>
             </div>
-            <div className="hero-widgets">
-              <div className="glass-card">
-                <div className="glass-label">NIFTY 50</div>
-                <div className="glass-value">24,180.45</div>
-                <div className="glass-sub">+0.75% Today</div>
+
+            <div className="ticker-stack">
+              <div className="ticker-card">
+                <div className="ticker-label">NIFTY 50</div>
+                <div className="ticker-val">24,180.45</div>
+                <div className="ticker-up">+0.75% Today</div>
               </div>
-              <div className="glass-card">
-                <div className="glass-label">Active Community</div>
-                <div className="glass-value">5,000+</div>
-                <div className="glass-sub">Traders on TradesXO</div>
+              <div className="ticker-card">
+                <div className="ticker-label">Active Community</div>
+                <div className="ticker-val">5,000+</div>
+                <div className="ticker-up">Traders on TradesXO</div>
               </div>
             </div>
           </div>
         </section>
 
-        <section id="markets" className="stats-block">
-          <div className="eyebrow">By The Numbers</div>
-          <h2 className="section-title">Built for speed and reliability</h2>
-          <div className="stats-grid">
-            <div>
+        <section id="markets" className="stats-section">
+          <div className="wrap stats-grid">
+            <div className="stat-item">
               <div className="stat-num">0.02s</div>
               <div className="stat-label">Average order execution speed</div>
             </div>
-            <div>
+            <div className="stat-item">
               <div className="stat-num">₹0</div>
               <div className="stat-label">Account opening &amp; AMC</div>
             </div>
-            <div>
+            <div className="stat-item">
               <div className="stat-num">99.98%</div>
               <div className="stat-label">Platform uptime</div>
             </div>
-            <div>
+            <div className="stat-item">
               <div className="stat-num">24/7</div>
               <div className="stat-label">Dedicated trader support</div>
             </div>
           </div>
         </section>
 
-        <section id="pricing" className="section section-tint">
-          <div className="container">
-            <div className="eyebrow eyebrow-dark">Transparent Pricing</div>
+        <section id="pricing" className="section">
+          <div className="wrap">
+            <div className="section-eyebrow">Transparent Pricing</div>
             <h2 className="section-title">Simple plans, zero hidden fees</h2>
             <p className="section-lead">Choose an account tier built for your trading volume and style.</p>
             <div className="pricing-grid">
-              <div className="plan-card">
+              <div className="plan">
                 <div>
                   <div className="plan-name">Starter</div>
                   <div className="plan-price">₹0</div>
@@ -92,10 +98,10 @@ export default function HomePage() {
                     <li>Instant UPI deposits</li>
                   </ul>
                 </div>
-                <a href="#" className="pill pill-navy">Get Started</a>
+                <a href="#" className="btn btn-primary">Get Started</a>
               </div>
 
-              <div className="plan-card featured">
+              <div className="plan featured">
                 <div>
                   <div className="plan-name">Active Trader</div>
                   <div className="plan-price">₹20 / order</div>
@@ -106,10 +112,10 @@ export default function HomePage() {
                     <li>Priority margin &amp; support</li>
                   </ul>
                 </div>
-                <a href="#" className="pill pill-light">Open Active Account</a>
+                <a href="#" className="btn btn-white">Open Active Account</a>
               </div>
 
-              <div className="plan-card">
+              <div className="plan">
                 <div>
                   <div className="plan-name">Pro Desk</div>
                   <div className="plan-price">Custom</div>
@@ -120,15 +126,15 @@ export default function HomePage() {
                     <li>Custom reporting &amp; analytics</li>
                   </ul>
                 </div>
-                <a href="#" className="pill pill-navy">Contact Desk</a>
+                <a href="#" className="btn btn-primary">Contact Desk</a>
               </div>
             </div>
           </div>
         </section>
 
-        <section id="features" className="section">
-          <div className="container">
-            <div className="eyebrow eyebrow-dark">Trading Toolkit</div>
+        <section id="features" className="section section-alt">
+          <div className="wrap">
+            <div className="section-eyebrow">Trading Toolkit</div>
             <h2 className="section-title">Everything you need in one place</h2>
             <p className="section-lead">Clean analytics, fast execution, and institutional-grade security.</p>
             <div className="features-grid">
@@ -147,15 +153,18 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+      </main>
 
-        <footer id="about">
+      <footer id="about" className="site-footer">
+        <div className="wrap">
           <div className="footer-top">
             <div className="brand" style={{ color: '#ffffff' }}>
-              <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <rect width="32" height="32" rx="9" fill="#2563c9" />
-                <path d="M8 21L14 15L18 19L24 11" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="36" height="36" rx="10" fill="#2563c9" />
+                <path d="M9 24L15 18L19.5 22.5L27 13" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M22 13H27V18" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              TradesXO
+              <span>TradesXO</span>
             </div>
             <div className="footer-links">
               <a href="#markets">Markets</a>
@@ -169,8 +178,8 @@ export default function HomePage() {
             <span>&copy; 2026 TradesXO. All rights reserved.</span>
             <span>Trading involves market risk. Please trade responsibly.</span>
           </div>
-        </footer>
-      </main>
+        </div>
+      </footer>
     </>
   );
 }
