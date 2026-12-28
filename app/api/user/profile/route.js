@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import bcrypt from 'bcryptjs';
 import { connectDB } from '@/lib/mongodb';
 import { User } from '@/lib/models';
 import { getSession } from '@/lib/auth';
@@ -28,7 +29,9 @@ export async function PUT(req) {
     const allowed = [
       'fullName',
       'email',
+      'mobile',
       'city',
+      'referralCode',
       'panNumber',
       'aadhaarNumber',
       'bankAccount',
@@ -40,6 +43,9 @@ export async function PUT(req) {
     const updates = {};
     for (const key of allowed) {
       if (body[key] !== undefined) updates[key] = body[key];
+    }
+    if (body.newPassword && body.newPassword.length >= 6) {
+      updates.passwordHash = await bcrypt.hash(body.newPassword, 10);
     }
 
     const user = await User.findByIdAndUpdate(session.id, updates, { new: true }).select('-passwordHash');
