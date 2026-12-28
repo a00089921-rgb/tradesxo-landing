@@ -453,8 +453,10 @@ a { text-decoration: none; color: inherit; }
 .form-section-title { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--blue); margin-top: 8px; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--ink); }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--ink); min-width: 0; }
 .field input, .simple-input {
+  width: 100%;
+  min-width: 0;
   padding: 11px 12px;
   border: 1px solid var(--border);
   border-radius: 10px;

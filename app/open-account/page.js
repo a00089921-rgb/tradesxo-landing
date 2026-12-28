@@ -52,16 +52,21 @@ export default function OpenAccountPage() {
   };
 
   return (
-    <div className="auth-shell">
-      <div className="auth-card" style={{ maxWidth: 640 }}>
-        <div className="auth-top">
+    <>
+      <header className="site-header">
+        <div className="wrap header-inner">
           <Link href="/" className="brand">
             <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
           </Link>
-          <Link href="/login" className="btn btn-ghost">Login</Link>
+          <div className="header-actions">
+            <Link href="/login" className="btn btn-ghost">Login</Link>
+          </div>
         </div>
+      </header>
 
-        <h1 className="auth-title">Open Your Trading Account</h1>
+      <div className="auth-shell">
+        <div className="auth-card" style={{ maxWidth: 640 }}>
+          <h1 className="auth-title">Open Your Trading Account</h1>
         <p className="auth-sub">Complete your basic details and KYC documentation to get your TradesXO User ID.</p>
 
         {error && <div className="alert-error">{error}</div>}
@@ -137,5 +142,15 @@ export default function OpenAccountPage() {
         </form>
       </div>
     </div>
+
+      <footer className="site-footer">
+        <div className="wrap">
+          <div className="footer-bottom" style={{ paddingTop: 0 }}>
+            <span>&copy; 2026 TradesXO. All rights reserved.</span>
+            <span>Trading involves market risk. Please trade responsibly.</span>
+          </div>
+        </div>
+      </footer>
+    </>
   );
 }
