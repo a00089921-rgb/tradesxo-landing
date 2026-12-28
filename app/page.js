@@ -181,14 +181,27 @@ export default function HomePage() {
 
       <footer id="about" className="site-footer">
         <div className="wrap">
-          <div className="footer-top">
-            <div className="footer-brand-pill">
-              <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
+          <div className="footer-grid">
+            <div className="footer-col-brand">
+              <div className="footer-brand-name">TradesXO</div>
+              <p className="footer-tagline">
+                Institutional-grade execution across equities, F&amp;O, commodities, and global indices.
+              </p>
             </div>
-            <div className="footer-links">
-              <a href="#markets">Markets</a>
-              <a href="#pricing">Pricing</a>
-              <a href="#features">Platforms</a>
+            <div className="footer-col">
+              <div className="footer-col-title">Markets</div>
+              <a href="#markets">Equities &amp; F&amp;O</a>
+              <a href="#markets">Commodities</a>
+              <a href="#markets">Global Indices</a>
+            </div>
+            <div className="footer-col">
+              <div className="footer-col-title">Platform</div>
+              <a href="#pricing">Pricing Plans</a>
+              <a href="#features">Trading Toolkit</a>
+              <a href="/open-account">Open Account</a>
+            </div>
+            <div className="footer-col">
+              <div className="footer-col-title">Access</div>
               <a href="/login">Client Login</a>
               <a href="/admin/login">Admin Panel</a>
             </div>
