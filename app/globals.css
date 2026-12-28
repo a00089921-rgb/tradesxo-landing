@@ -12,11 +12,12 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: hidden; }
 body {
   background: var(--bg);
   color: var(--ink);
   line-height: 1.6;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 a { text-decoration: none; color: inherit; }
@@ -407,9 +408,9 @@ a { text-decoration: none; color: inherit; }
   .hero-btns { flex-direction: column; }
   .hero-btns .btn { width: 100%; }
 
-  .ticker-stack { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .ticker-card { padding: 14px; }
-  .ticker-val { font-size: 1.2rem; }
+  .ticker-stack { grid-template-columns: 1fr; gap: 10px; }
+  .ticker-card { padding: 16px; min-width: 0; }
+  .ticker-val { font-size: 1.35rem; }
 
   .stats-section { padding: 32px 0; }
   .stat-item { padding: 16px 14px; }
