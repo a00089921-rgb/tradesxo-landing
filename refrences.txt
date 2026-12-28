@@ -1,0 +1,33 @@
+Admin Link- https://admin.hindenburgindia.live/login
+
+User- admin1@gmail.com
+
+Pasword- test12345678
+
+Broker name- Hindenburg India 
+
+Website - www.hindenburgindia.live
+
+Web & IOS- 
+https://hindenburgindia.live/dashboard
+
+
+*Client Login* Credentials:-
+
+User id- 7878787878
+Pass- test@12345678
+
+
+Admin Panel
+
+admin.v7exchanges.com
+I'd: V7EXE
+Pw: Admindemo
+
+
+
+User Panel
+app.v7exchanges.com
+
+I'd: V7DEMO
+Pw: 123456
