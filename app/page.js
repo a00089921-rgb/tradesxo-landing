@@ -4,11 +4,7 @@ export default function HomePage() {
       <header className="site-header">
         <div className="wrap header-inner">
           <a href="#" className="brand">
-            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <rect width="36" height="36" rx="10" fill="#0f2f63" />
-              <path d="M9 24L15 18L19.5 22.5L27 13" stroke="#5790e6" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M22 13H27V18" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <img src="/logo.jpg" alt="TradesXO Logo" className="brand-logo" />
             <span>TradesXO</span>
           </a>
 
@@ -159,11 +155,7 @@ export default function HomePage() {
         <div className="wrap">
           <div className="footer-top">
             <div className="brand" style={{ color: '#ffffff' }}>
-              <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <rect width="36" height="36" rx="10" fill="#2563c9" />
-                <path d="M9 24L15 18L19.5 22.5L27 13" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M22 13H27V18" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <img src="/logo.jpg" alt="TradesXO Logo" className="brand-logo" />
               <span>TradesXO</span>
             </div>
             <div className="footer-links">
