@@ -8,6 +8,7 @@ export default function AdminPanelPage() {
   const [users, setUsers] = useState([]);
   const [tab, setTab] = useState('users');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const perPage = 5;
@@ -121,28 +122,17 @@ export default function AdminPanelPage() {
               <div className="admin-users-list">
                 {paginated.map((u) => (
                   <div key={u._id} className="admin-user-card">
-                    <div className="admin-user-head">
+                    <div className="admin-user-head" style={{ marginBottom: 0 }}>
                       <div>
-                        <strong>{u.fullName}</strong> ({u.userId}) — {u.mobile} | {u.email}
+                        <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--navy)' }}>{u.fullName}</div>
+                        <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>{u.userId} &bull; {u.mobile}</div>
                       </div>
-                      <span className={`status-pill status-${u.kycStatus?.toLowerCase()}`}>{u.kycStatus}</span>
-                    </div>
-                    <div className="admin-user-meta">
-                      <span>City: {u.city || '-'}</span>
-                      <span>PAN: {u.panNumber || '-'}</span>
-                      <span>Aadhaar: {u.aadhaarNumber || '-'}</span>
-                      <span>Bank: {u.bankAccount || '-'} ({u.ifscCode || '-'})</span>
-                    </div>
-                    {(u.panImage || u.aadhaarImage || u.selfieImage) && (
-                      <div className="admin-docs">
-                        {u.panImage && <img src={u.panImage} alt="PAN" className="doc-thumb" />}
-                        {u.aadhaarImage && <img src={u.aadhaarImage} alt="Aadhaar" className="doc-thumb" />}
-                        {u.selfieImage && <img src={u.selfieImage} alt="Selfie" className="doc-thumb" />}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <span className={`status-pill status-${u.kycStatus?.toLowerCase()}`}>{u.kycStatus}</span>
+                        <button onClick={() => setSelectedUser(u)} className="btn btn-primary" style={{ padding: '8px 16px' }}>
+                          View
+                        </button>
                       </div>
-                    )}
-                    <div className="admin-actions">
-                      <button onClick={() => updateStatus(u._id, 'Verified')} className="btn btn-primary">Verify KYC</button>
-                      <button onClick={() => updateStatus(u._id, 'Rejected')} className="btn btn-ghost">Reject</button>
                     </div>
                   </div>
                 ))}
@@ -154,6 +144,48 @@ export default function AdminPanelPage() {
               <span>Page {page} of {totalPages}</span>
               <button disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="btn btn-ghost">Next</button>
             </div>
+
+            {selectedUser && (
+              <div className="modal-backdrop" onClick={() => setSelectedUser(null)}>
+                <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+                  <div className="modal-head">
+                    <div>
+                      <h2 style={{ fontSize: '1.2rem', color: 'var(--navy)' }}>{selectedUser.fullName}</h2>
+                      <span style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>{selectedUser.userId}</span>
+                    </div>
+                    <button onClick={() => setSelectedUser(null)} className="btn btn-ghost">✕</button>
+                  </div>
+
+                  <div className="modal-details-grid">
+                    <div><span>Full Name</span><strong>{selectedUser.fullName || '-'}</strong></div>
+                    <div><span>User ID</span><strong>{selectedUser.userId || '-'}</strong></div>
+                    <div><span>Mobile</span><strong>{selectedUser.mobile || '-'}</strong></div>
+                    <div><span>Email</span><strong>{selectedUser.email || '-'}</strong></div>
+                    <div><span>City</span><strong>{selectedUser.city || '-'}</strong></div>
+                    <div><span>Referral Code</span><strong>{selectedUser.referralCode || '-'}</strong></div>
+                    <div><span>PAN Number</span><strong>{selectedUser.panNumber || '-'}</strong></div>
+                    <div><span>Aadhaar Number</span><strong>{selectedUser.aadhaarNumber || '-'}</strong></div>
+                    <div><span>Bank Account</span><strong>{selectedUser.bankAccount || '-'}</strong></div>
+                    <div><span>IFSC Code</span><strong>{selectedUser.ifscCode || '-'}</strong></div>
+                    <div><span>KYC Status</span><strong>{selectedUser.kycStatus}</strong></div>
+                    <div><span>Registered</span><strong>{selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleString() : '-'}</strong></div>
+                  </div>
+
+                  {(selectedUser.panImage || selectedUser.aadhaarImage || selectedUser.selfieImage) && (
+                    <div className="admin-docs" style={{ marginTop: 16 }}>
+                      {selectedUser.panImage && <img src={selectedUser.panImage} alt="PAN" className="doc-thumb-lg" />}
+                      {selectedUser.aadhaarImage && <img src={selectedUser.aadhaarImage} alt="Aadhaar" className="doc-thumb-lg" />}
+                      {selectedUser.selfieImage && <img src={selectedUser.selfieImage} alt="Selfie" className="doc-thumb-lg" />}
+                    </div>
+                  )}
+
+                  <div className="admin-actions" style={{ marginTop: 20 }}>
+                    <button onClick={() => { updateStatus(selectedUser._id, 'Verified'); setSelectedUser(null); }} className="btn btn-primary">Verify KYC</button>
+                    <button onClick={() => { updateStatus(selectedUser._id, 'Rejected'); setSelectedUser(null); }} className="btn btn-ghost">Reject</button>
+                  </div>
+                </div>
+              </div>
+            )}
           </>
         ) : (
           <div className="admin-create-box">
