@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradesXO — Smart Trading Platform</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b0f19;
+      color: #f1f5f9;
+      line-height: 1.6;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 8%;
+      border-bottom: 1px solid #1e293b;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.5px;
+    }
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      margin-left: 24px;
+      font-size: 0.95rem;
+    }
+    nav a:hover { color: #38bdf8; }
+    .hero {
+      text-align: center;
+      padding: 100px 8% 80px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 1.15rem;
+      color: #94a3b8;
+      margin-bottom: 36px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 14px 32px;
+      background: #38bdf8;
+      color: #0b0f19;
+      font-weight: 600;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #7dd3fc; }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      padding: 40px 8% 80px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 28px;
+    }
+    .card h3 {
+      color: #38bdf8;
+      margin-bottom: 10px;
+      font-size: 1.15rem;
+    }
+    .card p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+    footer {
+      text-align: center;
+      padding: 24px;
+      border-top: 1px solid #1e293b;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">TradesXO</div>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#start">Get Started</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Trade Smarter, Faster, Anywhere</h1>
+    <p>A modern, reliable trading platform built for speed, clarity, and real-time market insights.</p>
+    <a href="#start" class="btn">Get Started Free</a>
+  </section>
+
+  <section id="features" class="features">
+    <div class="card">
+      <h3>Real-Time Execution</h3>
+      <p>Fast order routing with minimal latency so you never miss a market move.</p>
+    </div>
+    <div class="card">
+      <h3>Secure by Design</h3>
+      <p>Encrypted connections and modern authentication to keep your account safe.</p>
+    </div>
+    <div class="card">
+      <h3>Clean Analytics</h3>
+      <p>Track your portfolio, performance, and trade history in one simple dashboard.</p>
+    </div>
+  </section>
+
+  <footer>
+    &copy; 2026 TradesXO. All rights reserved.
+  </footer>
+</body>
+</html>
