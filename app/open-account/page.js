@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import SiteHeader from '@/components/SiteHeader';
 
 export default function OpenAccountPage() {
   const router = useRouter();
@@ -53,16 +53,7 @@ export default function OpenAccountPage() {
 
   return (
     <>
-      <header className="site-header">
-        <div className="wrap header-inner">
-          <Link href="/" className="brand">
-            <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
-          </Link>
-          <div className="header-actions">
-            <Link href="/login" className="btn btn-ghost">Login</Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <div className="auth-shell">
         <div className="auth-card" style={{ maxWidth: 640 }}>
