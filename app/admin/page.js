@@ -120,19 +120,27 @@ export default function AdminPanelPage() {
               <div className="admin-empty">No registered users found.</div>
             ) : (
               <div className="admin-users-list">
-                {paginated.map((u) => (
+                {paginated.map((u, idx) => (
                   <div key={u._id} className="admin-user-card">
-                    <div className="admin-user-head" style={{ marginBottom: 0 }}>
+                    <div className="admin-user-head" style={{ marginBottom: 10 }}>
                       <div>
-                        <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--navy)' }}>{u.fullName}</div>
+                        <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--navy)' }}>
+                          #{(page - 1) * perPage + idx + 1} &nbsp;{u.fullName}
+                        </div>
                         <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>{u.userId} &bull; {u.mobile}</div>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <span className={`status-pill status-${u.kycStatus?.toLowerCase()}`}>{u.kycStatus}</span>
-                        <button onClick={() => setSelectedUser(u)} className="btn btn-primary" style={{ padding: '8px 16px' }}>
-                          View
-                        </button>
-                      </div>
+                      <span className={`status-pill status-${u.kycStatus?.toLowerCase()}`}>{u.kycStatus}</span>
+                    </div>
+                    <div className="admin-actions" style={{ flexWrap: 'wrap' }}>
+                      <button onClick={() => setSelectedUser(u)} className="btn btn-primary" style={{ padding: '7px 14px', fontSize: '0.8rem' }}>
+                        View
+                      </button>
+                      <button onClick={() => updateStatus(u._id, 'Verified')} className="btn btn-ghost" style={{ padding: '7px 14px', fontSize: '0.8rem', color: '#15803d', background: '#dcfce7' }}>
+                        Verify
+                      </button>
+                      <button onClick={() => updateStatus(u._id, 'Rejected')} className="btn btn-ghost" style={{ padding: '7px 14px', fontSize: '0.8rem', color: '#b91c1c', background: '#fee2e2' }}>
+                        Reject
+                      </button>
                     </div>
                   </div>
                 ))}
