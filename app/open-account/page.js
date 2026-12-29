@@ -113,14 +113,19 @@ export default function OpenAccountPage() {
               <>
                 <label className="field">
                   <span>10-Digit Mobile Number *</span>
-                  <input
-                    required
-                    maxLength={10}
-                    placeholder="9999900000"
-                    value={form.mobile}
-                    disabled={otpVerified}
-                    onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-                  />
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <span style={{ padding: '11px 12px', border: '1px solid var(--border)', borderRadius: 10, background: '#f1f5f9', fontWeight: 600, fontSize: '0.9rem', color: 'var(--navy)', whiteSpace: 'nowrap' }}>
+                      🇮🇳 +91
+                    </span>
+                    <input
+                      required
+                      maxLength={10}
+                      placeholder="9999900000"
+                      value={form.mobile}
+                      disabled={otpVerified}
+                      onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                    />
+                  </div>
                 </label>
                 {!otpVerified && (
                   <button type="button" onClick={sendOtp} className="btn btn-primary" style={{ width: '100%', padding: 12 }}>
@@ -236,6 +241,21 @@ export default function OpenAccountPage() {
               </>
             )}
           </form>
+
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 22 }}>
+            {[1, 2, 3, 4].map((n) => (
+              <span
+                key={n}
+                style={{
+                  width: step === n ? 22 : 8,
+                  height: 8,
+                  borderRadius: 999,
+                  background: step === n ? 'var(--navy)' : '#cbd5e1',
+                  transition: 'all 0.25s ease',
+                }}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
