@@ -185,9 +185,18 @@ export default function DashboardPage() {
             </div>
             {news.length ? (
               news.map((n, i) => (
-                <a key={i} href={n.link || '#'} target="_blank" rel="noreferrer" className="news-item">
-                  <strong>{n.title}</strong>
-                  <small>{n.source}</small>
+                <a key={i} href={n.link || '#'} target="_blank" rel="noreferrer" className="news-item" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  {n.image && (
+                    <img
+                      src={n.image}
+                      alt=""
+                      style={{ width: 64, height: 64, borderRadius: 10, objectFit: 'cover', flexShrink: 0 }}
+                    />
+                  )}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                    <strong>{n.title}</strong>
+                    <small>{n.source}</small>
+                  </div>
                 </a>
               ))
             ) : (

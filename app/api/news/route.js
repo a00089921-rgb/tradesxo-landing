@@ -6,15 +6,23 @@ const FEEDS = [
   { source: 'MarketWatch', url: 'https://feeds.content.dowjones.io/public/rss/mw_topstories' },
 ];
 
+const cleanCdata = (str) =>
+  (str || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim();
+
 function parseItems(xml, source) {
   const items = [];
   const matches = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
   for (const block of matches.slice(0, 4)) {
-    const title = (block.match(/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>/)?.[1] ||
-      block.match(/<title>([\s\S]*?)<\/title>/)?.[1] || '').trim();
-    const link = (block.match(/<link>([\s\S]*?)<\/link>/)?.[1] || '').trim();
-    const pubDate = (block.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1] || '').trim();
-    if (title) items.push({ title, link, source, pubDate });
+    const rawTitle = block.match(/<title>([\s\S]*?)<\/title>/)?.[1] || '';
+    const title = cleanCdata(rawTitle);
+    const link = cleanCdata(block.match(/<link>([\s\S]*?)<\/link>/)?.[1] || '');
+    const image =
+      block.match(/<media:content[^>]+url=["']([^"']+)["']/i)?.[1] ||
+      block.match(/<media:thumbnail[^>]+url=["']([^"']+)["']/i)?.[1] ||
+      block.match(/<enclosure[^>]+url=["']([^"']+)["']/i)?.[1] ||
+      block.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1] ||
+      '';
+    if (title) items.push({ title, link, source, image });
   }
   return items;
 }
