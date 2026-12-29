@@ -408,7 +408,7 @@ export default function DashboardPage() {
           </div>
           <div className="mini-grid-3" style={{ marginBottom: 14 }}>
             <div className="mini-card" onClick={() => setView('wallet')}><strong>₹0.00</strong><small>Funds</small></div>
-            <div className="mini-card"><strong>P&amp;L</strong><small>Daily / Monthly</small></div>
+            <div className="mini-card"><strong>P&amp;L</strong><small>Daily</small></div>
             <div className="mini-card"><strong>KYC</strong><small>{user.kycStatus}</small></div>
           </div>
           <div className="app-card">
