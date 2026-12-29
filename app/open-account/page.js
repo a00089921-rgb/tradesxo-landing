@@ -90,9 +90,11 @@ export default function OpenAccountPage() {
 
       <div className="auth-shell">
         <div className="auth-card" style={{ maxWidth: 540 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-            <span className="form-section-title" style={{ margin: 0 }}>Step {step} of 4</span>
-            <span style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>
+          <h1 className="auth-title" style={{ textAlign: 'center', marginBottom: 10 }}>Create Account</h1>
+
+          <div style={{ textAlign: 'center', marginBottom: 10 }}>
+            <span className="form-section-title" style={{ margin: 0 }}>
+              Step {step} of 4 &mdash;{' '}
               {step === 1 && 'Mobile & OTP'}
               {step === 2 && 'Basic Details'}
               {step === 3 && 'Documents'}
@@ -103,8 +105,6 @@ export default function OpenAccountPage() {
             <div style={{ width: `${step * 25}%`, height: '100%', background: 'var(--navy)', transition: 'width 0.3s ease' }} />
           </div>
 
-          <h1 className="auth-title">Create Account</h1>
-
           {error && <div className="alert-error">{error}</div>}
           {otpMsg && <div className="alert-success">{otpMsg}</div>}
 
@@ -113,22 +113,20 @@ export default function OpenAccountPage() {
               <>
                 <label className="field">
                   <span>10-Digit Mobile Number *</span>
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <input
-                      required
-                      maxLength={10}
-                      placeholder="9999900000"
-                      value={form.mobile}
-                      disabled={otpVerified}
-                      onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-                    />
-                    {!otpVerified && (
-                      <button type="button" onClick={sendOtp} className="btn btn-primary" style={{ flexShrink: 0 }}>
-                        {otpSent ? 'Resend' : 'Send OTP'}
-                      </button>
-                    )}
-                  </div>
+                  <input
+                    required
+                    maxLength={10}
+                    placeholder="9999900000"
+                    value={form.mobile}
+                    disabled={otpVerified}
+                    onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                  />
                 </label>
+                {!otpVerified && (
+                  <button type="button" onClick={sendOtp} className="btn btn-primary" style={{ width: '100%', padding: 12 }}>
+                    {otpSent ? 'Resend OTP' : 'Send OTP'}
+                  </button>
+                )}
 
                 {otpSent && !otpVerified && (
                   <label className="field">
