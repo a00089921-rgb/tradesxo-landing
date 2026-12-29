@@ -17,7 +17,7 @@ export async function POST(req) {
     await Otp.create({ mobile, otp, expiresAt });
 
     const apiKey = process.env.TWOFACTOR_API_KEY || 'bb7bd662-0379-11f2-a936-0200cd936042';
-    const res = await fetch(`https://2factor.in/API/V1/${apiKey}/SMS/+91${mobile}/${otp}`);
+    const res = await fetch(`https://2factor.in/API/V1/${apiKey}/SMS/+91${mobile}/${otp}/TRADESXO_OTP`);
     const data = await res.json();
 
     if (data.Status !== 'Success') {
