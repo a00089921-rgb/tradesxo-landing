@@ -11,6 +11,8 @@ export default function AdminPanelPage() {
   const [tab, setTab] = useState('users');
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
+  const [zoomImg, setZoomImg] = useState(null);
+  const [zoomScale, setZoomScale] = useState(1);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const perPage = 5;
@@ -200,24 +202,66 @@ export default function AdminPanelPage() {
                     <div><span>Registered</span><strong>{selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleString() : '-'}</strong></div>
                   </div>
 
-                  <div className="admin-docs" style={{ marginTop: 16 }}>
-                    <div className="doc-box">
+                  <div className="admin-docs" style={{ marginTop: 16, flexDirection: 'column' }}>
+                    <div className="doc-box" style={{ width: '100%' }}>
                       <span>PAN Card Photo</span>
-                      {selectedUser.panImage ? <img src={selectedUser.panImage} alt="PAN" className="doc-thumb-lg" /> : <small>Not Uploaded</small>}
+                      {selectedUser.panImage ? (
+                        <img
+                          src={selectedUser.panImage}
+                          alt="PAN"
+                          className="doc-thumb-full"
+                          onClick={() => { setZoomImg(selectedUser.panImage); setZoomScale(1); }}
+                        />
+                      ) : <small>Not Uploaded</small>}
                     </div>
-                    <div className="doc-box">
+                    <div className="doc-box" style={{ width: '100%' }}>
                       <span>Aadhaar Photo</span>
-                      {selectedUser.aadhaarImage ? <img src={selectedUser.aadhaarImage} alt="Aadhaar" className="doc-thumb-lg" /> : <small>Not Uploaded</small>}
+                      {selectedUser.aadhaarImage ? (
+                        <img
+                          src={selectedUser.aadhaarImage}
+                          alt="Aadhaar"
+                          className="doc-thumb-full"
+                          onClick={() => { setZoomImg(selectedUser.aadhaarImage); setZoomScale(1); }}
+                        />
+                      ) : <small>Not Uploaded</small>}
                     </div>
-                    <div className="doc-box">
+                    <div className="doc-box" style={{ width: '100%' }}>
                       <span>Selfie / Photo</span>
-                      {selectedUser.selfieImage ? <img src={selectedUser.selfieImage} alt="Selfie" className="doc-thumb-lg" /> : <small>Not Uploaded</small>}
+                      {selectedUser.selfieImage ? (
+                        <img
+                          src={selectedUser.selfieImage}
+                          alt="Selfie"
+                          className="doc-thumb-full"
+                          onClick={() => { setZoomImg(selectedUser.selfieImage); setZoomScale(1); }}
+                        />
+                      ) : <small>Not Uploaded</small>}
                     </div>
                   </div>
 
                   <div className="admin-actions" style={{ marginTop: 20 }}>
                     <button onClick={() => { updateStatus(selectedUser._id, 'Verified'); setSelectedUser(null); }} className="btn btn-primary">Verify KYC</button>
                     <button onClick={() => { updateStatus(selectedUser._id, 'Rejected'); setSelectedUser(null); }} className="btn btn-ghost">Reject</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {zoomImg && (
+              <div className="modal-backdrop" style={{ zIndex: 200 }} onClick={() => setZoomImg(null)}>
+                <div className="modal-card" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
+                  <div className="modal-head">
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button onClick={() => setZoomScale((s) => Math.min(3, s + 0.25))} className="btn btn-primary" style={{ padding: '6px 14px' }}>+</button>
+                      <button onClick={() => setZoomScale((s) => Math.max(0.5, s - 0.25))} className="btn btn-ghost" style={{ padding: '6px 14px' }}>-</button>
+                    </div>
+                    <button onClick={() => setZoomImg(null)} className="btn btn-ghost">✕</button>
+                  </div>
+                  <div style={{ overflow: 'auto', maxHeight: '70vh', textAlign: 'center' }}>
+                    <img
+                      src={zoomImg}
+                      alt="Document Preview"
+                      style={{ maxWidth: '100%', transform: `scale(${zoomScale})`, transformOrigin: 'center top', transition: 'transform 0.2s ease' }}
+                    />
                   </div>
                 </div>
               </div>
