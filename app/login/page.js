@@ -195,14 +195,17 @@ export default function LoginPage() {
                   </button>
                 </>
               )}
-              <button
-                type="button"
-                onClick={() => { setMode('login'); setOtpSent(false); setOtpVerified(false); setError(''); setMsg(''); }}
-                className="btn btn-ghost"
-                style={{ width: '100%' }}
-              >
-                Back to Login
-              </button>
+              <div style={{ display: 'flex', justifyContent: 'center' }}>
+                <button
+                  type="button"
+                  aria-label="Back to Login"
+                  onClick={() => { setMode('login'); setOtpSent(false); setOtpVerified(false); setError(''); setMsg(''); }}
+                  className="btn btn-ghost"
+                  style={{ width: 42, height: 42, padding: 0, borderRadius: '50%', border: '1px solid var(--border)', fontSize: '1.1rem' }}
+                >
+                  &larr;
+                </button>
+              </div>
             </form>
           )}
 
