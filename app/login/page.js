@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
@@ -7,6 +7,12 @@ import SiteHeader from '@/components/SiteHeader';
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState('login'); // 'login' | 'forgot'
+
+  useEffect(() => {
+    fetch('/api/user/profile').then((r) => {
+      if (r.ok) router.replace('/dashboard');
+    });
+  }, [router]);
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
