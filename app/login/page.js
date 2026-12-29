@@ -137,8 +137,15 @@ export default function LoginPage() {
                   Forgot Password?
                 </button>
               </div>
-              <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: 14 }}>
-                {loading ? 'Signing In...' : 'Sign In'}
+              <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: 14, gap: 8 }}>
+                {loading ? (
+                  <>
+                    <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2, borderTopColor: '#ffffff' }} />
+                    Signing In...
+                  </>
+                ) : (
+                  'Sign In'
+                )}
               </button>
             </form>
           ) : (
