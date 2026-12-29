@@ -460,7 +460,7 @@ a { text-decoration: none; color: inherit; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--ink); min-width: 0; }
-.field input, .simple-input {
+.field input, .field select, .simple-input {
   width: 100%;
   min-width: 0;
   padding: 11px 12px;
@@ -470,7 +470,7 @@ a { text-decoration: none; color: inherit; }
   font-family: inherit;
   background: #f8fafc;
 }
-.field input:focus, .simple-input:focus { outline: none; border-color: var(--blue); background: #ffffff; }
+.field input:focus, .field select:focus, .simple-input:focus { outline: none; border-color: var(--blue); background: #ffffff; }
 .alert-error { background: #fef2f2; color: #b91c1c; padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 14px; }
 .alert-success { background: #f0fdf4; color: #15803d; padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 14px; }
 .dash-banner {

@@ -3,6 +3,31 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SiteHeader from '@/components/SiteHeader';
 
+const INDIA_STATES = {
+  'Andhra Pradesh': ['Visakhapatnam', 'Vijayawada', 'Guntur', 'Tirupati', 'Other'],
+  'Assam': ['Guwahati', 'Silchar', 'Dibrugarh', 'Other'],
+  'Bihar': ['Patna', 'Gaya', 'Bhagalpur', 'Muzaffarpur', 'Other'],
+  'Chhattisgarh': ['Raipur', 'Bhilai', 'Bilaspur', 'Other'],
+  'Delhi': ['New Delhi', 'North Delhi', 'South Delhi', 'East Delhi', 'West Delhi'],
+  'Goa': ['Panaji', 'Margao', 'Vasco da Gama', 'Other'],
+  'Gujarat': ['Ahmedabad', 'Surat', 'Vadodara', 'Rajkot', 'Other'],
+  'Haryana': ['Gurugram', 'Faridabad', 'Panipat', 'Ambala', 'Other'],
+  'Himachal Pradesh': ['Shimla', 'Manali', 'Dharamshala', 'Other'],
+  'Jharkhand': ['Ranchi', 'Jamshedpur', 'Dhanbad', 'Other'],
+  'Karnataka': ['Bengaluru', 'Mysuru', 'Mangaluru', 'Hubballi', 'Other'],
+  'Kerala': ['Kochi', 'Thiruvananthapuram', 'Kozhikode', 'Other'],
+  'Madhya Pradesh': ['Indore', 'Bhopal', 'Jabalpur', 'Gwalior', 'Other'],
+  'Maharashtra': ['Mumbai', 'Pune', 'Nagpur', 'Nashik', 'Thane', 'Other'],
+  'Odisha': ['Bhubaneswar', 'Cuttack', 'Rourkela', 'Other'],
+  'Punjab': ['Chandigarh', 'Ludhiana', 'Amritsar', 'Jalandhar', 'Other'],
+  'Rajasthan': ['Jaipur', 'Jodhpur', 'Udaipur', 'Kota', 'Other'],
+  'Tamil Nadu': ['Chennai', 'Coimbatore', 'Madurai', 'Salem', 'Other'],
+  'Telangana': ['Hyderabad', 'Warangal', 'Nizamabad', 'Other'],
+  'Uttar Pradesh': ['Lucknow', 'Noida', 'Ghaziabad', 'Kanpur', 'Varanasi', 'Agra', 'Other'],
+  'Uttarakhand': ['Dehradun', 'Haridwar', 'Nainital', 'Other'],
+  'West Bengal': ['Kolkata', 'Howrah', 'Siliguri', 'Durgapur', 'Other'],
+};
+
 export default function OpenAccountPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -197,12 +222,31 @@ export default function OpenAccountPage() {
                   <input required placeholder="House No, Street, Area" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
                 </label>
                 <label className="field">
-                  <span>City *</span>
-                  <input required placeholder="Mumbai" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+                  <span>State *</span>
+                  <select
+                    required
+                    value={form.state}
+                    onChange={(e) => setForm({ ...form, state: e.target.value, city: '' })}
+                  >
+                    <option value="">Select State</option>
+                    {Object.keys(INDIA_STATES).map((st) => (
+                      <option key={st} value={st}>{st}</option>
+                    ))}
+                  </select>
                 </label>
                 <label className="field">
-                  <span>State *</span>
-                  <input required placeholder="Maharashtra" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
+                  <span>City *</span>
+                  <select
+                    required
+                    value={form.city}
+                    disabled={!form.state}
+                    onChange={(e) => setForm({ ...form, city: e.target.value })}
+                  >
+                    <option value="">{form.state ? 'Select City' : 'Select State first'}</option>
+                    {(INDIA_STATES[form.state] || []).map((ct) => (
+                      <option key={ct} value={ct}>{ct}</option>
+                    ))}
+                  </select>
                 </label>
                 <label className="field">
                   <span>Create Password *</span>
