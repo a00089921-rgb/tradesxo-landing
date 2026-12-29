@@ -20,8 +20,39 @@ export default function OpenAccountPage() {
     aadhaarImage: '',
     selfieImage: '',
   });
+  const [otp, setOtp] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [otpMsg, setOtpMsg] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const sendOtp = async () => {
+    setError('');
+    setOtpMsg('');
+    const res = await fetch('/api/otp/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mobile: form.mobile }),
+    });
+    const data = await res.json();
+    if (!res.ok) return setError(data.error);
+    setOtpSent(true);
+    setOtpMsg(data.message);
+  };
+
+  const verifyOtp = async () => {
+    setError('');
+    const res = await fetch('/api/otp/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mobile: form.mobile, otp }),
+    });
+    const data = await res.json();
+    if (!res.ok) return setError(data.error);
+    setOtpVerified(true);
+    setOtpMsg('✓ Mobile number verified!');
+  };
 
   const handleFile = (field) => (e) => {
     const file = e.target.files?.[0];
@@ -61,6 +92,7 @@ export default function OpenAccountPage() {
         <p className="auth-sub">Complete your basic details and KYC documentation to get your TradesXO User ID.</p>
 
         {error && <div className="alert-error">{error}</div>}
+        {otpMsg && <div className="alert-success">{otpMsg}</div>}
 
         <form onSubmit={handleSubmit} className="form-grid">
           <div className="form-section-title">1. Personal &amp; Login Details</div>
@@ -71,8 +103,33 @@ export default function OpenAccountPage() {
             </label>
             <label className="field">
               <span>10-Digit Mobile *</span>
-              <input required maxLength={10} placeholder="9999900000" value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} />
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  required
+                  maxLength={10}
+                  placeholder="9999900000"
+                  value={form.mobile}
+                  disabled={otpVerified}
+                  onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                />
+                {!otpVerified && (
+                  <button type="button" onClick={sendOtp} className="btn btn-ghost" style={{ flexShrink: 0 }}>
+                    {otpSent ? 'Resend' : 'Send OTP'}
+                  </button>
+                )}
+              </div>
             </label>
+            {otpSent && !otpVerified && (
+              <label className="field">
+                <span>Enter 6-Digit OTP *</span>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input maxLength={6} placeholder="123456" value={otp} onChange={(e) => setOtp(e.target.value)} />
+                  <button type="button" onClick={verifyOtp} className="btn btn-primary" style={{ flexShrink: 0 }}>
+                    Verify
+                  </button>
+                </div>
+              </label>
+            )}
             <label className="field">
               <span>Email Address *</span>
               <input required type="email" placeholder="you@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
