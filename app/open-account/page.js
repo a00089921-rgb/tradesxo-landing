@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 
 const INDIA_STATES = {
@@ -373,6 +374,13 @@ export default function OpenAccountPage() {
               />
             ))}
           </div>
+
+          <p style={{ textAlign: 'center', marginTop: 18, fontSize: '0.9rem', color: 'var(--muted)' }}>
+            Already have an account?{' '}
+            <Link href="/login" style={{ color: 'var(--blue)', fontWeight: 600 }}>
+              Login
+            </Link>
+          </p>
         </div>
       </div>
 
