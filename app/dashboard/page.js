@@ -187,12 +187,16 @@ export default function DashboardPage() {
           <div className="app-head-bar">
             <h2>Market</h2>
             <div style={{ display: 'flex', gap: 10 }}>
-              <button onClick={() => setView('wallet')} className="btn-icon">💳</button>
-              <button onClick={() => setView('profile')} className="btn-icon">👤</button>
+              <button onClick={() => setView('wallet')} className="btn-icon" aria-label="Wallet">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>
+              </button>
+              <button onClick={() => setView('profile')} className="btn-icon" aria-label="Profile">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+              </button>
             </div>
           </div>
           <div className="app-search" style={{ marginBottom: 12 }}>
-            <span>🔍</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <input placeholder="Search in Favorites" />
           </div>
           <div className="pill-row" style={{ marginBottom: 14 }}>
@@ -291,7 +295,7 @@ export default function DashboardPage() {
             <span className="chip">SL · TP</span>
           </div>
           <div className="empty-state">
-            <div style={{ fontSize: '2.5rem', marginBottom: 8 }}>📋</div>
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: '0 auto 10px' }}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
             <strong>No open orders</strong>
             <p>Pending and partially filled orders will appear here.</p>
           </div>
@@ -316,7 +320,7 @@ export default function DashboardPage() {
             <span className="app-tab">Closed (0)</span>
           </div>
           <div className="empty-state">
-            <div style={{ fontSize: '2.5rem', marginBottom: 8 }}>💼</div>
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: '0 auto 10px' }}><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
             <strong>No open positions</strong>
             <p>Open positions appear here as soon as you place a trade.</p>
             <button onClick={() => setView('trade')} className="btn-gradient" style={{ marginTop: 14 }}>
@@ -360,24 +364,38 @@ export default function DashboardPage() {
           <div className="app-head-bar">
             <button onClick={() => setView('home')} className="btn-icon">&larr;</button>
             <span />
-            <button onClick={() => setView('settings')} className="btn-icon">⚙️</button>
+            <button onClick={() => setView('settings')} className="btn-icon" aria-label="Settings">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
           </div>
           <div style={{ textAlign: 'center', marginBottom: 16 }}>
             <div className="avatar-circle">{user.fullName?.[0]?.toUpperCase() || 'U'}</div>
             <h2 style={{ marginTop: 8 }}>{user.fullName}</h2>
             <div style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>{user.email}</div>
             <div style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>{user.mobile} · {user.userId}</div>
-            <button onClick={() => setView('edit')} className="chip" style={{ marginTop: 10 }}>✏️ Edit profile</button>
+            <button onClick={() => setView('edit')} className="chip" style={{ marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              Edit profile
+            </button>
           </div>
-          <div className="grid-3" style={{ marginBottom: 14 }}>
+          <div className="mini-grid-3" style={{ marginBottom: 14 }}>
             <div className="mini-card" onClick={() => setView('wallet')}><strong>₹0.00</strong><small>Funds</small></div>
             <div className="mini-card"><strong>P&amp;L</strong><small>Daily / Monthly</small></div>
             <div className="mini-card"><strong>KYC</strong><small>{user.kycStatus}</small></div>
           </div>
           <div className="app-card">
-            <div className="profile-row" onClick={() => setView('edit')}><span>👤 Account details</span><span>&rsaquo;</span></div>
-            <div className="profile-row" onClick={() => setView('edit')}><span>💳 Bank accounts</span><span>&rsaquo;</span></div>
-            <div className="profile-row" onClick={() => setView('settings')}><span>⚙️ App settings</span><span>&rsaquo;</span></div>
+            <div className="profile-row" onClick={() => setView('edit')}>
+              <span className="row-icon-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg> Account details</span>
+              <span>&rsaquo;</span>
+            </div>
+            <div className="profile-row" onClick={() => setView('edit')}>
+              <span className="row-icon-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg> Bank accounts</span>
+              <span>&rsaquo;</span>
+            </div>
+            <div className="profile-row" onClick={() => setView('settings')}>
+              <span className="row-icon-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> App settings</span>
+              <span>&rsaquo;</span>
+            </div>
           </div>
           <button onClick={handleLogout} className="btn btn-ghost" style={{ width: '100%', color: '#dc2626', marginTop: 12 }}>
             Logout
@@ -394,10 +412,10 @@ export default function DashboardPage() {
             <span />
           </div>
           <div className="app-card">
-            <div className="profile-row"><span>🌗 Theme</span><small>Light &rsaquo;</small></div>
-            <div className="profile-row"><span>🛡️ Two-factor authentication</span><small>Off &rsaquo;</small></div>
-            <div className="profile-row"><span>🔔 Notification preferences</span><small>&rsaquo;</small></div>
-            <div className="profile-row" onClick={handleLogout} style={{ color: '#dc2626' }}><span>🚪 Log out</span><span /></div>
+            <div className="profile-row"><span>Theme</span><small>Light &rsaquo;</small></div>
+            <div className="profile-row"><span>Two-factor authentication</span><small>Off &rsaquo;</small></div>
+            <div className="profile-row"><span>Notification preferences</span><small>&rsaquo;</small></div>
+            <div className="profile-row" onClick={handleLogout} style={{ color: '#dc2626' }}><span>Log out</span><span /></div>
           </div>
         </div>
       )}
