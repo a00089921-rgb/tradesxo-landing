@@ -40,6 +40,7 @@ export default function DashboardPage() {
   const [news, setNews] = useState([]);
   const [view, setView] = useState('home'); // 'home' | 'market' | 'trade' | 'orders' | 'positions' | 'wallet' | 'profile' | 'settings' | 'edit'
   const [segment, setSegment] = useState('Stocks');
+  const [analysisTab, setAnalysisTab] = useState('Price');
   const [lot, setLot] = useState(1);
   const [msg, setMsg] = useState('');
   const [saving, setSaving] = useState(false);
@@ -144,21 +145,84 @@ export default function DashboardPage() {
 
           <div className="app-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-              <strong style={{ fontSize: '1.05rem' }}>NIFTY 50 <span className="down" style={{ fontSize: '0.85rem' }}>-0.46%</span></strong>
+              <strong style={{ fontSize: '1.05rem' }}>
+                NIFTY 50{' '}
+                <span className={market.stocks[0]?.up ? 'up' : 'down'} style={{ fontSize: '0.85rem' }}>
+                  {market.stocks[0]?.chg || '-0.46%'}
+                </span>
+              </strong>
             </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginBottom: 12 }}>Day&apos;s analysis</div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginBottom: 12 }}>Day&apos;s analysis &bull; {analysisTab}</div>
             <div className="pill-row">
-              <span className="chip active">Price</span>
-              <span className="chip">OI</span>
-              <span className="chip">Change in OI</span>
-              <span className="chip">ATM Straddle</span>
+              {['Price', 'OI', 'Change in OI', 'ATM Straddle'].map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setAnalysisTab(t)}
+                  className={`chip ${analysisTab === t ? 'active' : ''}`}
+                >
+                  {t}
+                </button>
+              ))}
             </div>
-            <svg viewBox="0 0 300 100" style={{ width: '100%', height: 100, marginTop: 12 }}>
-              <line x1="0" y1="55" x2="255" y2="55" stroke="#e11d48" strokeWidth="2" />
-              <rect x="0" y="55" width="255" height="40" fill="rgba(225, 29, 72, 0.12)" />
-              <rect x="255" y="45" width="45" height="20" rx="4" fill="#e11d48" />
-              <text x="277" y="59" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700">25,275</text>
-            </svg>
+
+            {analysisTab === 'Price' && (
+              <svg viewBox="0 0 300 100" style={{ width: '100%', height: 100, marginTop: 12 }}>
+                <line x1="0" y1="55" x2="245" y2="55" stroke="#e11d48" strokeWidth="2" />
+                <rect x="0" y="55" width="245" height="40" fill="rgba(225, 29, 72, 0.12)" />
+                <rect x="245" y="45" width="55" height="20" rx="4" fill="#e11d48" />
+                <text x="272" y="59" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700">
+                  {market.stocks[0]?.price || '25,275'}
+                </text>
+              </svg>
+            )}
+
+            {analysisTab === 'OI' && (
+              <div style={{ marginTop: 14, display: 'grid', gap: 8 }}>
+                {[
+                  { strike: '25,100', ce: 42, pe: 78 },
+                  { strike: '25,200', ce: 58, pe: 85 },
+                  { strike: '25,300', ce: 90, pe: 62 },
+                  { strike: '25,400', ce: 82, pe: 35 },
+                ].map((r) => (
+                  <div key={r.strike} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.78rem' }}>
+                    <strong style={{ width: 48 }}>{r.strike}</strong>
+                    <div style={{ flex: 1, display: 'flex', gap: 4, height: 10 }}>
+                      <div style={{ width: `${r.ce}%`, background: '#ef4444', borderRadius: 4 }} title="Call OI" />
+                      <div style={{ width: `${r.pe}%`, background: '#22c55e', borderRadius: 4 }} title="Put OI" />
+                    </div>
+                  </div>
+                ))}
+                <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>Red: Call OI &bull; Green: Put OI</div>
+              </div>
+            )}
+
+            {analysisTab === 'Change in OI' && (
+              <div style={{ marginTop: 14, display: 'grid', gap: 8 }}>
+                {[
+                  { strike: '25,200', val: '+18.4L PE' },
+                  { strike: '25,300', val: '+24.1L CE' },
+                  { strike: '25,400', val: '+14.8L CE' },
+                ].map((r) => (
+                  <div key={r.strike} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
+                    <strong>{r.strike}</strong>
+                    <span className={r.val.includes('PE') ? 'up' : 'down'} style={{ fontWeight: 600 }}>{r.val}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {analysisTab === 'ATM Straddle' && (
+              <div style={{ marginTop: 14 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', marginBottom: 8 }}>
+                  <span>ATM 25,300 Straddle</span>
+                  <strong style={{ color: 'var(--navy)' }}>₹248.50</strong>
+                </div>
+                <svg viewBox="0 0 300 70" style={{ width: '100%', height: 70 }}>
+                  <path d="M5 18 Q 75 24, 140 42 T 295 52" fill="none" stroke="#2563eb" strokeWidth="2.5" />
+                </svg>
+              </div>
+            )}
           </div>
 
           <div className="app-card">
