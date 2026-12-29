@@ -202,8 +202,7 @@ export default function OpenAccountPage() {
                   <span>Referral Code (Optional)</span>
                   <input placeholder="Optional" value={form.referralCode} onChange={(e) => setForm({ ...form, referralCode: e.target.value })} />
                 </label>
-                <div style={{ display: 'flex', gap: 10 }}>
-                  <button type="button" onClick={() => setStep(1)} className="btn btn-ghost" style={{ flex: 1 }}>Back</button>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
                   <button
                     type="button"
                     onClick={() => {
@@ -212,9 +211,18 @@ export default function OpenAccountPage() {
                       setStep(3);
                     }}
                     className="btn btn-primary"
-                    style={{ flex: 2 }}
+                    style={{ width: '100%', padding: 14 }}
                   >
-                    Next: Documents
+                    Next
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    aria-label="Back"
+                    className="btn btn-ghost"
+                    style={{ width: 42, height: 42, padding: 0, borderRadius: '50%', border: '1px solid var(--border)', fontSize: '1.1rem' }}
+                  >
+                    &larr;
                   </button>
                 </div>
               </>
@@ -242,9 +250,19 @@ export default function OpenAccountPage() {
                   <span>Selfie / Photo</span>
                   <input type="file" accept="image/*" onChange={handleFile('selfieImage')} />
                 </label>
-                <div style={{ display: 'flex', gap: 10 }}>
-                  <button type="button" onClick={() => setStep(2)} className="btn btn-ghost" style={{ flex: 1 }}>Back</button>
-                  <button type="button" onClick={() => setStep(4)} className="btn btn-primary" style={{ flex: 2 }}>Next: Payment Details</button>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                  <button type="button" onClick={() => setStep(4)} className="btn btn-primary" style={{ width: '100%', padding: 14 }}>
+                    Next
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStep(2)}
+                    aria-label="Back"
+                    className="btn btn-ghost"
+                    style={{ width: 42, height: 42, padding: 0, borderRadius: '50%', border: '1px solid var(--border)', fontSize: '1.1rem' }}
+                  >
+                    &larr;
+                  </button>
                 </div>
               </>
             )}
@@ -259,10 +277,18 @@ export default function OpenAccountPage() {
                   <span>IFSC Code</span>
                   <input placeholder="HDFC0001234" value={form.ifscCode} onChange={(e) => setForm({ ...form, ifscCode: e.target.value })} />
                 </label>
-                <div style={{ display: 'flex', gap: 10 }}>
-                  <button type="button" onClick={() => setStep(3)} className="btn btn-ghost" style={{ flex: 1 }}>Back</button>
-                  <button type="submit" disabled={loading} className="btn btn-primary" style={{ flex: 2, padding: 14 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                  <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: 14 }}>
                     {loading ? 'Creating Account...' : 'Create Account & Get User ID'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStep(3)}
+                    aria-label="Back"
+                    className="btn btn-ghost"
+                    style={{ width: 42, height: 42, padding: 0, borderRadius: '50%', border: '1px solid var(--border)', fontSize: '1.1rem' }}
+                  >
+                    &larr;
                   </button>
                 </div>
               </>
