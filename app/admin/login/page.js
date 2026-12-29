@@ -52,8 +52,15 @@ export default function AdminLoginPage() {
             <span>Password</span>
             <input required type="password" placeholder="Enter password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
-          <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: '14px' }}>
-            {loading ? 'Signing In...' : 'Login'}
+          <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: '14px', gap: 8 }}>
+            {loading ? (
+              <>
+                <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2, borderTopColor: '#ffffff' }} />
+                Signing In...
+              </>
+            ) : (
+              'Login'
+            )}
           </button>
         </form>
       </div>
