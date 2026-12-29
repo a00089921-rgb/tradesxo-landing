@@ -431,7 +431,7 @@ a { text-decoration: none; color: inherit; }
 /* Auth, Dashboard & Admin Panel */
 .auth-shell {
   background: var(--surface);
-  padding: 40px 16px;
+  padding: 64px 16px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
