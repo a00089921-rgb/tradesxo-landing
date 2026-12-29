@@ -32,6 +32,14 @@ export async function POST(req) {
       return NextResponse.json({ message: 'You will receive a phone call with your 6-digit OTP shortly.' });
     }
 
+    if (action === 'verify') {
+      const record = await Otp.findOne({ mobile, otp });
+      if (!record || record.expiresAt < new Date()) {
+        return NextResponse.json({ error: 'Invalid or expired OTP.' }, { status: 400 });
+      }
+      return NextResponse.json({ verified: true, message: '✓ OTP verified! Enter your new password.' });
+    }
+
     if (action === 'reset') {
       if (!otp || !newPassword || newPassword.length < 6) {
         return NextResponse.json({ error: 'Enter OTP and a new password (min 6 characters).' }, { status: 400 });

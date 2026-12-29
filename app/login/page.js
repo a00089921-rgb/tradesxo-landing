@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [otpSent, setOtpSent] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
   const [error, setError] = useState('');
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(false);
@@ -50,6 +51,27 @@ export default function LoginPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to send OTP');
       setOtpSent(true);
+      setMsg(data.message);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const verifyResetOtp = async () => {
+    setError('');
+    setMsg('');
+    setLoading(true);
+    try {
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'verify', mobile: identifier, otp }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Invalid OTP');
+      setOtpVerified(true);
       setMsg(data.message);
     } catch (err) {
       setError(err.message);
@@ -127,28 +149,55 @@ export default function LoginPage() {
                     <span>10-Digit Mobile Number</span>
                     <input required maxLength={10} placeholder="9999900000" value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
                   </label>
-                  <button type="button" disabled={loading} onClick={sendResetOtp} className="btn btn-primary" style={{ width: '100%', padding: 14 }}>
-                    {loading ? 'Sending OTP...' : 'Send OTP'}
+                  <button type="button" disabled={loading} onClick={sendResetOtp} className="btn btn-primary" style={{ width: '100%', padding: 14, gap: 8 }}>
+                    {loading ? (
+                      <>
+                        <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2, borderTopColor: '#ffffff' }} />
+                        Sending OTP...
+                      </>
+                    ) : (
+                      'Send OTP'
+                    )}
                   </button>
                 </>
-              ) : (
+              ) : !otpVerified ? (
                 <>
                   <label className="field">
                     <span>Enter 6-Digit OTP</span>
                     <input required maxLength={6} placeholder="123456" value={otp} onChange={(e) => setOtp(e.target.value)} />
                   </label>
+                  <button type="button" disabled={loading} onClick={verifyResetOtp} className="btn btn-primary" style={{ width: '100%', padding: 14, gap: 8 }}>
+                    {loading ? (
+                      <>
+                        <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2, borderTopColor: '#ffffff' }} />
+                        Verifying OTP...
+                      </>
+                    ) : (
+                      'Verify OTP'
+                    )}
+                  </button>
+                </>
+              ) : (
+                <>
                   <label className="field">
                     <span>New Password</span>
                     <input required type="password" placeholder="Min 6 characters" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
                   </label>
-                  <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: 14 }}>
-                    {loading ? 'Updating...' : 'Reset Password'}
+                  <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: 14, gap: 8 }}>
+                    {loading ? (
+                      <>
+                        <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2, borderTopColor: '#ffffff' }} />
+                        Updating...
+                      </>
+                    ) : (
+                      'Reset Password'
+                    )}
                   </button>
                 </>
               )}
               <button
                 type="button"
-                onClick={() => { setMode('login'); setOtpSent(false); setError(''); setMsg(''); }}
+                onClick={() => { setMode('login'); setOtpSent(false); setOtpVerified(false); setError(''); setMsg(''); }}
                 className="btn btn-ghost"
                 style={{ width: '100%' }}
               >
