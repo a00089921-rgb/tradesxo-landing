@@ -115,7 +115,7 @@ export default function OpenAccountPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Registration failed');
-      router.push('/dashboard');
+      router.push('/login');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -335,8 +335,15 @@ export default function OpenAccountPage() {
                   <input placeholder="HDFC0001234" value={form.ifscCode} onChange={(e) => setForm({ ...form, ifscCode: e.target.value })} />
                 </label>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-                  <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: 14 }}>
-                    {loading ? 'Creating Account...' : 'Create Account & Get User ID'}
+                  <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: 14, gap: 8 }}>
+                    {loading ? (
+                      <>
+                        <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2, borderTopColor: '#ffffff' }} />
+                        Creating Account...
+                      </>
+                    ) : (
+                      'Create Account & Get User ID'
+                    )}
                   </button>
                   <button
                     type="button"
