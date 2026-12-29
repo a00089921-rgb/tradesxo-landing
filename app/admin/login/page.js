@@ -39,8 +39,7 @@ export default function AdminLoginPage() {
           </Link>
         </div>
 
-        <h1 className="auth-title">Admin Panel Login</h1>
-        <p className="auth-sub">Sign in with your Admin ID and password.</p>
+        <h1 className="auth-title" style={{ textAlign: 'center', marginBottom: 18 }}>Panel Login</h1>
 
         {error && <div className="alert-error">{error}</div>}
 
