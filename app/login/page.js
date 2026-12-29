@@ -43,8 +43,8 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="form-grid">
             <label className="field">
-              <span>User ID / Mobile / Email</span>
-              <input required placeholder="TXO123456 or 9999900000" value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
+              <span>Mobile Number</span>
+              <input required maxLength={10} placeholder="9999900000" value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
             </label>
             <label className="field">
               <span>Password</span>
