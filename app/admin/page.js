@@ -48,6 +48,15 @@ export default function AdminPanelPage() {
     loadUsers();
   };
 
+  const deleteUser = async (id) => {
+    await fetch('/api/admin/users', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+    loadUsers();
+  };
+
   const createAdmin = async (e) => {
     e.preventDefault();
     setAdminMsg('');
@@ -161,6 +170,9 @@ export default function AdminPanelPage() {
                       </button>
                       <button onClick={() => updateStatus(u._id, 'Rejected')} className="btn btn-ghost" style={{ padding: '7px 14px', fontSize: '0.8rem', color: '#b91c1c', background: '#fee2e2' }}>
                         Reject
+                      </button>
+                      <button onClick={() => deleteUser(u._id)} className="btn btn-ghost" style={{ padding: '7px 14px', fontSize: '0.8rem', color: '#ffffff', background: '#dc2626' }}>
+                        Delete
                       </button>
                     </div>
                   </div>
