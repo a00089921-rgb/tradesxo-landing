@@ -25,6 +25,14 @@ const FAVORITES = [
   { sym: 'XAUUSD', chg: '+0.10%', bid: '3594.2700', ask: '3594.4000', up: true },
 ];
 
+const BackIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+);
+
+const ChevronRight = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+);
+
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
@@ -229,7 +237,7 @@ export default function DashboardPage() {
       {view === 'trade' && (
         <div className="app-content">
           <div className="app-head-bar">
-            <button onClick={() => setView('home')} className="btn-icon">&larr;</button>
+            <button onClick={() => setView('home')} className="btn-icon"><BackIcon /></button>
             <div>
               <strong>BTCUSD</strong>
               <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>CRYPTO:BTCUSD</div>
@@ -334,7 +342,7 @@ export default function DashboardPage() {
       {view === 'wallet' && (
         <div className="app-content">
           <div className="app-head-bar">
-            <button onClick={() => setView('home')} className="btn-icon">&larr;</button>
+            <button onClick={() => setView('home')} className="btn-icon"><BackIcon /></button>
             <h2>Wallet</h2>
             <span />
           </div>
@@ -362,7 +370,7 @@ export default function DashboardPage() {
       {view === 'profile' && (
         <div className="app-content">
           <div className="app-head-bar">
-            <button onClick={() => setView('home')} className="btn-icon">&larr;</button>
+            <button onClick={() => setView('home')} className="btn-icon"><BackIcon /></button>
             <span />
             <button onClick={() => setView('settings')} className="btn-icon" aria-label="Settings">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -386,15 +394,15 @@ export default function DashboardPage() {
           <div className="app-card">
             <div className="profile-row" onClick={() => setView('edit')}>
               <span className="row-icon-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg> Account details</span>
-              <span>&rsaquo;</span>
+              <span><ChevronRight /></span>
             </div>
             <div className="profile-row" onClick={() => setView('edit')}>
               <span className="row-icon-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg> Bank accounts</span>
-              <span>&rsaquo;</span>
+              <span><ChevronRight /></span>
             </div>
             <div className="profile-row" onClick={() => setView('settings')}>
               <span className="row-icon-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> App settings</span>
-              <span>&rsaquo;</span>
+              <span><ChevronRight /></span>
             </div>
           </div>
           <button onClick={handleLogout} className="btn btn-ghost" style={{ width: '100%', color: '#dc2626', marginTop: 12 }}>
@@ -407,14 +415,14 @@ export default function DashboardPage() {
       {view === 'settings' && (
         <div className="app-content">
           <div className="app-head-bar">
-            <button onClick={() => setView('profile')} className="btn-icon">&larr;</button>
+            <button onClick={() => setView('profile')} className="btn-icon"><BackIcon /></button>
             <h2>Settings</h2>
             <span />
           </div>
           <div className="app-card">
-            <div className="profile-row"><span>Theme</span><small>Light &rsaquo;</small></div>
-            <div className="profile-row"><span>Two-factor authentication</span><small>Off &rsaquo;</small></div>
-            <div className="profile-row"><span>Notification preferences</span><small>&rsaquo;</small></div>
+            <div className="profile-row"><span>Theme</span><small>Light <ChevronRight /></small></div>
+            <div className="profile-row"><span>Two-factor authentication</span><small>Off <ChevronRight /></small></div>
+            <div className="profile-row"><span>Notification preferences</span><small><ChevronRight /></small></div>
             <div className="profile-row" onClick={handleLogout} style={{ color: '#dc2626' }}><span>Log out</span><span /></div>
           </div>
         </div>
@@ -424,7 +432,7 @@ export default function DashboardPage() {
       {view === 'edit' && (
         <div className="app-content">
           <div className="app-head-bar">
-            <button onClick={() => setView('profile')} className="btn-icon">&larr;</button>
+            <button onClick={() => setView('profile')} className="btn-icon"><BackIcon /></button>
             <h2>Account Details</h2>
             <span />
           </div>
