@@ -22,6 +22,7 @@ export default function OpenAccountPage() {
     ifscCode: '',
   });
   const [otp, setOtp] = useState('');
+  const [otpSending, setOtpSending] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
   const [otpMsg, setOtpMsg] = useState('');
@@ -31,15 +32,20 @@ export default function OpenAccountPage() {
   const sendOtp = async () => {
     setError('');
     setOtpMsg('');
-    const res = await fetch('/api/otp/send', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mobile: form.mobile }),
-    });
-    const data = await res.json();
-    if (!res.ok) return setError(data.error);
-    setOtpSent(true);
-    setOtpMsg(data.message);
+    setOtpSending(true);
+    try {
+      const res = await fetch('/api/otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile: form.mobile }),
+      });
+      const data = await res.json();
+      if (!res.ok) return setError(data.error);
+      setOtpSent(true);
+      setOtpMsg(data.message);
+    } finally {
+      setOtpSending(false);
+    }
   };
 
   const verifyOtp = async () => {
@@ -128,8 +134,15 @@ export default function OpenAccountPage() {
                         />
                       </div>
                     </label>
-                    <button type="button" onClick={sendOtp} className="btn btn-primary" style={{ width: '100%', padding: 12 }}>
-                      Send OTP
+                    <button type="button" disabled={otpSending} onClick={sendOtp} className="btn btn-primary" style={{ width: '100%', padding: 12, gap: 8 }}>
+                      {otpSending ? (
+                        <>
+                          <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2, borderTopColor: '#ffffff' }} />
+                          Sending OTP...
+                        </>
+                      ) : (
+                        'Send OTP'
+                      )}
                     </button>
                   </>
                 )}
