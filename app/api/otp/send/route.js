@@ -16,31 +16,15 @@ export async function POST(req) {
     await Otp.deleteMany({ mobile });
     await Otp.create({ mobile, otp, expiresAt });
 
-    const apiKey = process.env.FAST2SMS_API_KEY;
-    if (apiKey) {
-      const res = await fetch('https://www.fast2sms.com/dev/bulkV2', {
-        method: 'POST',
-        headers: {
-          authorization: apiKey,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          route: 'otp',
-          variables_values: otp,
-          numbers: mobile,
-        }),
-      });
-      const data = await res.json();
-      if (!data.return) {
-        return NextResponse.json({ error: data.message || 'Failed to send SMS OTP' }, { status: 500 });
-      }
-      return NextResponse.json({ message: 'OTP sent to your mobile number.' });
+    const apiKey = process.env.TWOFACTOR_API_KEY || 'bb7bd662-0379-11f2-a936-0200cd936042';
+    const res = await fetch(`https://2factor.in/API/V1/${apiKey}/SMS/+91${mobile}/${otp}`);
+    const data = await res.json();
+
+    if (data.Status !== 'Success') {
+      return NextResponse.json({ error: data.Details || 'Failed to send SMS OTP' }, { status: 500 });
     }
 
-    return NextResponse.json({
-      message: `OTP sent (Demo Mode: ${otp}). Add FAST2SMS_API_KEY in Render for live SMS.`,
-      demoOtp: otp,
-    });
+    return NextResponse.json({ message: 'OTP sent to your mobile number.' });
   } catch (err) {
     return NextResponse.json({ error: err.message || 'Failed to send OTP' }, { status: 500 });
   }
