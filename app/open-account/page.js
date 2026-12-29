@@ -103,7 +103,7 @@ export default function OpenAccountPage() {
             <div style={{ width: `${step * 25}%`, height: '100%', background: 'var(--navy)', transition: 'width 0.3s ease' }} />
           </div>
 
-          <h1 className="auth-title">Open Your Trading Account</h1>
+          <h1 className="auth-title">Create Account</h1>
 
           {error && <div className="alert-error">{error}</div>}
           {otpMsg && <div className="alert-success">{otpMsg}</div>}
@@ -243,7 +243,31 @@ export default function OpenAccountPage() {
 
       <footer className="site-footer">
         <div className="wrap">
-          <div className="footer-bottom" style={{ paddingTop: 0 }}>
+          <div className="footer-grid">
+            <div className="footer-col-brand">
+              <p className="footer-tagline">
+                Institutional-grade execution across equities, F&amp;O, commodities, and global indices.
+              </p>
+            </div>
+            <div className="footer-col">
+              <div className="footer-col-title">Markets</div>
+              <a href="/#markets">Equities &amp; F&amp;O</a>
+              <a href="/#markets">Commodities</a>
+              <a href="/#markets">Global Indices</a>
+            </div>
+            <div className="footer-col">
+              <div className="footer-col-title">Platform</div>
+              <a href="/#pricing">Pricing Plans</a>
+              <a href="/#features">Trading Toolkit</a>
+              <a href="/open-account">Open Account</a>
+            </div>
+            <div className="footer-col">
+              <div className="footer-col-title">Access</div>
+              <a href="/login">Client Login</a>
+              <a href="/admin/login">Admin Panel</a>
+            </div>
+          </div>
+          <div className="footer-bottom">
             <span>&copy; 2026 TradesXO. All rights reserved.</span>
             <span>Trading involves market risk. Please trade responsibly.</span>
           </div>
