@@ -49,6 +49,7 @@ export default function AdminPanelPage() {
   };
 
   const deleteUser = async (id) => {
+    if (!window.confirm('Are you sure you want to remove this user?')) return;
     await fetch('/api/admin/users', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
