@@ -295,14 +295,17 @@ export default function OpenAccountPage() {
                 <label className="field">
                   <span>PAN Card Photo</span>
                   <input type="file" accept="image/*" onChange={handleFile('panImage')} />
+                  {form.panImage && <img src={form.panImage} alt="PAN Preview" className="doc-thumb-lg" style={{ marginTop: 6 }} />}
                 </label>
                 <label className="field">
                   <span>Aadhaar Card Photo</span>
                   <input type="file" accept="image/*" onChange={handleFile('aadhaarImage')} />
+                  {form.aadhaarImage && <img src={form.aadhaarImage} alt="Aadhaar Preview" className="doc-thumb-lg" style={{ marginTop: 6 }} />}
                 </label>
                 <label className="field">
                   <span>Selfie / Photo</span>
                   <input type="file" accept="image/*" onChange={handleFile('selfieImage')} />
+                  {form.selfieImage && <img src={form.selfieImage} alt="Selfie Preview" className="doc-thumb-lg" style={{ marginTop: 6 }} />}
                 </label>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
                   <button type="button" onClick={() => setStep(4)} className="btn btn-primary" style={{ width: '100%', padding: 14 }}>
