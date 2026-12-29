@@ -23,6 +23,7 @@ export default function OpenAccountPage() {
   });
   const [otp, setOtp] = useState('');
   const [otpSending, setOtpSending] = useState(false);
+  const [otpVerifying, setOtpVerifying] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
   const [otpMsg, setOtpMsg] = useState('');
@@ -42,7 +43,7 @@ export default function OpenAccountPage() {
       const data = await res.json();
       if (!res.ok) return setError(data.error);
       setOtpSent(true);
-      setOtpMsg(data.message);
+      setOtpMsg('You will receive a phone call with your 6-digit OTP shortly.');
     } finally {
       setOtpSending(false);
     }
@@ -50,16 +51,21 @@ export default function OpenAccountPage() {
 
   const verifyOtp = async () => {
     setError('');
-    const res = await fetch('/api/otp/verify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mobile: form.mobile, otp }),
-    });
-    const data = await res.json();
-    if (!res.ok) return setError(data.error);
-    setOtpVerified(true);
-    setOtpMsg('✓ Mobile number verified!');
-    setStep(2);
+    setOtpVerifying(true);
+    try {
+      const res = await fetch('/api/otp/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile: form.mobile, otp }),
+      });
+      const data = await res.json();
+      if (!res.ok) return setError(data.error);
+      setOtpVerified(true);
+      setOtpMsg('✓ Mobile number verified!');
+      setStep(2);
+    } finally {
+      setOtpVerifying(false);
+    }
   };
 
   const handleFile = (field) => (e) => {
@@ -153,8 +159,15 @@ export default function OpenAccountPage() {
                       <span>Enter 6-Digit OTP *</span>
                       <input maxLength={6} placeholder="123456" value={otp} onChange={(e) => setOtp(e.target.value)} />
                     </label>
-                    <button type="button" onClick={verifyOtp} className="btn btn-primary" style={{ width: '100%', padding: 12 }}>
-                      Verify OTP
+                    <button type="button" disabled={otpVerifying} onClick={verifyOtp} className="btn btn-primary" style={{ width: '100%', padding: 12, gap: 8 }}>
+                      {otpVerifying ? (
+                        <>
+                          <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2, borderTopColor: '#ffffff' }} />
+                          Verifying OTP...
+                        </>
+                      ) : (
+                        'Verify OTP'
+                      )}
                     </button>
                   </>
                 )}
