@@ -5,20 +5,21 @@ import SiteHeader from '@/components/SiteHeader';
 
 export default function OpenAccountPage() {
   const router = useRouter();
+  const [step, setStep] = useState(1);
   const [form, setForm] = useState({
+    mobile: '',
     fullName: '',
     email: '',
-    mobile: '',
     city: '',
     password: '',
     referralCode: '',
     panNumber: '',
     aadhaarNumber: '',
-    bankAccount: '',
-    ifscCode: '',
     panImage: '',
     aadhaarImage: '',
     selfieImage: '',
+    bankAccount: '',
+    ifscCode: '',
   });
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
@@ -52,6 +53,7 @@ export default function OpenAccountPage() {
     if (!res.ok) return setError(data.error);
     setOtpVerified(true);
     setOtpMsg('✓ Mobile number verified!');
+    setStep(2);
   };
 
   const handleFile = (field) => (e) => {
@@ -87,109 +89,157 @@ export default function OpenAccountPage() {
       <SiteHeader />
 
       <div className="auth-shell">
-        <div className="auth-card" style={{ maxWidth: 640 }}>
+        <div className="auth-card" style={{ maxWidth: 540 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <span className="form-section-title" style={{ margin: 0 }}>Step {step} of 4</span>
+            <span style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>
+              {step === 1 && 'Mobile & OTP'}
+              {step === 2 && 'Basic Details'}
+              {step === 3 && 'Documents'}
+              {step === 4 && 'Payment / Bank'}
+            </span>
+          </div>
+          <div style={{ height: 6, background: '#e2e8f0', borderRadius: 999, marginBottom: 20, overflow: 'hidden' }}>
+            <div style={{ width: `${step * 25}%`, height: '100%', background: 'var(--navy)', transition: 'width 0.3s ease' }} />
+          </div>
+
           <h1 className="auth-title">Open Your Trading Account</h1>
-        <p className="auth-sub">Complete your basic details and KYC documentation to get your TradesXO User ID.</p>
 
-        {error && <div className="alert-error">{error}</div>}
-        {otpMsg && <div className="alert-success">{otpMsg}</div>}
+          {error && <div className="alert-error">{error}</div>}
+          {otpMsg && <div className="alert-success">{otpMsg}</div>}
 
-        <form onSubmit={handleSubmit} className="form-grid">
-          <div className="form-section-title">1. Personal &amp; Login Details</div>
-          <div className="grid-2">
-            <label className="field">
-              <span>Full Name *</span>
-              <input required placeholder="Rohan Sharma" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
-            </label>
-            <label className="field">
-              <span>10-Digit Mobile *</span>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <input
-                  required
-                  maxLength={10}
-                  placeholder="9999900000"
-                  value={form.mobile}
-                  disabled={otpVerified}
-                  onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-                />
-                {!otpVerified && (
-                  <button type="button" onClick={sendOtp} className="btn btn-ghost" style={{ flexShrink: 0 }}>
-                    {otpSent ? 'Resend' : 'Send OTP'}
+          <form onSubmit={handleSubmit} className="form-grid">
+            {step === 1 && (
+              <>
+                <label className="field">
+                  <span>10-Digit Mobile Number *</span>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <input
+                      required
+                      maxLength={10}
+                      placeholder="9999900000"
+                      value={form.mobile}
+                      disabled={otpVerified}
+                      onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                    />
+                    {!otpVerified && (
+                      <button type="button" onClick={sendOtp} className="btn btn-primary" style={{ flexShrink: 0 }}>
+                        {otpSent ? 'Resend' : 'Send OTP'}
+                      </button>
+                    )}
+                  </div>
+                </label>
+
+                {otpSent && !otpVerified && (
+                  <label className="field">
+                    <span>Enter 6-Digit OTP *</span>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <input maxLength={6} placeholder="123456" value={otp} onChange={(e) => setOtp(e.target.value)} />
+                      <button type="button" onClick={verifyOtp} className="btn btn-primary" style={{ flexShrink: 0 }}>
+                        Verify OTP
+                      </button>
+                    </div>
+                  </label>
+                )}
+
+                {otpVerified && (
+                  <button type="button" onClick={() => setStep(2)} className="btn btn-primary" style={{ width: '100%', padding: 14 }}>
+                    Continue to Basic Details
                   </button>
                 )}
-              </div>
-            </label>
-            {otpSent && !otpVerified && (
-              <label className="field">
-                <span>Enter 6-Digit OTP *</span>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <input maxLength={6} placeholder="123456" value={otp} onChange={(e) => setOtp(e.target.value)} />
-                  <button type="button" onClick={verifyOtp} className="btn btn-primary" style={{ flexShrink: 0 }}>
-                    Verify
+              </>
+            )}
+
+            {step === 2 && (
+              <>
+                <label className="field">
+                  <span>Full Name *</span>
+                  <input required placeholder="Rohan Sharma" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
+                </label>
+                <label className="field">
+                  <span>Email Address *</span>
+                  <input required type="email" placeholder="you@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                </label>
+                <label className="field">
+                  <span>City / Address *</span>
+                  <input required placeholder="Mumbai" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+                </label>
+                <label className="field">
+                  <span>Create Password *</span>
+                  <input required type="password" placeholder="Min 6 characters" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                </label>
+                <label className="field">
+                  <span>Referral Code (Optional)</span>
+                  <input placeholder="Optional" value={form.referralCode} onChange={(e) => setForm({ ...form, referralCode: e.target.value })} />
+                </label>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button type="button" onClick={() => setStep(1)} className="btn btn-ghost" style={{ flex: 1 }}>Back</button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!form.fullName || !form.email || !form.password) return setError('Please fill all required fields.');
+                      setError('');
+                      setStep(3);
+                    }}
+                    className="btn btn-primary"
+                    style={{ flex: 2 }}
+                  >
+                    Next: Documents
                   </button>
                 </div>
-              </label>
+              </>
             )}
-            <label className="field">
-              <span>Email Address *</span>
-              <input required type="email" placeholder="you@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            </label>
-            <label className="field">
-              <span>City</span>
-              <input placeholder="Mumbai" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
-            </label>
-            <label className="field">
-              <span>Create Password *</span>
-              <input required type="password" placeholder="Min 6 characters" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-            </label>
-            <label className="field">
-              <span>Referral Code (Optional)</span>
-              <input placeholder="Optional" value={form.referralCode} onChange={(e) => setForm({ ...form, referralCode: e.target.value })} />
-            </label>
-          </div>
 
-          <div className="form-section-title">2. KYC &amp; Bank Details</div>
-          <div className="grid-2">
-            <label className="field">
-              <span>PAN Number</span>
-              <input placeholder="ABCDE1234F" value={form.panNumber} onChange={(e) => setForm({ ...form, panNumber: e.target.value })} />
-            </label>
-            <label className="field">
-              <span>Aadhaar Number</span>
-              <input maxLength={12} placeholder="1234 5678 9012" value={form.aadhaarNumber} onChange={(e) => setForm({ ...form, aadhaarNumber: e.target.value })} />
-            </label>
-            <label className="field">
-              <span>Bank Account Number</span>
-              <input placeholder="Account Number" value={form.bankAccount} onChange={(e) => setForm({ ...form, bankAccount: e.target.value })} />
-            </label>
-            <label className="field">
-              <span>IFSC Code</span>
-              <input placeholder="HDFC0001234" value={form.ifscCode} onChange={(e) => setForm({ ...form, ifscCode: e.target.value })} />
-            </label>
-          </div>
+            {step === 3 && (
+              <>
+                <label className="field">
+                  <span>PAN Number</span>
+                  <input placeholder="ABCDE1234F" value={form.panNumber} onChange={(e) => setForm({ ...form, panNumber: e.target.value })} />
+                </label>
+                <label className="field">
+                  <span>Aadhaar Number</span>
+                  <input maxLength={12} placeholder="1234 5678 9012" value={form.aadhaarNumber} onChange={(e) => setForm({ ...form, aadhaarNumber: e.target.value })} />
+                </label>
+                <label className="field">
+                  <span>PAN Card Photo</span>
+                  <input type="file" accept="image/*" onChange={handleFile('panImage')} />
+                </label>
+                <label className="field">
+                  <span>Aadhaar Card Photo</span>
+                  <input type="file" accept="image/*" onChange={handleFile('aadhaarImage')} />
+                </label>
+                <label className="field">
+                  <span>Selfie / Photo</span>
+                  <input type="file" accept="image/*" onChange={handleFile('selfieImage')} />
+                </label>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button type="button" onClick={() => setStep(2)} className="btn btn-ghost" style={{ flex: 1 }}>Back</button>
+                  <button type="button" onClick={() => setStep(4)} className="btn btn-primary" style={{ flex: 2 }}>Next: Payment Details</button>
+                </div>
+              </>
+            )}
 
-          <div className="form-section-title">3. Document Uploads (Saved in Database)</div>
-          <div className="grid-3">
-            <label className="field">
-              <span>PAN Card Photo</span>
-              <input type="file" accept="image/*" onChange={handleFile('panImage')} />
-            </label>
-            <label className="field">
-              <span>Aadhaar Photo</span>
-              <input type="file" accept="image/*" onChange={handleFile('aadhaarImage')} />
-            </label>
-            <label className="field">
-              <span>Selfie / Photo</span>
-              <input type="file" accept="image/*" onChange={handleFile('selfieImage')} />
-            </label>
-          </div>
-
-          <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: '14px', marginTop: 8 }}>
-            {loading ? 'Creating Account...' : 'Create Account & Get User ID'}
-          </button>
-        </form>
+            {step === 4 && (
+              <>
+                <label className="field">
+                  <span>Bank Account Number</span>
+                  <input placeholder="Account Number" value={form.bankAccount} onChange={(e) => setForm({ ...form, bankAccount: e.target.value })} />
+                </label>
+                <label className="field">
+                  <span>IFSC Code</span>
+                  <input placeholder="HDFC0001234" value={form.ifscCode} onChange={(e) => setForm({ ...form, ifscCode: e.target.value })} />
+                </label>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <button type="button" onClick={() => setStep(3)} className="btn btn-ghost" style={{ flex: 1 }}>Back</button>
+                  <button type="submit" disabled={loading} className="btn btn-primary" style={{ flex: 2, padding: 14 }}>
+                    {loading ? 'Creating Account...' : 'Create Account & Get User ID'}
+                  </button>
+                </div>
+              </>
+            )}
+          </form>
+        </div>
       </div>
-    </div>
 
       <footer className="site-footer">
         <div className="wrap">
