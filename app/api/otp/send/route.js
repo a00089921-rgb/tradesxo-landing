@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/mongodb';
-import { Otp } from '@/lib/models';
+import { Otp, User } from '@/lib/models';
 
 export async function POST(req) {
   try {
@@ -8,6 +8,11 @@ export async function POST(req) {
     const { mobile } = await req.json();
     if (!mobile || mobile.length !== 10) {
       return NextResponse.json({ error: 'Enter a valid 10-digit mobile number.' }, { status: 400 });
+    }
+
+    const existingUser = await User.findOne({ mobile });
+    if (existingUser) {
+      return NextResponse.json({ error: 'Account Already Exists with this mobile number. Please Login.' }, { status: 409 });
     }
 
     const otp = String(Math.floor(100000 + Math.random() * 900000));
