@@ -100,8 +100,16 @@ export default function DashboardPage() {
                 <input value={user.email || ''} onChange={(e) => setUser({ ...user, email: e.target.value })} />
               </label>
               <label className="field">
+                <span>Full Address</span>
+                <input value={user.address || ''} onChange={(e) => setUser({ ...user, address: e.target.value })} />
+              </label>
+              <label className="field">
                 <span>City</span>
                 <input value={user.city || ''} onChange={(e) => setUser({ ...user, city: e.target.value })} />
+              </label>
+              <label className="field">
+                <span>State</span>
+                <input value={user.state || ''} onChange={(e) => setUser({ ...user, state: e.target.value })} />
               </label>
               <label className="field">
                 <span>Referral Code</span>

@@ -31,6 +31,8 @@ export async function PUT(req) {
       'email',
       'mobile',
       'city',
+      'address',
+      'state',
       'referralCode',
       'panNumber',
       'aadhaarNumber',

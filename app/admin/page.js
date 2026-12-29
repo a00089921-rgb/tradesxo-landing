@@ -178,7 +178,9 @@ export default function AdminPanelPage() {
                     <div><span>User ID</span><strong>{selectedUser.userId || '-'}</strong></div>
                     <div><span>Mobile</span><strong>{selectedUser.mobile || '-'}</strong></div>
                     <div><span>Email</span><strong>{selectedUser.email || '-'}</strong></div>
+                    <div><span>Full Address</span><strong>{selectedUser.address || '-'}</strong></div>
                     <div><span>City</span><strong>{selectedUser.city || '-'}</strong></div>
+                    <div><span>State</span><strong>{selectedUser.state || '-'}</strong></div>
                     <div><span>Referral Code</span><strong>{selectedUser.referralCode || '-'}</strong></div>
                     <div><span>PAN Number</span><strong>{selectedUser.panNumber || '-'}</strong></div>
                     <div><span>Aadhaar Number</span><strong>{selectedUser.aadhaarNumber || '-'}</strong></div>

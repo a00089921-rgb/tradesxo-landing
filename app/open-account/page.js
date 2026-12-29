@@ -11,6 +11,8 @@ export default function OpenAccountPage() {
     fullName: '',
     email: '',
     city: '',
+    address: '',
+    state: '',
     password: '',
     referralCode: '',
     panNumber: '',
@@ -191,8 +193,16 @@ export default function OpenAccountPage() {
                   <input required type="email" placeholder="you@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                 </label>
                 <label className="field">
-                  <span>City / Address *</span>
+                  <span>Full Address *</span>
+                  <input required placeholder="House No, Street, Area" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+                </label>
+                <label className="field">
+                  <span>City *</span>
                   <input required placeholder="Mumbai" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+                </label>
+                <label className="field">
+                  <span>State *</span>
+                  <input required placeholder="Maharashtra" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
                 </label>
                 <label className="field">
                   <span>Create Password *</span>
