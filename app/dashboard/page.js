@@ -36,7 +36,7 @@ const ChevronRight = () => (
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
-  const [quotes, setQuotes] = useState([]);
+  const [market, setMarket] = useState({ stocks: [], forex: [], crypto: [] });
   const [news, setNews] = useState([]);
   const [view, setView] = useState('home'); // 'home' | 'market' | 'trade' | 'orders' | 'positions' | 'wallet' | 'profile' | 'settings' | 'edit'
   const [segment, setSegment] = useState('Stocks');
@@ -54,7 +54,9 @@ export default function DashboardPage() {
       .catch(() => router.replace('/login'));
 
     const loadMarket = () => {
-      fetch('/api/market').then((r) => r.json()).then((d) => { if (d.quotes?.length) setQuotes(d.quotes); }).catch(() => {});
+      fetch('/api/market').then((r) => r.json()).then((d) => {
+        if (d.stocks || d.forex || d.crypto) setMarket(d);
+      }).catch(() => {});
     };
     loadMarket();
     fetch('/api/news').then((r) => r.json()).then((d) => { if (d.news?.length) setNews(d.news); }).catch(() => {});
@@ -161,10 +163,15 @@ export default function DashboardPage() {
 
           <div className="app-card">
             <div className="card-head-row">
-              <span>MARKET OVERVIEW</span>
-              <small>NSE · BSE · LIVE</small>
+              <span>MARKET OVERVIEW ({segment.toUpperCase()})</span>
+              <small>LIVE</small>
             </div>
-            {(quotes.length ? quotes.slice(0, 8) : MARKET_OVERVIEW).map((m) => (
+            {(segment === 'Stocks'
+              ? (market.stocks.length ? market.stocks : MARKET_OVERVIEW)
+              : segment === 'Forex'
+              ? market.forex
+              : market.crypto
+            ).map((m) => (
               <div key={m.name} className="market-row" onClick={() => setView('trade')}>
                 <div>
                   <div className="m-name">{m.name}</div>
