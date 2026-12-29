@@ -430,12 +430,11 @@ a { text-decoration: none; color: inherit; }
 
 /* Auth, Dashboard & Admin Panel */
 .auth-shell {
-  min-height: 100vh;
   background: var(--surface);
-  padding: 32px 16px;
+  padding: 28px 16px 48px;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
 }
 .auth-card .brand-wordmark {
   height: 180px;
