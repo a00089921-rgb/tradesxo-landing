@@ -6,6 +6,7 @@ import Link from 'next/link';
 export default function AdminPanelPage() {
   const router = useRouter();
   const [users, setUsers] = useState([]);
+  const [authorized, setAuthorized] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('users');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -25,10 +26,11 @@ export default function AdminPanelPage() {
         return r.json();
       })
       .then((d) => {
+        setAuthorized(true);
         setUsers(d.users || []);
         setLoading(false);
       })
-      .catch(() => router.push('/admin/login'));
+      .catch(() => router.replace('/admin/login'));
   };
 
   useEffect(() => {
@@ -79,6 +81,14 @@ export default function AdminPanelPage() {
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const paginated = filtered.slice((page - 1) * perPage, page * perPage);
+
+  if (!authorized) {
+    return (
+      <div className="admin-loader" style={{ minHeight: '100vh' }}>
+        <div className="spinner" />
+      </div>
+    );
+  }
 
   return (
     <div className="admin-layout">

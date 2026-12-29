@@ -31,11 +31,11 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="auth-shell">
+    <div className="auth-shell" style={{ minHeight: '100vh', alignItems: 'center' }}>
       <div className="auth-card" style={{ maxWidth: 420 }}>
-        <div className="auth-top">
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12, overflow: 'hidden' }}>
           <Link href="/" className="brand">
-            <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
+            <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" style={{ margin: '-36px 0' }} />
           </Link>
         </div>
 
@@ -54,7 +54,7 @@ export default function AdminLoginPage() {
             <input required type="password" placeholder="Enter password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
           <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%', padding: '14px' }}>
-            {loading ? 'Signing In...' : 'Login to Admin Panel'}
+            {loading ? 'Signing In...' : 'Login'}
           </button>
         </form>
       </div>
