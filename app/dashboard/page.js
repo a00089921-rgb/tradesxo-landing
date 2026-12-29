@@ -41,6 +41,11 @@ export default function DashboardPage() {
   const [view, setView] = useState('home'); // 'home' | 'market' | 'trade' | 'orders' | 'positions' | 'wallet' | 'profile' | 'settings' | 'edit'
   const [segment, setSegment] = useState('Stocks');
   const [analysisTab, setAnalysisTab] = useState('Price');
+  const [activeSymbol, setActiveSymbol] = useState('NIFTY 50');
+  const [timeframe, setTimeframe] = useState('5m');
+  const [candles, setCandles] = useState([]);
+  const [lastCandle, setLastCandle] = useState({ open: 0, high: 0, low: 0, close: 0 });
+  const [showPositions, setShowPositions] = useState(false);
   const [lot, setLot] = useState(1);
   const [msg, setMsg] = useState('');
   const [saving, setSaving] = useState(false);
@@ -64,6 +69,22 @@ export default function DashboardPage() {
     const iv = setInterval(loadMarket, 15000);
     return () => clearInterval(iv);
   }, [router]);
+
+  useEffect(() => {
+    if (view !== 'trade') return;
+    const loadCandles = () => {
+      fetch(`/api/candles?symbol=${encodeURIComponent(activeSymbol)}&interval=${timeframe}`)
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.candles) setCandles(d.candles);
+          if (d.last) setLastCandle(d.last);
+        })
+        .catch(() => {});
+    };
+    loadCandles();
+    const iv = setInterval(loadCandles, 10000);
+    return () => clearInterval(iv);
+  }, [view, activeSymbol, timeframe]);
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -236,7 +257,7 @@ export default function DashboardPage() {
               ? market.forex
               : market.crypto
             ).map((m) => (
-              <div key={m.name} className="market-row" onClick={() => setView('trade')}>
+              <div key={m.name} className="market-row" onClick={() => { setActiveSymbol(m.name); setView('trade'); }}>
                 <div>
                   <div className="m-name">{m.name}</div>
                   <div className="m-sub">{m.sub}</div>
@@ -330,15 +351,15 @@ export default function DashboardPage() {
           <div className="app-head-bar">
             <button onClick={() => setView('home')} className="btn-icon"><BackIcon /></button>
             <div>
-              <strong>BTCUSD</strong>
-              <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>CRYPTO:BTCUSD</div>
+              <strong>{activeSymbol}</strong>
+              <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>LIVE &bull; {timeframe}</div>
             </div>
             <span className="chip">Options</span>
           </div>
           <div className="trade-actions">
             <button className="trade-btn sell">
               <small>sell</small>
-              <strong>48218.32</strong>
+              <strong>{lastCandle.close ? lastCandle.close.toFixed(2) : '...'}</strong>
             </button>
             <div className="lot-box">
               <button onClick={() => setLot(Math.max(1, lot - 1))}>-</button>
@@ -347,33 +368,65 @@ export default function DashboardPage() {
             </div>
             <button className="trade-btn buy">
               <small>buy</small>
-              <strong>48218.33</strong>
+              <strong>{lastCandle.close ? lastCandle.close.toFixed(2) : '...'}</strong>
             </button>
           </div>
           <div className="app-card" style={{ padding: 12 }}>
             <div style={{ fontSize: '0.75rem', color: 'var(--muted)', marginBottom: 8 }}>
-              O 48753.94 H 49299.99 L 48119.23 C 48218.33
+              O {lastCandle.open?.toFixed(2)} &nbsp; H {lastCandle.high?.toFixed(2)} &nbsp; L {lastCandle.low?.toFixed(2)} &nbsp; C {lastCandle.close?.toFixed(2)}
             </div>
-            <svg viewBox="0 0 300 180" style={{ width: '100%', height: 180 }}>
-              {[20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240, 260].map((x, i) => {
-                const up = i % 3 === 0;
-                const h = 25 + ((i * 17) % 45);
-                const y = 40 + ((i * 23) % 60);
-                return (
-                  <g key={x}>
-                    <line x1={x} y1={y - 10} x2={x} y2={y + h + 10} stroke={up ? '#16a34a' : '#e11d48'} strokeWidth="1.5" />
-                    <rect x={x - 4} y={y} width="8" height={h} fill={up ? '#16a34a' : '#e11d48'} rx="1" />
-                  </g>
-                );
-              })}
-            </svg>
+            {candles.length > 0 ? (() => {
+              const minP = Math.min(...candles.map((c) => c.low));
+              const maxP = Math.max(...candles.map((c) => c.high));
+              const range = maxP - minP || 1;
+              const mapY = (p) => 170 - ((p - minP) / range) * 150;
+              return (
+                <svg viewBox="0 0 320 180" style={{ width: '100%', height: 190 }}>
+                  {candles.map((c, i) => {
+                    const x = 10 + i * (300 / candles.length);
+                    const up = c.close >= c.open;
+                    const yTop = mapY(Math.max(c.open, c.close));
+                    const yBot = mapY(Math.min(c.open, c.close));
+                    const h = Math.max(2, yBot - yTop);
+                    return (
+                      <g key={i}>
+                        <line x1={x} y1={mapY(c.high)} x2={x} y2={mapY(c.low)} stroke={up ? '#16a34a' : '#e11d48'} strokeWidth="1.2" />
+                        <rect x={x - 3} y={yTop} width="6" height={h} fill={up ? '#16a34a' : '#e11d48'} rx="1" />
+                      </g>
+                    );
+                  })}
+                </svg>
+              );
+            })() : (
+              <div className="admin-loader" style={{ padding: '40px 0' }}><div className="spinner" /></div>
+            )}
             <div className="pill-row" style={{ justifyContent: 'center', marginTop: 10 }}>
-              <span className="chip">1m</span>
-              <span className="chip active">5m</span>
-              <span className="chip">15m</span>
-              <span className="chip">1h</span>
-              <span className="chip">1D</span>
+              {['1m', '5m', '15m', '1h', '1D'].map((tf) => (
+                <button
+                  key={tf}
+                  type="button"
+                  onClick={() => setTimeframe(tf)}
+                  className={`chip ${timeframe === tf ? 'active' : ''}`}
+                >
+                  {tf}
+                </button>
+              ))}
             </div>
+          </div>
+
+          <div className="app-card" style={{ padding: 12 }}>
+            <button
+              type="button"
+              onClick={() => setShowPositions(!showPositions)}
+              style={{ width: '100%', background: 'none', border: 'none', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.06em', color: 'var(--muted)', cursor: 'pointer' }}
+            >
+              {showPositions ? '⌄ HIDE POSITIONS' : '⌃ SHOW POSITIONS'}
+            </button>
+            {showPositions && (
+              <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)', fontSize: '0.85rem', color: 'var(--muted)', textAlign: 'center' }}>
+                No open positions for {activeSymbol}.
+              </div>
+            )}
           </div>
         </div>
       )}
