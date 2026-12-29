@@ -111,38 +111,39 @@ export default function OpenAccountPage() {
           <form onSubmit={handleSubmit} className="form-grid">
             {step === 1 && (
               <>
-                <label className="field">
-                  <span>10-Digit Mobile Number *</span>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <span style={{ padding: '11px 12px', border: '1px solid var(--border)', borderRadius: 10, background: '#f1f5f9', fontWeight: 600, fontSize: '0.9rem', color: 'var(--navy)', whiteSpace: 'nowrap' }}>
-                      🇮🇳 +91
-                    </span>
-                    <input
-                      required
-                      maxLength={10}
-                      placeholder="9999900000"
-                      value={form.mobile}
-                      disabled={otpVerified}
-                      onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-                    />
-                  </div>
-                </label>
-                {!otpVerified && (
-                  <button type="button" onClick={sendOtp} className="btn btn-primary" style={{ width: '100%', padding: 12 }}>
-                    {otpSent ? 'Resend OTP' : 'Send OTP'}
-                  </button>
+                {!otpSent && !otpVerified && (
+                  <>
+                    <label className="field">
+                      <span>10-Digit Mobile Number *</span>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                        <span style={{ padding: '11px 12px', border: '1px solid var(--border)', borderRadius: 10, background: '#f1f5f9', fontWeight: 600, fontSize: '0.9rem', color: 'var(--navy)', whiteSpace: 'nowrap' }}>
+                          🇮🇳 +91
+                        </span>
+                        <input
+                          required
+                          maxLength={10}
+                          placeholder="9999900000"
+                          value={form.mobile}
+                          onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                        />
+                      </div>
+                    </label>
+                    <button type="button" onClick={sendOtp} className="btn btn-primary" style={{ width: '100%', padding: 12 }}>
+                      Send OTP
+                    </button>
+                  </>
                 )}
 
                 {otpSent && !otpVerified && (
-                  <label className="field">
-                    <span>Enter 6-Digit OTP *</span>
-                    <div style={{ display: 'flex', gap: 8 }}>
+                  <>
+                    <label className="field">
+                      <span>Enter 6-Digit OTP *</span>
                       <input maxLength={6} placeholder="123456" value={otp} onChange={(e) => setOtp(e.target.value)} />
-                      <button type="button" onClick={verifyOtp} className="btn btn-primary" style={{ flexShrink: 0 }}>
-                        Verify OTP
-                      </button>
-                    </div>
-                  </label>
+                    </label>
+                    <button type="button" onClick={verifyOtp} className="btn btn-primary" style={{ width: '100%', padding: 12 }}>
+                      Verify OTP
+                    </button>
+                  </>
                 )}
 
                 {otpVerified && (
