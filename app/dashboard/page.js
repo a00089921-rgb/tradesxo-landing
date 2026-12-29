@@ -36,6 +36,8 @@ const ChevronRight = () => (
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
+  const [quotes, setQuotes] = useState([]);
+  const [news, setNews] = useState([]);
   const [view, setView] = useState('home'); // 'home' | 'market' | 'trade' | 'orders' | 'positions' | 'wallet' | 'profile' | 'settings' | 'edit'
   const [segment, setSegment] = useState('Stocks');
   const [lot, setLot] = useState(1);
@@ -50,6 +52,14 @@ export default function DashboardPage() {
       })
       .then((d) => setUser(d.user))
       .catch(() => router.replace('/login'));
+
+    const loadMarket = () => {
+      fetch('/api/market').then((r) => r.json()).then((d) => { if (d.quotes?.length) setQuotes(d.quotes); }).catch(() => {});
+    };
+    loadMarket();
+    fetch('/api/news').then((r) => r.json()).then((d) => { if (d.news?.length) setNews(d.news); }).catch(() => {});
+    const iv = setInterval(loadMarket, 15000);
+    return () => clearInterval(iv);
   }, [router]);
 
   const handleSave = async (e) => {
@@ -152,9 +162,9 @@ export default function DashboardPage() {
           <div className="app-card">
             <div className="card-head-row">
               <span>MARKET OVERVIEW</span>
-              <small>NSE · BSE</small>
+              <small>NSE · BSE · LIVE</small>
             </div>
-            {MARKET_OVERVIEW.map((m) => (
+            {(quotes.length ? quotes.slice(0, 8) : MARKET_OVERVIEW).map((m) => (
               <div key={m.name} className="market-row" onClick={() => setView('trade')}>
                 <div>
                   <div className="m-name">{m.name}</div>
@@ -162,7 +172,7 @@ export default function DashboardPage() {
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div className="m-price">{m.price}</div>
-                  <div className="m-badge down">{m.chg}</div>
+                  <div className={`m-badge ${m.up ? 'up' : 'down'}`}>{m.chg}</div>
                 </div>
               </div>
             ))}
@@ -173,18 +183,19 @@ export default function DashboardPage() {
               <span>MARKET NEWS</span>
               <span className="news-tag">INDIAN MARKETS</span>
             </div>
-            <div className="news-item">
-              <strong>Nifty 50 outlook for tomorrow: Key support &amp; resistance levels</strong>
-              <small>Livemint · 33m ago</small>
-            </div>
-            <div className="news-item">
-              <strong>US Stock Market live updates: Futures steady ahead of Fed</strong>
-              <small>Economic Times · 37m ago</small>
-            </div>
-            <div className="news-item">
-              <strong>Gold &amp; Silver rate forecast: MCX gold edges higher</strong>
-              <small>Livemint · 1h ago</small>
-            </div>
+            {news.length ? (
+              news.map((n, i) => (
+                <a key={i} href={n.link || '#'} target="_blank" rel="noreferrer" className="news-item">
+                  <strong>{n.title}</strong>
+                  <small>{n.source}</small>
+                </a>
+              ))
+            ) : (
+              <div className="news-item">
+                <strong>Loading live market news...</strong>
+                <small>Livemint · Economic Times · MarketWatch</small>
+              </div>
+            )}
           </div>
         </div>
       )}
