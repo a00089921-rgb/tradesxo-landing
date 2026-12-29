@@ -171,8 +171,8 @@ export default function AdminPanelPage() {
                       <button onClick={() => updateStatus(u._id, 'Rejected')} className="btn btn-ghost" style={{ padding: '7px 14px', fontSize: '0.8rem', color: '#b91c1c', background: '#fee2e2' }}>
                         Reject
                       </button>
-                      <button onClick={() => deleteUser(u._id)} className="btn btn-ghost" style={{ padding: '7px 14px', fontSize: '0.8rem', color: '#ffffff', background: '#dc2626' }}>
-                        Delete
+                      <button onClick={() => deleteUser(u._id)} className="btn btn-ghost" style={{ width: '100%', padding: '8px 14px', fontSize: '0.82rem', color: '#ffffff', background: '#dc2626' }}>
+                        Remove
                       </button>
                     </div>
                   </div>
