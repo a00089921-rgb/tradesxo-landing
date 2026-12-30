@@ -44,6 +44,7 @@ export default function DashboardPage() {
   const [balance, setBalance] = useState(0);
   const [walletData, setWalletData] = useState({ deposits: [], withdraws: [], qrImage: '' });
   const [walletMode, setWalletMode] = useState('none'); // 'none' | 'deposit' | 'withdraw'
+  const [depStep, setDepStep] = useState(1);
   const [depForm, setDepForm] = useState({ amount: '', utr: '', proofImage: '' });
   const [wdForm, setWdForm] = useState({ amount: '', bankDetails: '' });
   const [walletMsg, setWalletMsg] = useState('');
@@ -612,7 +613,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="grid-2" style={{ margin: '14px 0' }}>
-            <button onClick={() => { setWalletMode(walletMode === 'deposit' ? 'none' : 'deposit'); setWalletMsg(''); }} className="btn btn-primary" style={{ background: '#7c3aed' }}>↓ Add funds</button>
+            <button onClick={() => { setWalletMode(walletMode === 'deposit' ? 'none' : 'deposit'); setDepStep(1); setWalletMsg(''); }} className="btn btn-primary" style={{ background: '#7c3aed' }}>↓ Add funds</button>
             <button onClick={() => { setWalletMode(walletMode === 'withdraw' ? 'none' : 'withdraw'); setWalletMsg(''); }} className="btn btn-ghost">↑ Withdraw</button>
           </div>
 
@@ -622,6 +623,10 @@ export default function DashboardPage() {
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
+                if (depStep === 1) {
+                  setDepStep(2);
+                  return;
+                }
                 const res = await fetch('/api/wallet', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
@@ -631,37 +636,54 @@ export default function DashboardPage() {
                 if (res.ok) {
                   setWalletMsg(d.message);
                   setWalletMode('none');
+                  setDepStep(1);
                   setDepForm({ amount: '', utr: '', proofImage: '' });
                   fetch('/api/wallet').then((r) => r.json()).then((w) => setWalletData({ deposits: w.deposits || [], withdraws: w.withdraws || [], qrImage: w.qrImage || '' }));
                 }
               }}
               className="app-card form-grid"
             >
-              <strong style={{ color: 'var(--navy)' }}>Request Add Funds</strong>
-              {walletData.qrImage && (
-                <div style={{ textAlign: 'center', padding: 10, background: '#f8fafc', borderRadius: 12 }}>
-                  <small style={{ display: 'block', marginBottom: 6, color: 'var(--muted)' }}>Scan QR to Pay</small>
-                  <img src={walletData.qrImage} alt="Payment QR" style={{ width: 160, height: 160, objectFit: 'contain' }} />
-                </div>
+              <strong style={{ color: 'var(--navy)' }}>
+                {depStep === 1 ? 'Step 1: Enter Amount' : `Step 2: Pay ₹${depForm.amount} & Upload Proof`}
+              </strong>
+
+              {depStep === 1 ? (
+                <>
+                  <label className="field">
+                    <span>Amount (₹) *</span>
+                    <input required type="number" min="1" placeholder="100" value={depForm.amount} onChange={(e) => setDepForm({ ...depForm, amount: e.target.value })} />
+                  </label>
+                  <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Continue to QR</button>
+                </>
+              ) : (
+                <>
+                  <div style={{ textAlign: 'center', padding: 12, background: '#f8fafc', borderRadius: 12, border: '1px solid var(--border)' }}>
+                    <small style={{ display: 'block', marginBottom: 6, color: 'var(--muted)' }}>Scan QR to Pay ₹{depForm.amount}</small>
+                    {walletData.qrImage ? (
+                      <img src={walletData.qrImage} alt="Payment QR" style={{ width: 180, height: 180, objectFit: 'contain' }} />
+                    ) : (
+                      <div style={{ padding: '24px 0', color: 'var(--muted)', fontSize: '0.85rem' }}>Admin QR not uploaded yet.</div>
+                    )}
+                  </div>
+                  <label className="field"><span>UTR / Transaction ID *</span><input required placeholder="UTR number" value={depForm.utr} onChange={(e) => setDepForm({ ...depForm, utr: e.target.value })} /></label>
+                  <label className="field">
+                    <span>Upload Payment Proof *</span>
+                    <input
+                      required
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (!f) return;
+                        const r = new FileReader();
+                        r.onload = () => setDepForm((p) => ({ ...p, proofImage: r.result }));
+                        r.readAsDataURL(f);
+                      }}
+                    />
+                  </label>
+                  <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Submit Deposit Request</button>
+                </>
               )}
-              <label className="field"><span>Amount (₹) *</span><input required type="number" min="1" placeholder="100" value={depForm.amount} onChange={(e) => setDepForm({ ...depForm, amount: e.target.value })} /></label>
-              <label className="field"><span>UTR / Transaction ID *</span><input required placeholder="UTR number" value={depForm.utr} onChange={(e) => setDepForm({ ...depForm, utr: e.target.value })} /></label>
-              <label className="field">
-                <span>Upload Payment Proof *</span>
-                <input
-                  required
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    const r = new FileReader();
-                    r.onload = () => setDepForm((p) => ({ ...p, proofImage: r.result }));
-                    r.readAsDataURL(f);
-                  }}
-                />
-              </label>
-              <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Submit Deposit Request</button>
             </form>
           )}
 
