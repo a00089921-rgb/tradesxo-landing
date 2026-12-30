@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import TradingViewChart from '@/components/TradingViewChart';
 
 const MARKET_OVERVIEW = [
   { name: 'NIFTY', sub: 'Nifty 50', price: '25,274.85', chg: '-0.46%', up: false },
@@ -371,35 +372,8 @@ export default function DashboardPage() {
               <strong>{lastCandle.close ? lastCandle.close.toFixed(2) : '...'}</strong>
             </button>
           </div>
-          <div className="app-card" style={{ padding: 12 }}>
-            <div style={{ fontSize: '0.75rem', color: 'var(--muted)', marginBottom: 8 }}>
-              O {lastCandle.open?.toFixed(2)} &nbsp; H {lastCandle.high?.toFixed(2)} &nbsp; L {lastCandle.low?.toFixed(2)} &nbsp; C {lastCandle.close?.toFixed(2)}
-            </div>
-            {candles.length > 0 ? (() => {
-              const minP = Math.min(...candles.map((c) => c.low));
-              const maxP = Math.max(...candles.map((c) => c.high));
-              const range = maxP - minP || 1;
-              const mapY = (p) => 170 - ((p - minP) / range) * 150;
-              return (
-                <svg viewBox="0 0 320 180" style={{ width: '100%', height: 190 }}>
-                  {candles.map((c, i) => {
-                    const x = 10 + i * (300 / candles.length);
-                    const up = c.close >= c.open;
-                    const yTop = mapY(Math.max(c.open, c.close));
-                    const yBot = mapY(Math.min(c.open, c.close));
-                    const h = Math.max(2, yBot - yTop);
-                    return (
-                      <g key={i}>
-                        <line x1={x} y1={mapY(c.high)} x2={x} y2={mapY(c.low)} stroke={up ? '#16a34a' : '#e11d48'} strokeWidth="1.2" />
-                        <rect x={x - 3} y={yTop} width="6" height={h} fill={up ? '#16a34a' : '#e11d48'} rx="1" />
-                      </g>
-                    );
-                  })}
-                </svg>
-              );
-            })() : (
-              <div className="admin-loader" style={{ padding: '40px 0' }}><div className="spinner" /></div>
-            )}
+          <div className="app-card" style={{ padding: 8 }}>
+            <TradingViewChart symbol={activeSymbol} interval={timeframe} />
             <div className="pill-row" style={{ justifyContent: 'center', marginTop: 10 }}>
               {['1m', '5m', '15m', '1h', '1D'].map((tf) => (
                 <button
