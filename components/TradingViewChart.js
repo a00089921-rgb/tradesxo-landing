@@ -28,8 +28,9 @@ export default function TradingViewChart({ symbol, interval }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
-    const tvSymbol = TV_MAP[symbol] || 'NSE:NIFTY';
-    const tvInterval = interval === '1D' ? 'D' : interval.replace('m', '').replace('h', '60');
+    const tvSymbol = TV_MAP[symbol] || 'BSE:SENSEX';
+    const rawInt = interval === '1D' ? 'D' : interval.replace('m', '').replace('h', '60');
+    const tvInterval = tvSymbol.startsWith('BSE:') ? 'D' : rawInt;
     const containerId = 'tv_chart_container';
 
     const initWidget = () => {
@@ -68,7 +69,7 @@ export default function TradingViewChart({ symbol, interval }) {
     <div
       id="tv_chart_container"
       ref={containerRef}
-      style={{ width: '100%', height: 420, borderRadius: 12, overflow: 'hidden' }}
+      style={{ width: '100%', height: 'calc(100vh - 330px)', minHeight: 480, borderRadius: 12, overflow: 'hidden' }}
     />
   );
 }
