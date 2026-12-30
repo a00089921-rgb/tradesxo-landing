@@ -49,7 +49,12 @@ export default function DashboardPage() {
   const [walletMsg, setWalletMsg] = useState('');
   const [orderTab, setOrderTab] = useState('Executed');
   const [posTab, setPosTab] = useState('Active');
-  const [tradeMsg, setTradeMsg] = useState('');
+  const [tradeMsg, setTradeMsg] = useState(null); // { text, type: 'success' | 'error' }
+
+  const showToast = (text, type = 'success') => {
+    setTradeMsg({ text, type });
+    setTimeout(() => setTradeMsg(null), 3500);
+  };
   const [view, setView] = useState('home'); // 'home' | 'market' | 'trade' | 'orders' | 'positions' | 'wallet' | 'profile' | 'settings' | 'edit'
   const [segment, setSegment] = useState('Stocks');
   const [analysisTab, setAnalysisTab] = useState('Price');
@@ -125,7 +130,6 @@ export default function DashboardPage() {
 
   const placeOrder = async (side) => {
     const price = lastCandle.close || 25274.85;
-    setTradeMsg('');
     const res = await fetch('/api/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -133,7 +137,7 @@ export default function DashboardPage() {
     });
     const data = await res.json();
     if (res.ok) {
-      setTradeMsg(data.message);
+      showToast(data.message, 'success');
       notify('Order Executed', data.message);
       fetch('/api/orders').then((r) => r.json()).then((d) => {
         if (d.orders) setOrders(d.orders);
@@ -141,7 +145,7 @@ export default function DashboardPage() {
         if (d.balance !== undefined) setBalance(d.balance);
       });
     } else {
-      setTradeMsg(data.error || 'Order failed');
+      showToast(data.error || 'Order failed', 'error');
     }
   };
 
@@ -446,7 +450,11 @@ export default function DashboardPage() {
               <strong>{lastCandle.close ? lastCandle.close.toFixed(2) : '...'}</strong>
             </button>
           </div>
-          {tradeMsg && <div className="alert-success" style={{ marginBottom: 10 }}>{tradeMsg}</div>}
+          {tradeMsg && (
+            <div className={`toast-alert ${tradeMsg.type}`}>
+              <span>{tradeMsg.text}</span>
+            </div>
+          )}
 
           <div style={{ background: '#ffffff', border: '1px solid var(--border)', borderRadius: 12, padding: '10px 12px', marginBottom: 10, fontSize: '0.76rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
