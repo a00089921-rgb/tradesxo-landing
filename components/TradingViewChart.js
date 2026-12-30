@@ -2,8 +2,8 @@
 import { useEffect, useRef } from 'react';
 
 const TV_MAP = {
-  'NIFTY 50': 'CAPITALCOM:INDIA50',
-  'NIFTY BANK': 'CAPITALCOM:INDIA50',
+  'NIFTY 50': 'BSE:SENSEX',
+  'NIFTY BANK': 'BSE:SENSEX',
   'SENSEX': 'BSE:SENSEX',
   'RELIANCE': 'BSE:RELIANCE',
   'TCS': 'BSE:TCS',
