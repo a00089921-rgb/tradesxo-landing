@@ -69,7 +69,7 @@ export default function TradingViewChart({ symbol, interval }) {
     <div
       id="tv_chart_container"
       ref={containerRef}
-      style={{ width: '100%', height: 'calc(100vh - 330px)', minHeight: 480, borderRadius: 12, overflow: 'hidden' }}
+      style={{ width: '100%', height: 'calc(100dvh - 385px)', minHeight: 280, borderRadius: 12, overflow: 'hidden' }}
     />
   );
 }
