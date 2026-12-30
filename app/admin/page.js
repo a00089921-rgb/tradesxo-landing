@@ -352,7 +352,7 @@ export default function AdminDashboard() {
               </svg>
             </button>
             <div className="adm-top-title">
-              <img src="/logo.jpg" alt="TradesXO" style={{ height: 28, objectFit: 'contain' }} />
+              <img src="/logo.jpg" alt="TradesXO" style={{ height: 34, width: 'auto', objectFit: 'contain', mixBlendMode: 'multiply', display: 'block' }} />
               <span className="adm-role-pill">ADMIN</span>
             </div>
           </div>
@@ -371,7 +371,10 @@ export default function AdminDashboard() {
         {/* Body */}
         <main className="adm-content">
           {loading ? (
-            <div className="adm-loading">Loading panel data...</div>
+            <div className="adm-loading">
+              <div className="adm-spinner" />
+              <span>Loading panel...</span>
+            </div>
           ) : (
             <>
               {/* 1. OPERATIONS DASHBOARD */}
