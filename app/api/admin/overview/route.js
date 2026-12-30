@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import connectDB from '@/lib/db';
+import { connectDB } from '@/lib/mongodb';
 import { User, Order, Position, DepositRequest, WithdrawRequest } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
