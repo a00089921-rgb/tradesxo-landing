@@ -32,6 +32,17 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Symbol, side, qty, and price are required.' }, { status: 400 });
     }
 
+    const required = Number((price * qty).toFixed(2));
+    const user = await User.findById(session.id).select('balance');
+    const currentBal = user?.balance ?? 0;
+    if (currentBal < required) {
+      return NextResponse.json(
+        { error: `Insufficient balance (₹${currentBal}). Required: ₹${required}. Please add funds.` },
+        { status: 400 }
+      );
+    }
+
+    await User.findByIdAndUpdate(session.id, { $inc: { balance: -required } });
     const order = await Order.create({ userId: session.userId, symbol, side, qty, price, status: 'Executed' });
     const position = await Position.create({
       userId: session.userId,
@@ -67,7 +78,8 @@ export async function PATCH(req) {
     pos.status = 'Closed';
     await pos.save();
 
-    await User.findByIdAndUpdate(session.id, { $inc: { balance: pnl } });
+    const returnedAmount = Number((pos.entryPrice * pos.qty + pnl).toFixed(2));
+    await User.findByIdAndUpdate(session.id, { $inc: { balance: returnedAmount } });
 
     return NextResponse.json({ message: `Position closed (P&L: ${pnl})`, position: pos });
   } catch (err) {

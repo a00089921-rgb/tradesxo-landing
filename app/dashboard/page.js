@@ -102,6 +102,18 @@ export default function DashboardPage() {
     return () => clearInterval(iv);
   }, [view, activeSymbol, timeframe]);
 
+  const notify = (title, body) => {
+    if (typeof window !== 'undefined' && 'Notification' in window) {
+      if (Notification.permission === 'granted') {
+        new Notification(title, { body });
+      } else if (Notification.permission !== 'denied') {
+        Notification.requestPermission().then((perm) => {
+          if (perm === 'granted') new Notification(title, { body });
+        });
+      }
+    }
+  };
+
   const placeOrder = async (side) => {
     const price = lastCandle.close || 25274.85;
     setTradeMsg('');
@@ -113,11 +125,14 @@ export default function DashboardPage() {
     const data = await res.json();
     if (res.ok) {
       setTradeMsg(data.message);
+      notify('Order Executed', data.message);
       fetch('/api/orders').then((r) => r.json()).then((d) => {
         if (d.orders) setOrders(d.orders);
         if (d.positions) setPositions(d.positions);
         if (d.balance !== undefined) setBalance(d.balance);
       });
+    } else {
+      setTradeMsg(data.error || 'Order failed');
     }
   };
 
