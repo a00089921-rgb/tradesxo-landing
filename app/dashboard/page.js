@@ -39,6 +39,12 @@ export default function DashboardPage() {
   const [user, setUser] = useState(null);
   const [market, setMarket] = useState({ stocks: [], forex: [], crypto: [] });
   const [news, setNews] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [positions, setPositions] = useState([]);
+  const [balance, setBalance] = useState(100000);
+  const [orderTab, setOrderTab] = useState('Executed');
+  const [posTab, setPosTab] = useState('Active');
+  const [tradeMsg, setTradeMsg] = useState('');
   const [view, setView] = useState('home'); // 'home' | 'market' | 'trade' | 'orders' | 'positions' | 'wallet' | 'profile' | 'settings' | 'edit'
   const [segment, setSegment] = useState('Stocks');
   const [analysisTab, setAnalysisTab] = useState('Price');
@@ -59,6 +65,15 @@ export default function DashboardPage() {
       })
       .then((d) => setUser(d.user))
       .catch(() => router.replace('/login'));
+
+    const loadOrders = () => {
+      fetch('/api/orders').then((r) => r.json()).then((d) => {
+        if (d.orders) setOrders(d.orders);
+        if (d.positions) setPositions(d.positions);
+        if (d.balance !== undefined) setBalance(d.balance);
+      }).catch(() => {});
+    };
+    loadOrders();
 
     const loadMarket = () => {
       fetch('/api/market').then((r) => r.json()).then((d) => {
@@ -86,6 +101,41 @@ export default function DashboardPage() {
     const iv = setInterval(loadCandles, 10000);
     return () => clearInterval(iv);
   }, [view, activeSymbol, timeframe]);
+
+  const placeOrder = async (side) => {
+    const price = lastCandle.close || 25274.85;
+    setTradeMsg('');
+    const res = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ symbol: activeSymbol, side, qty: lot, price }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setTradeMsg(data.message);
+      fetch('/api/orders').then((r) => r.json()).then((d) => {
+        if (d.orders) setOrders(d.orders);
+        if (d.positions) setPositions(d.positions);
+        if (d.balance !== undefined) setBalance(d.balance);
+      });
+    }
+  };
+
+  const exitPosition = async (pos) => {
+    const exitPrice = lastCandle.close || pos.entryPrice;
+    const res = await fetch('/api/orders', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ positionId: pos._id, exitPrice }),
+    });
+    if (res.ok) {
+      fetch('/api/orders').then((r) => r.json()).then((d) => {
+        if (d.orders) setOrders(d.orders);
+        if (d.positions) setPositions(d.positions);
+        if (d.balance !== undefined) setBalance(d.balance);
+      });
+    }
+  };
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -358,7 +408,7 @@ export default function DashboardPage() {
             <span className="chip">Options</span>
           </div>
           <div className="trade-actions">
-            <button className="trade-btn sell">
+            <button onClick={() => placeOrder('SELL')} className="trade-btn sell">
               <small>sell</small>
               <strong>{lastCandle.close ? lastCandle.close.toFixed(2) : '...'}</strong>
             </button>
@@ -367,11 +417,12 @@ export default function DashboardPage() {
               <span>{lot}</span>
               <button onClick={() => setLot(lot + 1)}>+</button>
             </div>
-            <button className="trade-btn buy">
+            <button onClick={() => placeOrder('BUY')} className="trade-btn buy">
               <small>buy</small>
               <strong>{lastCandle.close ? lastCandle.close.toFixed(2) : '...'}</strong>
             </button>
           </div>
+          {tradeMsg && <div className="alert-success" style={{ marginBottom: 10 }}>{tradeMsg}</div>}
 
           <div style={{ background: '#ffffff', border: '1px solid var(--border)', borderRadius: 12, padding: '10px 12px', marginBottom: 10, fontSize: '0.76rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
@@ -410,8 +461,20 @@ export default function DashboardPage() {
               {showPositions ? '⌄ HIDE POSITIONS' : '⌃ SHOW POSITIONS'}
             </button>
             {showPositions && (
-              <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)', fontSize: '0.85rem', color: 'var(--muted)', textAlign: 'center' }}>
-                No open positions for {activeSymbol}.
+              <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)', fontSize: '0.85rem' }}>
+                {positions.filter((p) => p.status === 'Active').length === 0 ? (
+                  <div style={{ color: 'var(--muted)', textAlign: 'center' }}>No open positions.</div>
+                ) : (
+                  positions.filter((p) => p.status === 'Active').map((p) => (
+                    <div key={p._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0' }}>
+                      <div>
+                        <strong>{p.symbol}</strong> <span className={p.side === 'BUY' ? 'up' : 'down'}>{p.side} {p.qty}</span>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>@ {p.entryPrice}</div>
+                      </div>
+                      <button onClick={() => exitPosition(p)} className="btn btn-ghost" style={{ padding: '4px 10px', fontSize: '0.75rem', color: '#dc2626' }}>Exit</button>
+                    </div>
+                  ))
+                )}
               </div>
             )}
           </div>
@@ -423,21 +486,32 @@ export default function DashboardPage() {
         <div className="app-content">
           <h2 style={{ marginBottom: 12 }}>Orders</h2>
           <div className="app-tabs">
-            <span className="app-tab active">Open (0)</span>
-            <span className="app-tab">Executed (0)</span>
-            <span className="app-tab">Rejected (0)</span>
+            <button onClick={() => setOrderTab('Open')} className={`app-tab ${orderTab === 'Open' ? 'active' : ''}`}>Open (0)</button>
+            <button onClick={() => setOrderTab('Executed')} className={`app-tab ${orderTab === 'Executed' ? 'active' : ''}`}>Executed ({orders.length})</button>
+            <button onClick={() => setOrderTab('Rejected')} className={`app-tab ${orderTab === 'Rejected' ? 'active' : ''}`}>Rejected (0)</button>
           </div>
-          <div className="pill-row" style={{ margin: '12px 0' }}>
-            <span className="chip active">All</span>
-            <span className="chip">Buy</span>
-            <span className="chip">Sell</span>
-            <span className="chip">SL · TP</span>
-          </div>
-          <div className="empty-state">
-            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: '0 auto 10px' }}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
-            <strong>No open orders</strong>
-            <p>Pending and partially filled orders will appear here.</p>
-          </div>
+          {orderTab === 'Executed' && orders.length > 0 ? (
+            <div className="app-card">
+              {orders.map((o) => (
+                <div key={o._id} className="market-row">
+                  <div>
+                    <div className="m-name">{o.symbol}</div>
+                    <div className={o.side === 'BUY' ? 'up' : 'down'} style={{ fontSize: '0.78rem', fontWeight: 700 }}>{o.side} &bull; Qty {o.qty}</div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div className="m-price">{o.price}</div>
+                    <small style={{ color: '#15803d', fontWeight: 600 }}>{o.status}</small>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: '0 auto 10px' }}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+              <strong>No {orderTab.toLowerCase()} orders</strong>
+              <p>Orders will appear here as soon as you place a trade.</p>
+            </div>
+          )}
         </div>
       )}
 
@@ -446,26 +520,43 @@ export default function DashboardPage() {
         <div className="app-content">
           <div className="app-card" style={{ marginBottom: 16 }}>
             <div className="grid-2" style={{ gap: 10 }}>
-              <div><small style={{ color: 'var(--muted)' }}>LEDGER BALANCE</small><div><strong>0.00</strong></div></div>
-              <div><small style={{ color: 'var(--muted)' }}>MARGIN AVAILABLE</small><div><strong>0.00</strong></div></div>
-              <div><small style={{ color: 'var(--muted)' }}>MARGIN USED</small><div><strong>0.00</strong></div></div>
-              <div><small style={{ color: 'var(--muted)' }}>M2M</small><div><strong>0.00</strong></div></div>
+              <div><small style={{ color: 'var(--muted)' }}>LEDGER BALANCE</small><div><strong>₹{balance.toLocaleString('en-IN')}</strong></div></div>
+              <div><small style={{ color: 'var(--muted)' }}>MARGIN AVAILABLE</small><div><strong>₹{balance.toLocaleString('en-IN')}</strong></div></div>
             </div>
           </div>
           <h2 style={{ marginBottom: 10 }}>Portfolio</h2>
           <div className="app-tabs">
-            <span className="app-tab active">Positions (0)</span>
-            <span className="app-tab">Active (0)</span>
-            <span className="app-tab">Closed (0)</span>
+            <button onClick={() => setPosTab('Active')} className={`app-tab ${posTab === 'Active' ? 'active' : ''}`}>Active ({positions.filter((p) => p.status === 'Active').length})</button>
+            <button onClick={() => setPosTab('Closed')} className={`app-tab ${posTab === 'Closed' ? 'active' : ''}`}>Closed ({positions.filter((p) => p.status === 'Closed').length})</button>
           </div>
-          <div className="empty-state">
-            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: '0 auto 10px' }}><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-            <strong>No open positions</strong>
-            <p>Open positions appear here as soon as you place a trade.</p>
-            <button onClick={() => setView('trade')} className="btn-gradient" style={{ marginTop: 14 }}>
-              Place a trade
-            </button>
-          </div>
+          {positions.filter((p) => p.status === posTab).length > 0 ? (
+            <div className="app-card">
+              {positions.filter((p) => p.status === posTab).map((p) => (
+                <div key={p._id} className="market-row">
+                  <div>
+                    <div className="m-name">{p.symbol}</div>
+                    <div className={p.side === 'BUY' ? 'up' : 'down'} style={{ fontSize: '0.78rem', fontWeight: 700 }}>{p.side} &bull; Qty {p.qty} @ {p.entryPrice}</div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    {p.status === 'Active' ? (
+                      <button onClick={() => exitPosition(p)} className="btn btn-ghost" style={{ padding: '6px 12px', fontSize: '0.78rem', color: '#dc2626', background: '#fee2e2' }}>Exit</button>
+                    ) : (
+                      <strong className={p.pnl >= 0 ? 'up' : 'down'}>{p.pnl >= 0 ? '+' : ''}₹{p.pnl}</strong>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: '0 auto 10px' }}><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              <strong>No {posTab.toLowerCase()} positions</strong>
+              <p>Open positions appear here as soon as you place a trade.</p>
+              <button onClick={() => setView('trade')} className="btn-gradient" style={{ marginTop: 14 }}>
+                Place a trade
+              </button>
+            </div>
+          )}
         </div>
       )}
 
