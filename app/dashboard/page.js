@@ -372,6 +372,19 @@ export default function DashboardPage() {
               <strong>{lastCandle.close ? lastCandle.close.toFixed(2) : '...'}</strong>
             </button>
           </div>
+
+          <div style={{ background: '#ffffff', border: '1px solid var(--border)', borderRadius: 12, padding: '10px 12px', marginBottom: 10, fontSize: '0.76rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+              <strong>{activeSymbol} <span style={{ color: 'var(--muted)', fontWeight: 500 }}>&bull; {timeframe} &bull; LIVE</span></strong>
+              <span className="chip" style={{ padding: '2px 8px', fontSize: '0.7rem' }}>TRADESXO</span>
+            </div>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', color: 'var(--muted)' }}>
+              <span>O <strong style={{ color: '#e11d48' }}>{lastCandle.open?.toFixed(2)}</strong></span>
+              <span>H <strong style={{ color: '#16a34a' }}>{lastCandle.high?.toFixed(2)}</strong></span>
+              <span>L <strong style={{ color: '#e11d48' }}>{lastCandle.low?.toFixed(2)}</strong></span>
+              <span>C <strong style={{ color: 'var(--ink)' }}>{lastCandle.close?.toFixed(2)}</strong></span>
+            </div>
+          </div>
           <div className="app-card" style={{ padding: 8 }}>
             <TradingViewChart symbol={activeSymbol} interval={timeframe} />
             <div className="pill-row" style={{ justifyContent: 'center', marginTop: 10 }}>
