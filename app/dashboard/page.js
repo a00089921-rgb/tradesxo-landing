@@ -620,71 +620,77 @@ export default function DashboardPage() {
           {walletMsg && <div className="alert-success" style={{ marginBottom: 12 }}>{walletMsg}</div>}
 
           {walletMode === 'deposit' && (
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (depStep === 1) {
-                  setDepStep(2);
-                  return;
-                }
-                const res = await fetch('/api/wallet', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ type: 'deposit', ...depForm }),
-                });
-                const d = await res.json();
-                if (res.ok) {
-                  setWalletMsg(d.message);
-                  setWalletMode('none');
-                  setDepStep(1);
-                  setDepForm({ amount: '', utr: '', proofImage: '' });
-                  fetch('/api/wallet').then((r) => r.json()).then((w) => setWalletData({ deposits: w.deposits || [], withdraws: w.withdraws || [], qrImage: w.qrImage || '' }));
-                }
-              }}
-              className="app-card form-grid"
-            >
-              <strong style={{ color: 'var(--navy)' }}>
-                {depStep === 1 ? 'Step 1: Enter Amount' : `Step 2: Pay ₹${depForm.amount} & Upload Proof`}
-              </strong>
-
-              {depStep === 1 ? (
-                <>
-                  <label className="field">
-                    <span>Amount (₹) *</span>
-                    <input required type="number" min="1" placeholder="100" value={depForm.amount} onChange={(e) => setDepForm({ ...depForm, amount: e.target.value })} />
-                  </label>
-                  <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Continue to QR</button>
-                </>
-              ) : (
-                <>
-                  <div style={{ textAlign: 'center', padding: 12, background: '#f8fafc', borderRadius: 12, border: '1px solid var(--border)' }}>
-                    <small style={{ display: 'block', marginBottom: 6, color: 'var(--muted)' }}>Scan QR to Pay ₹{depForm.amount}</small>
-                    {walletData.qrImage ? (
-                      <img src={walletData.qrImage} alt="Payment QR" style={{ width: 180, height: 180, objectFit: 'contain' }} />
-                    ) : (
-                      <div style={{ padding: '24px 0', color: 'var(--muted)', fontSize: '0.85rem' }}>Admin QR not uploaded yet.</div>
-                    )}
-                  </div>
-                  <label className="field"><span>UTR / Transaction ID *</span><input required placeholder="UTR number" value={depForm.utr} onChange={(e) => setDepForm({ ...depForm, utr: e.target.value })} /></label>
-                  <label className="field">
-                    <span>Upload Payment Proof *</span>
-                    <input
-                      required
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (!f) return;
-                        const r = new FileReader();
-                        r.onload = () => setDepForm((p) => ({ ...p, proofImage: r.result }));
-                        r.readAsDataURL(f);
-                      }}
-                    />
-                  </label>
-                  <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Submit Deposit Request</button>
-                </>
-              )}
-            </form>
+            <div className="modal-backdrop" onClick={() => setWalletMode('none')}>
+              <div className="modal-card" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+                <div className="modal-head">
+                  <strong style={{ color: 'var(--navy)' }}>
+                    {depStep === 1 ? 'Add Funds' : `Pay ₹${depForm.amount} & Upload Proof`}
+                  </strong>
+                  <button type="button" onClick={() => setWalletMode('none')} className="btn btn-ghost">✕</button>
+                </div>
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (depStep === 1) {
+                      setDepStep(2);
+                      return;
+                    }
+                    const res = await fetch('/api/wallet', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ type: 'deposit', ...depForm }),
+                    });
+                    const d = await res.json();
+                    if (res.ok) {
+                      setWalletMsg(d.message);
+                      setWalletMode('none');
+                      setDepStep(1);
+                      setDepForm({ amount: '', utr: '', proofImage: '' });
+                      fetch('/api/wallet').then((r) => r.json()).then((w) => setWalletData({ deposits: w.deposits || [], withdraws: w.withdraws || [], qrImage: w.qrImage || '' }));
+                    }
+                  }}
+                  className="form-grid"
+                >
+                  {depStep === 1 ? (
+                    <>
+                      <label className="field">
+                        <span>Amount (₹) *</span>
+                        <input required type="number" min="1" placeholder="100" value={depForm.amount} onChange={(e) => setDepForm({ ...depForm, amount: e.target.value })} />
+                      </label>
+                      <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Continue to QR</button>
+                    </>
+                  ) : (
+                    <>
+                      <div style={{ textAlign: 'center', padding: 12, background: '#f8fafc', borderRadius: 12, border: '1px solid var(--border)' }}>
+                        <small style={{ display: 'block', marginBottom: 6, color: 'var(--muted)' }}>Scan QR to Pay ₹{depForm.amount}</small>
+                        {walletData.qrImage ? (
+                          <img src={walletData.qrImage} alt="Payment QR" style={{ width: 180, height: 180, objectFit: 'contain' }} />
+                        ) : (
+                          <div style={{ padding: '24px 0', color: 'var(--muted)', fontSize: '0.85rem' }}>Admin QR not uploaded yet.</div>
+                        )}
+                      </div>
+                      <label className="field"><span>UTR / Transaction ID *</span><input required placeholder="UTR number" value={depForm.utr} onChange={(e) => setDepForm({ ...depForm, utr: e.target.value })} /></label>
+                      <label className="field">
+                        <span>Upload Payment Proof *</span>
+                        <input
+                          required
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (!f) return;
+                            const r = new FileReader();
+                            r.onload = () => setDepForm((p) => ({ ...p, proofImage: r.result }));
+                            r.readAsDataURL(f);
+                          }}
+                        />
+                      </label>
+                      <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Submit Deposit Request</button>
+                    </>
+                  )}
+                </form>
+              </div>
+            </div>
           )}
 
           {walletMode === 'withdraw' && (
