@@ -433,7 +433,9 @@ export default function DashboardPage() {
               <strong>{activeSymbol}</strong>
               <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>LIVE &bull; {timeframe}</div>
             </div>
-            <span className="chip">Options</span>
+            <button onClick={() => setView('wallet')} className="chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              ₹{balance.toLocaleString('en-IN')}
+            </button>
           </div>
           <div className="trade-actions">
             <button onClick={() => placeOrder('SELL')} className="trade-btn sell">
