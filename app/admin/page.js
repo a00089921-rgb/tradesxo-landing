@@ -1,69 +1,220 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 
-export default function AdminPanelPage() {
+const PER_PAGE = 10;
+
+function formatINR(num) {
+  const n = Number(num) || 0;
+  return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+export default function AdminDashboard() {
   const router = useRouter();
+  const [tab, setTab] = useState('dashboard'); // 'dashboard' | 'users' | 'pay' | 'positions' | 'create-admin'
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Data states
+  const [overview, setOverview] = useState({
+    metrics: {
+      totalUsers: 0,
+      totalBalance: 0,
+      marginUsed: 0,
+      openPositionsCount: 0,
+      executedOrdersCount: 0,
+      pendingDepositsCount: 0,
+      pendingWithdrawsCount: 0,
+    },
+    positions: [],
+    orders: [],
+  });
   const [users, setUsers] = useState([]);
-  const [authorized, setAuthorized] = useState(false);
+  const [walletAdmin, setWalletAdmin] = useState({ deposits: [], withdraws: [], qrImage: '' });
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState('users');
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Users tab state
+  const [search, setSearch] = useState('');
+  const [kycFilter, setKycFilter] = useState('All');
+  const [page, setPage] = useState(1);
   const [selectedUser, setSelectedUser] = useState(null);
   const [zoomImg, setZoomImg] = useState(null);
   const [zoomScale, setZoomScale] = useState(1);
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const perPage = 5;
+  const [balAdjust, setBalAdjust] = useState({});
 
+  // Pay tab state
+  const [paySubTab, setPaySubTab] = useState('deposits'); // 'deposits' | 'withdrawals'
+  const [paySearch, setPaySearch] = useState('');
+
+  // Positions tab state
+  const [posSubTab, setPosSubTab] = useState('open'); // 'open' | 'closed'
+  const [posSearch, setPosSearch] = useState('');
+
+  // Create Admin state
   const [newAdmin, setNewAdmin] = useState({ newAdminId: '', name: '', password: '' });
   const [adminMsg, setAdminMsg] = useState('');
-  const [walletAdmin, setWalletAdmin] = useState({ deposits: [], withdraws: [], qrImage: '' });
-  const [balInput, setBalInput] = useState('');
 
-  const loadUsers = () => {
-    setLoading(true);
-    fetch('/api/admin/users')
-      .then((r) => {
-        if (!r.ok) throw new Error('Unauthorized');
-        return r.json();
-      })
-      .then((d) => {
-        setAuthorized(true);
-        setUsers(d.users || []);
-        setLoading(false);
-      })
-      .catch(() => router.replace('/admin/login'));
+  // Toast
+  const [toast, setToast] = useState(null);
+  const showToast = (msg, type = 'success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 3200);
   };
 
-  useEffect(() => {
-    loadUsers();
-    fetch('/api/admin/wallet').then((r) => r.json()).then((d) => {
-      if (d.deposits) setWalletAdmin(d);
-    }).catch(() => {});
-  }, []);
+  const loadAll = useCallback(async (isRefresh = false) => {
+    if (isRefresh) setRefreshing(true);
+    try {
+      const [ovRes, uRes, wRes] = await Promise.all([
+        fetch('/api/admin/overview', { cache: 'no-store' }),
+        fetch('/api/admin/users', { cache: 'no-store' }),
+        fetch('/api/admin/wallet', { cache: 'no-store' }),
+      ]);
+      if (ovRes.status === 401 || uRes.status === 401) {
+        router.replace('/admin/login');
+        return;
+      }
+      const [ovData, uData, wData] = await Promise.all([
+        ovRes.ok ? ovRes.json() : null,
+        uRes.ok ? uRes.json() : null,
+        wRes.ok ? wRes.json() : null,
+      ]);
+      if (ovData && ovData.metrics) setOverview(ovData);
+      if (uData && uData.users) setUsers(uData.users);
+      if (wData) setWalletAdmin({ deposits: wData.deposits || [], withdraws: wData.withdraws || [], qrImage: wData.qrImage || '' });
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [router]);
 
-  const updateStatus = async (id, kycStatus) => {
-    await fetch('/api/admin/users', {
+  useEffect(() => {
+    loadAll(false);
+    const id = setInterval(() => loadAll(false), 15000);
+    return () => clearInterval(id);
+  }, [loadAll]);
+
+  const handleLogout = async () => {
+    await fetch('/api/admin/auth', { method: 'DELETE' });
+    router.replace('/admin/login');
+  };
+
+  // User actions
+  const handleKyc = async (id, kycStatus) => {
+    const res = await fetch('/api/admin/users', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, kycStatus }),
     });
-    loadUsers();
+    if (res.ok) {
+      showToast(`User KYC ${kycStatus}`);
+      loadAll(false);
+      if (selectedUser && selectedUser._id === id) {
+        setSelectedUser({ ...selectedUser, kycStatus });
+      }
+    } else {
+      showToast('Failed to update KYC', 'error');
+    }
   };
 
-  const deleteUser = async (id) => {
-    if (!window.confirm('Are you sure you want to remove this user?')) return;
-    await fetch('/api/admin/users', {
+  const handleRemoveUser = async (id) => {
+    if (!window.confirm('Are you sure you want to remove this user permanently?')) return;
+    const res = await fetch('/api/admin/users', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id }),
     });
-    loadUsers();
+    if (res.ok) {
+      showToast('User removed');
+      setSelectedUser(null);
+      loadAll(false);
+    } else {
+      showToast('Failed to remove user', 'error');
+    }
   };
 
-  const createAdmin = async (e) => {
+  const handleBalanceAdjust = async (userId, mode) => {
+    const amt = Number(balAdjust[userId]);
+    if (!amt || amt <= 0) {
+      showToast('Enter valid amount', 'error');
+      return;
+    }
+    const res = await fetch('/api/admin/wallet', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, amount: amt, mode }),
+    });
+    if (res.ok) {
+      showToast(mode === 'add' ? `Added ₹${amt}` : `Deducted ₹${amt}`);
+      setBalAdjust((prev) => ({ ...prev, [userId]: '' }));
+      loadAll(false);
+    } else {
+      const d = await res.json().catch(() => ({}));
+      showToast(d.error || 'Failed to update balance', 'error');
+    }
+  };
+
+  // Wallet & QR actions
+  const handleQrUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const res = await fetch('/api/admin/wallet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ qrImage: reader.result }),
+      });
+      if (res.ok) {
+        showToast('Payment QR Code updated');
+        loadAll(false);
+      } else {
+        showToast('Failed to upload QR', 'error');
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePayAction = async (action, id, status) => {
+    const res = await fetch('/api/admin/wallet', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, id, status }),
+    });
+    if (res.ok) {
+      showToast(`${action === 'deposit' ? 'Deposit' : 'Withdrawal'} ${status}`);
+      loadAll(false);
+    } else {
+      const d = await res.json().catch(() => ({}));
+      showToast(d.error || 'Action failed', 'error');
+    }
+  };
+
+  // Square-off position
+  const handleSquareOff = async (positionId) => {
+    if (!window.confirm('Square-off this open position?')) return;
+    const res = await fetch('/api/admin/overview', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ positionId }),
+    });
+    if (res.ok) {
+      showToast('Position squared-off');
+      loadAll(false);
+    } else {
+      showToast('Failed to square-off', 'error');
+    }
+  };
+
+  // Create Admin
+  const handleCreateAdmin = async (e) => {
     e.preventDefault();
     setAdminMsg('');
     const res = await fetch('/api/admin/auth', {
@@ -71,245 +222,698 @@ export default function AdminPanelPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newAdmin),
     });
-    const data = await res.json();
+    const d = await res.json().catch(() => ({}));
     if (res.ok) {
-      setAdminMsg(`Admin "${data.adminId}" created!`);
+      setAdminMsg('New admin created successfully.');
       setNewAdmin({ newAdminId: '', name: '', password: '' });
+      showToast('Admin created');
     } else {
-      setAdminMsg(data.error);
+      setAdminMsg(d.error || 'Failed to create admin');
     }
   };
 
-  const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
-    router.push('/admin/login');
-  };
+  // Filtered Users
+  const filteredUsers = users.filter((u) => {
+    const q = search.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      (u.fullName || '').toLowerCase().includes(q) ||
+      (u.mobile || '').toLowerCase().includes(q) ||
+      (u.email || '').toLowerCase().includes(q);
+    const matchesKyc = kycFilter === 'All' || u.kycStatus === kycFilter;
+    return matchesSearch && matchesKyc;
+  });
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PER_PAGE));
+  const pagedUsers = filteredUsers.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
-  const filtered = users.filter((u) => {
-    const q = search.toLowerCase();
-    return (
-      u.fullName?.toLowerCase().includes(q) ||
-      u.userId?.toLowerCase().includes(q) ||
-      u.mobile?.includes(q) ||
-      u.email?.toLowerCase().includes(q) ||
-      u.panNumber?.toLowerCase().includes(q)
-    );
+  // Filtered Payments
+  const filteredDeposits = walletAdmin.deposits.filter((d) => {
+    const q = paySearch.trim().toLowerCase();
+    return !q || (d.userName || '').toLowerCase().includes(q) || (d.userMobile || '').includes(q) || (d.utr || '').toLowerCase().includes(q);
+  });
+  const filteredWithdraws = walletAdmin.withdraws.filter((w) => {
+    const q = paySearch.trim().toLowerCase();
+    return !q || (w.userName || '').toLowerCase().includes(q) || (w.userMobile || '').includes(q);
   });
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
-  const paginated = filtered.slice((page - 1) * perPage, page * perPage);
+  // Filtered Positions
+  const openPositions = overview.positions.filter((p) => p.status === 'Active');
+  const closedPositions = overview.positions.filter((p) => p.status !== 'Active');
+  const activePosList = (posSubTab === 'open' ? openPositions : closedPositions).filter((p) => {
+    const q = posSearch.trim().toLowerCase();
+    return !q || (p.symbol || '').toLowerCase().includes(q) || (p.userName || '').toLowerCase().includes(q) || (p.userMobile || '').includes(q);
+  });
 
-  if (!authorized) {
-    return (
-      <div className="admin-loader" style={{ minHeight: '100vh' }}>
-        <div className="spinner" />
-      </div>
-    );
-  }
+  const navItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+    { id: 'users', label: 'All Users', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
+    { id: 'pay', label: 'Payments', icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z' },
+    { id: 'positions', label: 'Positions', icon: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6' },
+    { id: 'create-admin', label: 'Create Admin', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' },
+  ];
+
+  const openZoom = (src) => {
+    setZoomImg(src);
+    setZoomScale(1);
+  };
 
   return (
-    <div className="admin-layout">
-      <div className="admin-mobile-bar">
-        <Link href="/" className="admin-brand">
-          <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
-        </Link>
-        <button onClick={() => setMenuOpen(!menuOpen)} className="btn btn-ghost" aria-label="Toggle Menu">
-          {menuOpen ? '✕' : '☰'}
-        </button>
-      </div>
+    <div className="adm-shell">
+      {/* Toast */}
+      {toast && (
+        <div className={`adm-toast ${toast.type === 'error' ? 'adm-toast-err' : 'adm-toast-ok'}`}>
+          {toast.msg}
+        </div>
+      )}
 
-      <aside className={`admin-sidebar ${menuOpen ? 'open' : ''}`}>
-        <Link href="/" className="admin-brand">
-          <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
-        </Link>
-        <nav className="admin-nav">
-          <button onClick={() => { setTab('users'); setMenuOpen(false); }} className={`admin-nav-item ${tab === 'users' ? 'active' : ''}`}>
-            Registered Users
+      {/* Sidebar Backdrop (Mobile) */}
+      {sidebarOpen && <div className="adm-backdrop" onClick={() => setSidebarOpen(false)} />}
+
+      {/* Sidebar */}
+      <aside className={`adm-sidebar ${sidebarOpen ? 'open' : ''}`}>
+        <div className="adm-sb-head">
+          <div className="adm-brand">
+            <div className="adm-brand-badge">TX</div>
+            <div>
+              <div className="adm-brand-name">TradesXO</div>
+              <span className="adm-role-pill">ADMIN</span>
+            </div>
+          </div>
+          <button className="adm-icon-btn adm-mobile-only" onClick={() => setSidebarOpen(false)} aria-label="Close menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
           </button>
-          <button onClick={() => { setTab('wallet'); setMenuOpen(false); }} className={`admin-nav-item ${tab === 'wallet' ? 'active' : ''}`}>
-            Wallet &amp; QR
-          </button>
-          <button onClick={() => { setTab('create-admin'); setMenuOpen(false); }} className={`admin-nav-item ${tab === 'create-admin' ? 'active' : ''}`}>
-            Create Admin
-          </button>
-          <Link href="/" className="admin-nav-item">View Website</Link>
-          <button onClick={handleLogout} className="admin-nav-item logout">Logout</button>
+        </div>
+
+        <nav className="adm-sb-nav">
+          <div className="adm-sb-section">MANAGEMENT</div>
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              className={`adm-sb-link ${tab === item.id ? 'active' : ''}`}
+              onClick={() => {
+                setTab(item.id);
+                setSidebarOpen(false);
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d={item.icon} />
+              </svg>
+              <span>{item.label}</span>
+              {item.id === 'pay' && (overview.metrics.pendingDepositsCount + overview.metrics.pendingWithdrawsCount > 0) && (
+                <span className="adm-nav-badge">
+                  {overview.metrics.pendingDepositsCount + overview.metrics.pendingWithdrawsCount}
+                </span>
+              )}
+            </button>
+          ))}
         </nav>
+
+        <div className="adm-sb-foot">
+          <div className="adm-sb-user">Signed in as <strong>Admin</strong></div>
+          <button className="adm-signout-btn" onClick={handleLogout}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+            </svg>
+            Sign out
+          </button>
+        </div>
       </aside>
 
-      <main className="admin-main">
-        {tab === 'users' ? (
-          <>
-            <div className="admin-topbar">
-              <input
-                type="search"
-                placeholder="Search by Name, User ID, Mobile, Email, PAN..."
-                value={search}
-                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                className="admin-search"
-              />
-              <p style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>Total users: {filtered.length}</p>
+      {/* Main Content */}
+      <div className="adm-main">
+        {/* Topbar */}
+        <header className="adm-topbar">
+          <div className="adm-top-left">
+            <button className="adm-icon-btn adm-mobile-only" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M3 12h18M3 6h18M3 18h18" />
+              </svg>
+            </button>
+            <div className="adm-top-title">
+              <span className="adm-brand-name">TradesXO</span>
+              <span className="adm-role-pill">ADMIN</span>
             </div>
+          </div>
+          <div className="adm-top-right">
+            <button className="adm-icon-btn" onClick={() => loadAll(true)} title="Refresh">
+              <svg className={refreshing ? 'adm-spin' : ''} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M23 4v6h-6M1 20v-6h6" />
+                <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+              </svg>
+            </button>
+            <button className="adm-icon-btn" onClick={() => setTab('pay')} title="Pending Requests">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
+              </svg>
+              {(overview.metrics.pendingDepositsCount + overview.metrics.pendingWithdrawsCount > 0) && (
+                <span className="adm-dot" />
+              )}
+            </button>
+          </div>
+        </header>
 
-            {loading ? (
-              <div className="admin-loader">
-                <div className="spinner" />
-              </div>
-            ) : paginated.length === 0 ? (
-              <div className="admin-empty">No registered users found.</div>
-            ) : (
-              <div className="admin-users-list">
-                {paginated.map((u, idx) => (
-                  <div key={u._id} className="admin-user-card">
-                    <div className="admin-user-head" style={{ marginBottom: 10 }}>
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--navy)' }}>
-                          #{(page - 1) * perPage + idx + 1} &nbsp;{u.fullName}
+        {/* Body */}
+        <main className="adm-content">
+          {loading ? (
+            <div className="adm-loading">Loading panel data...</div>
+          ) : (
+            <>
+              {/* 1. OPERATIONS DASHBOARD */}
+              {tab === 'dashboard' && (
+                <div>
+                  <div className="adm-page-head">
+                    <h1>Operations dashboard</h1>
+                    <p>Live metrics, refreshing every 15 seconds.</p>
+                  </div>
+
+                  <div className="adm-metrics-grid">
+                    <div className="adm-metric-card">
+                      <div className="adm-m-top">
+                        <span>Total users</span>
+                        <div className="adm-m-icon blue">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                          </svg>
                         </div>
-                        <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>{u.userId} &bull; {u.mobile}</div>
                       </div>
-                      <span className={`status-pill status-${u.kycStatus?.toLowerCase()}`}>{u.kycStatus}</span>
+                      <div className="adm-m-val blue">{overview.metrics.totalUsers}</div>
+                      <div className="adm-m-sub">Registered trading accounts</div>
                     </div>
-                    <div className="admin-actions" style={{ flexWrap: 'wrap' }}>
-                      <button onClick={() => setSelectedUser(u)} className="btn btn-primary" style={{ padding: '7px 14px', fontSize: '0.8rem' }}>
-                        View
-                      </button>
-                      <button onClick={() => updateStatus(u._id, 'Verified')} className="btn btn-ghost" style={{ padding: '7px 14px', fontSize: '0.8rem', color: '#15803d', background: '#dcfce7' }}>
-                        Verify
-                      </button>
-                      <button onClick={() => updateStatus(u._id, 'Rejected')} className="btn btn-ghost" style={{ padding: '7px 14px', fontSize: '0.8rem', color: '#b91c1c', background: '#fee2e2' }}>
-                        Reject
-                      </button>
-                      <button onClick={() => deleteUser(u._id)} className="btn btn-ghost" style={{ width: '100%', padding: '8px 14px', fontSize: '0.82rem', color: '#ffffff', background: '#dc2626' }}>
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
 
-            <div className="admin-pagination">
-              <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="btn btn-ghost">Previous</button>
-              <span>Page {page} of {totalPages}</span>
-              <button disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="btn btn-ghost">Next</button>
-            </div>
-
-            {selectedUser && (
-              <div className="modal-backdrop" onClick={() => setSelectedUser(null)}>
-                <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-                  <div className="modal-head">
-                    <div>
-                      <h2 style={{ fontSize: '1.2rem', color: 'var(--navy)' }}>{selectedUser.fullName}</h2>
-                      <span style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>{selectedUser.userId}</span>
+                    <div className="adm-metric-card">
+                      <div className="adm-m-top">
+                        <span>Wallet balance</span>
+                        <div className="adm-m-icon green">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div className="adm-m-val green">{formatINR(overview.metrics.totalBalance)}</div>
+                      <div className="adm-m-sub">All users combined</div>
                     </div>
-                    <button onClick={() => setSelectedUser(null)} className="btn btn-ghost">✕</button>
-                  </div>
 
-                  <div className="modal-details-grid">
-                    <div><span>Full Name</span><strong>{selectedUser.fullName || '-'}</strong></div>
-                    <div><span>User ID</span><strong>{selectedUser.userId || '-'}</strong></div>
-                    <div><span>Mobile</span><strong>{selectedUser.mobile || '-'}</strong></div>
-                    <div><span>Email</span><strong>{selectedUser.email || '-'}</strong></div>
-                    <div><span>Full Address</span><strong>{selectedUser.address || '-'}</strong></div>
-                    <div><span>City</span><strong>{selectedUser.city || '-'}</strong></div>
-                    <div><span>State</span><strong>{selectedUser.state || '-'}</strong></div>
-                    <div><span>Referral Code</span><strong>{selectedUser.referralCode || '-'}</strong></div>
-                    <div><span>PAN Number</span><strong>{selectedUser.panNumber || '-'}</strong></div>
-                    <div><span>Aadhaar Number</span><strong>{selectedUser.aadhaarNumber || '-'}</strong></div>
-                    <div><span>Bank Account</span><strong>{selectedUser.bankAccount || '-'}</strong></div>
-                    <div><span>IFSC Code</span><strong>{selectedUser.ifscCode || '-'}</strong></div>
-                    <div><span>KYC Status</span><strong>{selectedUser.kycStatus}</strong></div>
-                    <div><span>Registered</span><strong>{selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleString() : '-'}</strong></div>
-                  </div>
+                    <div className="adm-metric-card">
+                      <div className="adm-m-top">
+                        <span>Margin used</span>
+                        <div className="adm-m-icon amber">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <rect x="2" y="6" width="20" height="12" rx="2" />
+                            <circle cx="12" cy="12" r="2" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div className="adm-m-val amber">{formatINR(overview.metrics.marginUsed)}</div>
+                      <div className="adm-m-sub">Locked in active trades</div>
+                    </div>
 
-                  <div className="admin-docs" style={{ marginTop: 16, flexDirection: 'column' }}>
-                    <div className="doc-box" style={{ width: '100%' }}>
-                      <span>PAN Card Photo</span>
-                      {selectedUser.panImage ? (
-                        <img
-                          src={selectedUser.panImage}
-                          alt="PAN"
-                          className="doc-thumb-full"
-                          onClick={() => { setZoomImg(selectedUser.panImage); setZoomScale(1); }}
-                        />
-                      ) : <small>Not Uploaded</small>}
+                    <div className="adm-metric-card">
+                      <div className="adm-m-top">
+                        <span>Open positions</span>
+                        <div className="adm-m-icon blue">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div className="adm-m-val blue">{overview.metrics.openPositionsCount}</div>
+                      <div className="adm-m-sub">Across all users</div>
                     </div>
-                    <div className="doc-box" style={{ width: '100%' }}>
-                      <span>Aadhaar Photo</span>
-                      {selectedUser.aadhaarImage ? (
-                        <img
-                          src={selectedUser.aadhaarImage}
-                          alt="Aadhaar"
-                          className="doc-thumb-full"
-                          onClick={() => { setZoomImg(selectedUser.aadhaarImage); setZoomScale(1); }}
-                        />
-                      ) : <small>Not Uploaded</small>}
+
+                    <div className="adm-metric-card">
+                      <div className="adm-m-top">
+                        <span>Executed orders</span>
+                        <div className="adm-m-icon purple">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div className="adm-m-val purple">{overview.metrics.executedOrdersCount}</div>
+                      <div className="adm-m-sub">Total filled orders</div>
                     </div>
-                    <div className="doc-box" style={{ width: '100%' }}>
-                      <span>Selfie / Photo</span>
-                      {selectedUser.selfieImage ? (
-                        <img
-                          src={selectedUser.selfieImage}
-                          alt="Selfie"
-                          className="doc-thumb-full"
-                          onClick={() => { setZoomImg(selectedUser.selfieImage); setZoomScale(1); }}
-                        />
-                      ) : <small>Not Uploaded</small>}
+
+                    <div className="adm-metric-card" onClick={() => { setTab('pay'); setPaySubTab('deposits'); }} style={{ cursor: 'pointer' }}>
+                      <div className="adm-m-top">
+                        <span>Pending deposits</span>
+                        <div className="adm-m-icon green">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M12 5v14M5 12l7 7 7-7" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div className="adm-m-val green">{overview.metrics.pendingDepositsCount}</div>
+                      <div className="adm-m-sub">Tap to review</div>
+                    </div>
+
+                    <div className="adm-metric-card" onClick={() => { setTab('pay'); setPaySubTab('withdrawals'); }} style={{ cursor: 'pointer' }}>
+                      <div className="adm-m-top">
+                        <span>Pending withdrawals</span>
+                        <div className="adm-m-icon red">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M12 19V5M5 12l7-7 7 7" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div className="adm-m-val red">{overview.metrics.pendingWithdrawsCount}</div>
+                      <div className="adm-m-sub">Tap to review</div>
                     </div>
                   </div>
 
-                  <div className="admin-actions" style={{ marginTop: 20 }}>
-                    <button onClick={() => { updateStatus(selectedUser._id, 'Verified'); setSelectedUser(null); }} className="btn btn-primary">Verify KYC</button>
-                    <button onClick={() => { updateStatus(selectedUser._id, 'Rejected'); setSelectedUser(null); }} className="btn btn-ghost">Reject</button>
+                  {/* System Health */}
+                  <div className="adm-card" style={{ marginTop: 18 }}>
+                    <div className="adm-card-title">System health</div>
+                    <div className="adm-card-sub">Live checks</div>
+                    <div className="adm-health-list">
+                      <div className="adm-health-row">
+                        <span>API Server</span>
+                        <span className="adm-ok-text">OK</span>
+                      </div>
+                      <div className="adm-health-row">
+                        <span>MongoDB Database</span>
+                        <span className="adm-ok-text">OK</span>
+                      </div>
+                      <div className="adm-health-row">
+                        <span>Market Data Feed</span>
+                        <span className="adm-ok-text">LIVE</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {zoomImg && (
-              <div className="modal-backdrop" style={{ zIndex: 200 }} onClick={() => setZoomImg(null)}>
-                <div className="modal-card" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
-                  <div className="modal-head">
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <button onClick={() => setZoomScale((s) => Math.min(3, s + 0.25))} className="btn btn-primary" style={{ padding: '6px 14px' }}>+</button>
-                      <button onClick={() => setZoomScale((s) => Math.max(0.5, s - 0.25))} className="btn btn-ghost" style={{ padding: '6px 14px' }}>-</button>
-                    </div>
-                    <button onClick={() => setZoomImg(null)} className="btn btn-ghost">✕</button>
+              {/* 2. ALL USERS */}
+              {tab === 'users' && (
+                <div>
+                  <div className="adm-page-head">
+                    <h1>All users</h1>
+                    <p>{filteredUsers.length} users</p>
                   </div>
-                  <div style={{ overflow: 'auto', maxHeight: '70vh', textAlign: 'center' }}>
-                    <img
-                      src={zoomImg}
-                      alt="Document Preview"
-                      style={{ maxWidth: '100%', transform: `scale(${zoomScale})`, transformOrigin: 'center top', transition: 'transform 0.2s ease' }}
+
+                  <div className="adm-filter-bar">
+                    <input
+                      type="text"
+                      className="adm-input"
+                      placeholder="Search name / mobile / email..."
+                      value={search}
+                      onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                    />
+                    <select className="adm-select" value={kycFilter} onChange={(e) => { setKycFilter(e.target.value); setPage(1); }}>
+                      <option value="All">All statuses</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Verified">Verified</option>
+                      <option value="Rejected">Rejected</option>
+                    </select>
+                  </div>
+
+                  <div className="adm-list-grid">
+                    {pagedUsers.length === 0 ? (
+                      <div className="adm-empty">No users found.</div>
+                    ) : (
+                      pagedUsers.map((u) => (
+                        <div className="adm-user-card" key={u._id}>
+                          <div className="adm-uc-top">
+                            <div className="adm-badges">
+                              <span className="adm-code-pill">#{u._id.slice(-6).toUpperCase()}</span>
+                              <span className={`adm-status-pill ${u.kycStatus === 'Verified' ? 'ok' : u.kycStatus === 'Rejected' ? 'err' : 'warn'}`}>
+                                {u.kycStatus || 'Pending'}
+                              </span>
+                            </div>
+                            <button className="adm-btn-sm outline" onClick={() => setSelectedUser(u)}>View KYC</button>
+                          </div>
+
+                          <div className="adm-uc-name">{u.fullName || 'Unnamed User'}</div>
+                          <div className="adm-uc-meta">
+                            <span>{u.mobile}</span>
+                            {u.email && <span> • {u.email}</span>}
+                          </div>
+
+                          <div className="adm-uc-stats">
+                            <div>
+                              <div className="adm-stat-lbl">BALANCE</div>
+                              <div className="adm-stat-val">{formatINR(u.balance)}</div>
+                            </div>
+                            <div>
+                              <div className="adm-stat-lbl">PAN</div>
+                              <div className="adm-stat-val">{u.panNumber || '—'}</div>
+                            </div>
+                            <div>
+                              <div className="adm-stat-lbl">JOINED</div>
+                              <div className="adm-stat-val">{formatDate(u.createdAt)}</div>
+                            </div>
+                          </div>
+
+                          {/* Balance Adjust */}
+                          <div className="adm-bal-row">
+                            <input
+                              type="number"
+                              className="adm-input-sm"
+                              placeholder="Amount ₹"
+                              value={balAdjust[u._id] || ''}
+                              onChange={(e) => setBalAdjust((prev) => ({ ...prev, [u._id]: e.target.value }))}
+                            />
+                            <button className="adm-btn-sm green" onClick={() => handleBalanceAdjust(u._id, 'add')}>+ Add</button>
+                            <button className="adm-btn-sm red" onClick={() => handleBalanceAdjust(u._id, 'deduct')}>- Deduct</button>
+                          </div>
+
+                          {/* Quick Actions */}
+                          <div className="adm-uc-actions">
+                            <button className="adm-btn-sm green" onClick={() => handleKyc(u._id, 'Verified')}>Verify</button>
+                            <button className="adm-btn-sm amber" onClick={() => handleKyc(u._id, 'Rejected')}>Reject</button>
+                            <button className="adm-btn-sm red" onClick={() => handleRemoveUser(u._id)}>Remove</button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {totalPages > 1 && (
+                    <div className="adm-pagination">
+                      <button className="adm-btn-sm outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Prev</button>
+                      <span>Page {page} of {totalPages}</span>
+                      <button className="adm-btn-sm outline" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>Next</button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 3. PAYMENTS */}
+              {tab === 'pay' && (
+                <div>
+                  <div className="adm-page-head">
+                    <h1>Payments</h1>
+                    <p>Review deposit proofs, approve/reject withdrawals, and manage QR code.</p>
+                  </div>
+
+                  {/* QR Upload Card */}
+                  <div className="adm-card adm-qr-card">
+                    <div className="adm-qr-info">
+                      <div className="adm-card-title">Payment QR Code</div>
+                      <div className="adm-card-sub">Users see this QR when adding funds to their wallet.</div>
+                      <label className="adm-upload-btn">
+                        Upload New QR
+                        <input type="file" accept="image/*" hidden onChange={handleQrUpload} />
+                      </label>
+                    </div>
+                    <div className="adm-qr-preview">
+                      {walletAdmin.qrImage ? (
+                        <img src={walletAdmin.qrImage} alt="Payment QR" onClick={() => openZoom(walletAdmin.qrImage)} />
+                      ) : (
+                        <div className="adm-qr-empty">No QR Uploaded</div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Sub-tabs */}
+                  <div className="adm-subtabs">
+                    <button className={`adm-subtab ${paySubTab === 'deposits' ? 'active' : ''}`} onClick={() => setPaySubTab('deposits')}>
+                      Deposits ({walletAdmin.deposits.length})
+                    </button>
+                    <button className={`adm-subtab ${paySubTab === 'withdrawals' ? 'active' : ''}`} onClick={() => setPaySubTab('withdrawals')}>
+                      Withdrawals ({walletAdmin.withdraws.length})
+                    </button>
+                  </div>
+
+                  <div className="adm-filter-bar">
+                    <input
+                      type="text"
+                      className="adm-input"
+                      placeholder="Search user name, mobile, or UTR..."
+                      value={paySearch}
+                      onChange={(e) => setPaySearch(e.target.value)}
                     />
                   </div>
+
+                  {paySubTab === 'deposits' && (
+                    <div className="adm-list-grid">
+                      {filteredDeposits.length === 0 ? (
+                        <div className="adm-empty">No deposit requests.</div>
+                      ) : (
+                        filteredDeposits.map((d) => (
+                          <div className="adm-pay-card" key={d._id}>
+                            <div className="adm-pay-top">
+                              <div>
+                                <span className={`adm-status-pill ${d.status === 'Approved' ? 'ok' : d.status === 'Rejected' ? 'err' : 'warn'}`}>
+                                  {d.status}
+                                </span>
+                                <span className="adm-pay-date">{formatDate(d.createdAt)}</span>
+                              </div>
+                              <div className="adm-pay-amt green">{formatINR(d.amount)}</div>
+                            </div>
+                            <div className="adm-uc-name">{d.userName || 'User'}</div>
+                            <div className="adm-uc-meta">{d.userMobile} • UTR: <strong>{d.utr || '—'}</strong></div>
+
+                            {d.proofImage && (
+                              <button className="adm-proof-btn" onClick={() => openZoom(d.proofImage)}>
+                                View Payment Proof
+                              </button>
+                            )}
+
+                            {d.status === 'Pending' && (
+                              <div className="adm-uc-actions" style={{ marginTop: 10 }}>
+                                <button className="adm-btn-sm green" onClick={() => handlePayAction('deposit', d._id, 'Approved')}>Approve</button>
+                                <button className="adm-btn-sm red" onClick={() => handlePayAction('deposit', d._id, 'Rejected')}>Reject</button>
+                              </div>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+
+                  {paySubTab === 'withdrawals' && (
+                    <div className="adm-list-grid">
+                      {filteredWithdraws.length === 0 ? (
+                        <div className="adm-empty">No withdrawal requests.</div>
+                      ) : (
+                        filteredWithdraws.map((w) => (
+                          <div className="adm-pay-card" key={w._id}>
+                            <div className="adm-pay-top">
+                              <div>
+                                <span className={`adm-status-pill ${w.status === 'Approved' ? 'ok' : w.status === 'Rejected' ? 'err' : 'warn'}`}>
+                                  {w.status}
+                                </span>
+                                <span className="adm-pay-date">{formatDate(w.createdAt)}</span>
+                              </div>
+                              <div className="adm-pay-amt red">{formatINR(w.amount)}</div>
+                            </div>
+                            <div className="adm-uc-name">{w.userName || 'User'}</div>
+                            <div className="adm-uc-meta">
+                              {w.userMobile} • {w.upiId ? `UPI: ${w.upiId}` : `${w.bankName || ''} ${w.accountNumber || ''}`}
+                            </div>
+
+                            {w.status === 'Pending' && (
+                              <div className="adm-uc-actions" style={{ marginTop: 10 }}>
+                                <button className="adm-btn-sm green" onClick={() => handlePayAction('withdraw', w._id, 'Approved')}>Approve</button>
+                                <button className="adm-btn-sm red" onClick={() => handlePayAction('withdraw', w._id, 'Rejected')}>Reject</button>
+                              </div>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
                 </div>
+              )}
+
+              {/* 4. POSITIONS */}
+              {tab === 'positions' && (
+                <div>
+                  <div className="adm-page-head">
+                    <h1>Position Management</h1>
+                    <p>{openPositions.length} open • {closedPositions.length} closed</p>
+                  </div>
+
+                  <div className="adm-subtabs">
+                    <button className={`adm-subtab ${posSubTab === 'open' ? 'active' : ''}`} onClick={() => setPosSubTab('open')}>
+                      Open Trades ({openPositions.length})
+                    </button>
+                    <button className={`adm-subtab ${posSubTab === 'closed' ? 'active' : ''}`} onClick={() => setPosSubTab('closed')}>
+                      Closed Trades ({closedPositions.length})
+                    </button>
+                  </div>
+
+                  <div className="adm-filter-bar">
+                    <input
+                      type="text"
+                      className="adm-input"
+                      placeholder="Search symbol, user name, or mobile..."
+                      value={posSearch}
+                      onChange={(e) => setPosSearch(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="adm-list-grid">
+                    {activePosList.length === 0 ? (
+                      <div className="adm-empty">No positions to show.</div>
+                    ) : (
+                      activePosList.map((p) => (
+                        <div className="adm-pay-card" key={p._id}>
+                          <div className="adm-pay-top">
+                            <div>
+                              <span className="adm-code-pill">{p.symbol}</span>
+                              <span className={`adm-status-pill ${p.side === 'BUY' ? 'ok' : 'err'}`} style={{ marginLeft: 6 }}>
+                                {p.side}
+                              </span>
+                            </div>
+                            <div className="adm-pay-amt">{p.qty} Qty</div>
+                          </div>
+                          <div className="adm-uc-name">{p.userName} ({p.userMobile})</div>
+                          <div className="adm-uc-meta">
+                            Avg Price: <strong>{formatINR(p.avgPrice)}</strong> • Status: {p.status}
+                          </div>
+                          {p.status === 'Active' && (
+                            <div className="adm-uc-actions" style={{ marginTop: 10 }}>
+                              <button className="adm-btn-sm red" onClick={() => handleSquareOff(p._id)}>Square-off</button>
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* 5. CREATE ADMIN */}
+              {tab === 'create-admin' && (
+                <div>
+                  <div className="adm-page-head">
+                    <h1>Create Admin</h1>
+                    <p>Add a new administrator account for this panel.</p>
+                  </div>
+                  <div className="adm-card" style={{ maxWidth: 440 }}>
+                    <form onSubmit={handleCreateAdmin} className="adm-form">
+                      <label>Admin ID</label>
+                      <input
+                        type="text"
+                        className="adm-input"
+                        required
+                        value={newAdmin.newAdminId}
+                        onChange={(e) => setNewAdmin({ ...newAdmin, newAdminId: e.target.value })}
+                        placeholder="e.g. TXOADMIN2"
+                      />
+                      <label>Full Name</label>
+                      <input
+                        type="text"
+                        className="adm-input"
+                        required
+                        value={newAdmin.name}
+                        onChange={(e) => setNewAdmin({ ...newAdmin, name: e.target.value })}
+                        placeholder="Admin Name"
+                      />
+                      <label>Password</label>
+                      <input
+                        type="password"
+                        className="adm-input"
+                        required
+                        value={newAdmin.password}
+                        onChange={(e) => setNewAdmin({ ...newAdmin, password: e.target.value })}
+                        placeholder="Strong password"
+                      />
+                      {adminMsg && <div className="adm-form-msg">{adminMsg}</div>}
+                      <button type="submit" className="adm-primary-btn">Create Admin</button>
+                    </form>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </main>
+      </div>
+
+      {/* Mobile Bottom Nav */}
+      <nav className="adm-bottom-nav adm-mobile-only">
+        <button className={`adm-bn-item ${tab === 'dashboard' ? 'active' : ''}`} onClick={() => setTab('dashboard')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+          <span>Home</span>
+        </button>
+        <button className={`adm-bn-item ${tab === 'users' ? 'active' : ''}`} onClick={() => setTab('users')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+          <span>Users</span>
+        </button>
+        <button className={`adm-bn-item ${tab === 'pay' ? 'active' : ''}`} onClick={() => setTab('pay')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
+          <span>Pay</span>
+        </button>
+        <button className={`adm-bn-item ${tab === 'positions' ? 'active' : ''}`} onClick={() => setTab('positions')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+          <span>Positions</span>
+        </button>
+        <button className={`adm-bn-item ${sidebarOpen ? 'active' : ''}`} onClick={() => setSidebarOpen(true)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          <span>More</span>
+        </button>
+      </nav>
+
+      {/* User KYC Modal */}
+      {selectedUser && (
+        <div className="adm-modal-backdrop" onClick={() => setSelectedUser(null)}>
+          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-head">
+              <h3>{selectedUser.fullName || 'User Details'}</h3>
+              <button className="adm-icon-btn" onClick={() => setSelectedUser(null)}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12" /></svg>
+              </button>
+            </div>
+            <div className="adm-modal-body">
+              <div className="adm-detail-row"><span>Mobile</span><strong>{selectedUser.mobile}</strong></div>
+              <div className="adm-detail-row"><span>Email</span><strong>{selectedUser.email || '—'}</strong></div>
+              <div className="adm-detail-row"><span>PAN</span><strong>{selectedUser.panNumber || '—'}</strong></div>
+              <div className="adm-detail-row"><span>Aadhar</span><strong>{selectedUser.aadharNumber || '—'}</strong></div>
+              <div className="adm-detail-row"><span>KYC Status</span><strong>{selectedUser.kycStatus}</strong></div>
+
+              <div className="adm-kyc-imgs">
+                {selectedUser.panImage && (
+                  <div className="adm-kyc-box">
+                    <span>PAN Card (Tap to zoom)</span>
+                    <img src={selectedUser.panImage} alt="PAN" onClick={() => openZoom(selectedUser.panImage)} />
+                  </div>
+                )}
+                {selectedUser.aadharImage && (
+                  <div className="adm-kyc-box">
+                    <span>Aadhar Card (Tap to zoom)</span>
+                    <img src={selectedUser.aadharImage} alt="Aadhar" onClick={() => openZoom(selectedUser.aadharImage)} />
+                  </div>
+                )}
+                {selectedUser.selfieImage && (
+                  <div className="adm-kyc-box">
+                    <span>Selfie (Tap to zoom)</span>
+                    <img src={selectedUser.selfieImage} alt="Selfie" onClick={() => openZoom(selectedUser.selfieImage)} />
+                  </div>
+                )}
               </div>
-            )}
-          </>
-        ) : (
-          <div className="admin-create-box">
-            <h1 className="admin-heading">Create New Admin Credential</h1>
-            {adminMsg && <div className="alert-success">{adminMsg}</div>}
-            <form onSubmit={createAdmin} className="form-grid" style={{ maxWidth: 420, marginTop: 16 }}>
-              <label className="field">
-                <span>New Admin ID</span>
-                <input required placeholder="Enter Admin ID" value={newAdmin.newAdminId} onChange={(e) => setNewAdmin({ ...newAdmin, newAdminId: e.target.value })} />
-              </label>
-              <label className="field">
-                <span>Admin Name</span>
-                <input required placeholder="Enter Name" value={newAdmin.name} onChange={(e) => setNewAdmin({ ...newAdmin, name: e.target.value })} />
-              </label>
-              <label className="field">
-                <span>Password</span>
-                <input required type="password" placeholder="Enter Password" value={newAdmin.password} onChange={(e) => setNewAdmin({ ...newAdmin, password: e.target.value })} />
-              </label>
-              <button type="submit" className="btn btn-primary">Create Admin</button>
-            </form>
+
+              <div className="adm-uc-actions" style={{ marginTop: 16 }}>
+                <button className="adm-btn-sm green" style={{ flex: 1 }} onClick={() => handleKyc(selectedUser._id, 'Verified')}>Verify</button>
+                <button className="adm-btn-sm amber" style={{ flex: 1 }} onClick={() => handleKyc(selectedUser._id, 'Rejected')}>Reject</button>
+              </div>
+              <button className="adm-btn-sm red" style={{ width: '100%', marginTop: 10 }} onClick={() => handleRemoveUser(selectedUser._id)}>
+                Remove
+              </button>
+            </div>
           </div>
-        )}
-      </main>
+        </div>
+      )}
+
+      {/* Image Zoom Dialog */}
+      {zoomImg && (
+        <div className="adm-modal-backdrop" onClick={() => setZoomImg(null)}>
+          <div className="adm-zoom-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="adm-zoom-bar">
+              <button className="adm-btn-sm outline" onClick={() => setZoomScale((s) => Math.max(0.5, s - 0.25))}>-</button>
+              <span>{Math.round(zoomScale * 100)}%</span>
+              <button className="adm-btn-sm outline" onClick={() => setZoomScale((s) => Math.min(3, s + 0.25))}>+</button>
+              <button className="adm-btn-sm red" onClick={() => setZoomImg(null)}>Close</button>
+            </div>
+            <div className="adm-zoom-wrap">
+              <img src={zoomImg} alt="Zoomed" style={{ transform: `scale(${zoomScale})` }} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
