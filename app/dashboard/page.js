@@ -206,7 +206,7 @@ export default function DashboardPage() {
           </div>
           <button onClick={() => setView('wallet')} className="app-icon-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>
-            <small>Funds</small>
+            <small>₹{balance.toLocaleString('en-IN')}</small>
           </button>
           <button onClick={() => setView('profile')} className="app-icon-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
@@ -740,7 +740,7 @@ export default function DashboardPage() {
             </button>
           </div>
           <div className="mini-grid-3" style={{ marginBottom: 14 }}>
-            <div className="mini-card" onClick={() => setView('wallet')}><strong>₹0.00</strong><small>Funds</small></div>
+            <div className="mini-card" onClick={() => setView('wallet')}><strong>₹{balance.toLocaleString('en-IN')}</strong><small>Funds</small></div>
             <div className="mini-card"><strong>P&amp;L</strong><small>Daily</small></div>
             <div className="mini-card"><strong>KYC</strong><small>{user.kycStatus}</small></div>
           </div>
