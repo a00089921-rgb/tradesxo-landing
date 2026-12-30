@@ -41,7 +41,12 @@ export default function DashboardPage() {
   const [news, setNews] = useState([]);
   const [orders, setOrders] = useState([]);
   const [positions, setPositions] = useState([]);
-  const [balance, setBalance] = useState(100000);
+  const [balance, setBalance] = useState(0);
+  const [walletData, setWalletData] = useState({ deposits: [], withdraws: [], qrImage: '' });
+  const [walletMode, setWalletMode] = useState('none'); // 'none' | 'deposit' | 'withdraw'
+  const [depForm, setDepForm] = useState({ amount: '', utr: '', proofImage: '' });
+  const [wdForm, setWdForm] = useState({ amount: '', bankDetails: '' });
+  const [walletMsg, setWalletMsg] = useState('');
   const [orderTab, setOrderTab] = useState('Executed');
   const [posTab, setPosTab] = useState('Active');
   const [tradeMsg, setTradeMsg] = useState('');
@@ -74,6 +79,10 @@ export default function DashboardPage() {
       }).catch(() => {});
     };
     loadOrders();
+    fetch('/api/wallet').then((r) => r.json()).then((d) => {
+      if (d.balance !== undefined) setBalance(d.balance);
+      setWalletData({ deposits: d.deposits || [], withdraws: d.withdraws || [], qrImage: d.qrImage || '' });
+    }).catch(() => {});
 
     const loadMarket = () => {
       fetch('/api/market').then((r) => r.json()).then((d) => {
@@ -585,7 +594,7 @@ export default function DashboardPage() {
           </div>
           <div className="wallet-hero">
             <small>AVAILABLE BALANCE</small>
-            <div className="wallet-amt">₹0.00</div>
+            <div className="wallet-amt">₹{balance.toLocaleString('en-IN')}</div>
             <div className="wallet-sub">
               <div><small>USED</small><div>0.00</div></div>
               <div><small>CREDIT</small><div>0.00</div></div>
@@ -593,12 +602,111 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="grid-2" style={{ margin: '14px 0' }}>
-            <button className="btn btn-primary" style={{ background: '#7c3aed' }}>↓ Add funds</button>
-            <button className="btn btn-ghost">↑ Withdraw</button>
+            <button onClick={() => { setWalletMode(walletMode === 'deposit' ? 'none' : 'deposit'); setWalletMsg(''); }} className="btn btn-primary" style={{ background: '#7c3aed' }}>↓ Add funds</button>
+            <button onClick={() => { setWalletMode(walletMode === 'withdraw' ? 'none' : 'withdraw'); setWalletMsg(''); }} className="btn btn-ghost">↑ Withdraw</button>
           </div>
+
+          {walletMsg && <div className="alert-success" style={{ marginBottom: 12 }}>{walletMsg}</div>}
+
+          {walletMode === 'deposit' && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const res = await fetch('/api/wallet', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ type: 'deposit', ...depForm }),
+                });
+                const d = await res.json();
+                if (res.ok) {
+                  setWalletMsg(d.message);
+                  setWalletMode('none');
+                  setDepForm({ amount: '', utr: '', proofImage: '' });
+                  fetch('/api/wallet').then((r) => r.json()).then((w) => setWalletData({ deposits: w.deposits || [], withdraws: w.withdraws || [], qrImage: w.qrImage || '' }));
+                }
+              }}
+              className="app-card form-grid"
+            >
+              <strong style={{ color: 'var(--navy)' }}>Request Add Funds</strong>
+              {walletData.qrImage && (
+                <div style={{ textAlign: 'center', padding: 10, background: '#f8fafc', borderRadius: 12 }}>
+                  <small style={{ display: 'block', marginBottom: 6, color: 'var(--muted)' }}>Scan QR to Pay</small>
+                  <img src={walletData.qrImage} alt="Payment QR" style={{ width: 160, height: 160, objectFit: 'contain' }} />
+                </div>
+              )}
+              <label className="field"><span>Amount (₹) *</span><input required type="number" min="1" placeholder="100" value={depForm.amount} onChange={(e) => setDepForm({ ...depForm, amount: e.target.value })} /></label>
+              <label className="field"><span>UTR / Transaction ID *</span><input required placeholder="UTR number" value={depForm.utr} onChange={(e) => setDepForm({ ...depForm, utr: e.target.value })} /></label>
+              <label className="field">
+                <span>Upload Payment Proof *</span>
+                <input
+                  required
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    const r = new FileReader();
+                    r.onload = () => setDepForm((p) => ({ ...p, proofImage: r.result }));
+                    r.readAsDataURL(f);
+                  }}
+                />
+              </label>
+              <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Submit Deposit Request</button>
+            </form>
+          )}
+
+          {walletMode === 'withdraw' && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const res = await fetch('/api/wallet', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ type: 'withdraw', ...wdForm }),
+                });
+                const d = await res.json();
+                setWalletMsg(d.message || d.error);
+                if (res.ok) {
+                  setWalletMode('none');
+                  setWdForm({ amount: '', bankDetails: '' });
+                  fetch('/api/wallet').then((r) => r.json()).then((w) => setWalletData({ deposits: w.deposits || [], withdraws: w.withdraws || [], qrImage: w.qrImage || '' }));
+                }
+              }}
+              className="app-card form-grid"
+            >
+              <strong style={{ color: 'var(--navy)' }}>Request Withdrawal</strong>
+              <label className="field"><span>Amount (₹) *</span><input required type="number" min="1" max={balance} placeholder="100" value={wdForm.amount} onChange={(e) => setWdForm({ ...wdForm, amount: e.target.value })} /></label>
+              <label className="field"><span>Bank / UPI Details *</span><input required placeholder="UPI ID or Account Number" value={wdForm.bankDetails} onChange={(e) => setWdForm({ ...wdForm, bankDetails: e.target.value })} /></label>
+              <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Submit Withdraw Request</button>
+            </form>
+          )}
+
           <div className="app-card">
-            <div className="card-head-row"><span>Recent transactions</span><small>View all</small></div>
-            <p style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>No transactions yet.</p>
+            <div className="card-head-row"><span>Deposit Requests</span><small>{walletData.deposits.length}</small></div>
+            {walletData.deposits.length === 0 ? (
+              <p style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>No deposit requests yet.</p>
+            ) : (
+              walletData.deposits.map((d) => (
+                <div key={d._id} className="market-row">
+                  <div><strong>₹{d.amount}</strong><div className="m-sub">UTR: {d.utr}</div></div>
+                  <span className={`status-pill status-${d.status?.toLowerCase()}`}>{d.status}</span>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="app-card">
+            <div className="card-head-row"><span>Withdrawal Requests</span><small>{walletData.withdraws.length}</small></div>
+            {walletData.withdraws.length === 0 ? (
+              <p style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>No withdrawal requests yet.</p>
+            ) : (
+              walletData.withdraws.map((w) => (
+                <div key={w._id} className="market-row">
+                  <div><strong>₹{w.amount}</strong><div className="m-sub">{w.bankDetails}</div></div>
+                  <span className={`status-pill status-${w.status?.toLowerCase()}`}>{w.status}</span>
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}

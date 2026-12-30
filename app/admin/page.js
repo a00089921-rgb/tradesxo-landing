@@ -19,6 +19,8 @@ export default function AdminPanelPage() {
 
   const [newAdmin, setNewAdmin] = useState({ newAdminId: '', name: '', password: '' });
   const [adminMsg, setAdminMsg] = useState('');
+  const [walletAdmin, setWalletAdmin] = useState({ deposits: [], withdraws: [], qrImage: '' });
+  const [balInput, setBalInput] = useState('');
 
   const loadUsers = () => {
     setLoading(true);
@@ -37,6 +39,9 @@ export default function AdminPanelPage() {
 
   useEffect(() => {
     loadUsers();
+    fetch('/api/admin/wallet').then((r) => r.json()).then((d) => {
+      if (d.deposits) setWalletAdmin(d);
+    }).catch(() => {});
   }, []);
 
   const updateStatus = async (id, kycStatus) => {
@@ -120,6 +125,9 @@ export default function AdminPanelPage() {
         <nav className="admin-nav">
           <button onClick={() => { setTab('users'); setMenuOpen(false); }} className={`admin-nav-item ${tab === 'users' ? 'active' : ''}`}>
             Registered Users
+          </button>
+          <button onClick={() => { setTab('wallet'); setMenuOpen(false); }} className={`admin-nav-item ${tab === 'wallet' ? 'active' : ''}`}>
+            Wallet &amp; QR
           </button>
           <button onClick={() => { setTab('create-admin'); setMenuOpen(false); }} className={`admin-nav-item ${tab === 'create-admin' ? 'active' : ''}`}>
             Create Admin
