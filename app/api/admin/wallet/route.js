@@ -62,6 +62,7 @@ export async function PATCH(req) {
       const wd = await WithdrawRequest.findById(id);
       if (!wd || wd.status !== 'Pending') return NextResponse.json({ error: 'Not pending' }, { status: 400 });
       wd.status = status;
+      if (note) wd.note = note;
       await wd.save();
       if (status === 'Approved') {
         const u = await User.findOne({ userId: wd.userId });

@@ -720,6 +720,7 @@ export default function AdminDashboard() {
                             <div className="adm-uc-meta">
                               {w.userMobile} • {w.upiId ? `UPI: ${w.upiId}` : `${w.bankName || ''} ${w.accountNumber || ''}`}
                             </div>
+                            {w.note && <div style={{ fontSize: 12, color: '#dc2626', marginTop: 4, fontWeight: 600 }}>Reason: {w.note}</div>}
 
                             {w.status === 'Pending' && (
                               <div className="adm-uc-actions" style={{ marginTop: 10 }}>
