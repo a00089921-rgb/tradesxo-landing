@@ -44,6 +44,7 @@ export default function DashboardPage() {
   const [orderType, setOrderType] = useState('Market');
   const [limitPrice, setLimitPrice] = useState('');
   const [showSlTp, setShowSlTp] = useState(false);
+  const [sheetSide, setSheetSide] = useState('BUY');
   const [slPrice, setSlPrice] = useState('');
   const [tpPrice, setTpPrice] = useState('');
   const [market, setMarket] = useState({ stocks: [], forex: [], crypto: [] });
@@ -969,8 +970,8 @@ export default function DashboardPage() {
                   Charts
                 </button>
                 <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', border: '1px solid #cbd5e1', borderRadius: 9, overflow: 'hidden' }}>
-                  <button type="button" style={{ padding: '8px 4px', border: 'none', background: '#2563eb', color: '#fff', fontSize: 11.5, fontWeight: 800 }}>BUY</button>
-                  <button type="button" style={{ padding: '8px 4px', border: 'none', background: '#fff', color: '#475569', fontSize: 11.5, fontWeight: 700 }}>SELL</button>
+                  <button type="button" onClick={() => setSheetSide('BUY')} style={{ padding: '8px 4px', border: 'none', background: sheetSide === 'BUY' ? '#2563eb' : '#fff', color: sheetSide === 'BUY' ? '#fff' : '#475569', fontSize: 11.5, fontWeight: 800, cursor: 'pointer' }}>BUY</button>
+                  <button type="button" onClick={() => setSheetSide('SELL')} style={{ padding: '8px 4px', border: 'none', background: sheetSide === 'SELL' ? '#ef4444' : '#fff', color: sheetSide === 'SELL' ? '#fff' : '#475569', fontSize: 11.5, fontWeight: 800, cursor: 'pointer' }}>SELL</button>
                 </div>
                 <button type="button" onClick={() => setShowSlTp((v) => !v)} style={{ padding: '7px 10px', borderRadius: 9, border: '1px solid #cbd5e1', background: showSlTp ? '#0f172a' : '#fff', fontSize: 11.5, fontWeight: 700, color: showSlTp ? '#fff' : '#334155', cursor: 'pointer' }}>SL - TP</button>
               </div>
