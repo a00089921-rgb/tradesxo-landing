@@ -225,7 +225,12 @@ export default function LoginPage() {
                   gap: 8,
                 }}
               >
-                {loading ? 'Signing in...' : 'Sign In →'}
+                {loading ? (
+                  <>
+                    <span style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.35)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.7s linear infinite' }} />
+                    <span>Signing in</span>
+                  </>
+                ) : 'Sign In →'}
               </button>
             </form>
 
