@@ -708,21 +708,20 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="grid-2" style={{ margin: '14px 0' }}>
-            <button onClick={() => { setWalletMode(walletMode === 'deposit' ? 'none' : 'deposit'); setDepStep(1); setWalletMsg(''); }} className="btn btn-primary" style={{ background: '#7c3aed' }}>↓ Add funds</button>
+            <button onClick={() => { setView('deposit'); setDepStep(1); setWalletMsg(''); }} className="btn btn-primary" style={{ background: '#7c3aed' }}>↓ Add funds</button>
             <button onClick={() => { setWalletMode(walletMode === 'withdraw' ? 'none' : 'withdraw'); setWalletMsg(''); }} className="btn btn-ghost">↑ Withdraw</button>
           </div>
 
 
 
-          {walletMode === 'deposit' && (
-            <div className="modal-backdrop" onClick={() => setWalletMode('none')}>
-              <div className="modal-card" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
-                <div className="modal-head">
-                  <strong style={{ color: 'var(--navy)' }}>
-                    {depStep === 1 ? 'Deposit Funds' : `Pay ₹${depForm.amount} & Upload Proof`}
-                  </strong>
-                  <button type="button" onClick={() => setWalletMode('none')} className="btn btn-ghost">✕</button>
-                </div>
+          {view === 'deposit' && (
+        <div style={{ background: '#f5f7fb', minHeight: 'calc(100vh - 64px)', paddingBottom: 84 }}>
+          <div style={{ background: '#fff', padding: '12px 16px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <button type="button" onClick={() => setView('wallet')} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid #e2e8f0', background: '#fff', fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>&lt;</button>
+            <strong style={{ fontSize: 17, color: '#0f172a' }}>{depStep === 1 ? 'Deposit Funds' : `Pay ₹${depForm.amount} & Upload Proof`}</strong>
+          </div>
+          <div style={{ padding: 14 }}>
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 16 }}>
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
@@ -738,7 +737,7 @@ export default function DashboardPage() {
                     const d = await res.json();
                     if (res.ok) {
                       showToast('Request is waiting', 'success');
-                      setWalletMode('none');
+                      setView('wallet');
                       setDepStep(1);
                       setDepForm({ amount: '', utr: '', proofImage: '' });
                       fetch('/api/wallet').then((r) => r.json()).then((w) => setWalletData({ deposits: w.deposits || [], withdraws: w.withdraws || [], qrImage: w.qrImage || '' }));
@@ -852,9 +851,10 @@ export default function DashboardPage() {
                     </>
                   )}
                 </form>
-              </div>
             </div>
-          )}
+          </div>
+        </div>
+      )}
 
           {walletMode === 'withdraw' && (
             <form
@@ -941,7 +941,7 @@ export default function DashboardPage() {
                 <strong style={{ fontSize: 16, color: '#059669' }}>₹{(user.balance || 0).toLocaleString('en-IN')}</strong>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-                <button type="button" onClick={() => { setView('wallet'); setWalletMode('deposit'); setDepStep(1); }} style={{ padding: '12px 6px', borderRadius: 12, border: '1px solid #bbf7d0', background: '#ecfdf5', color: '#059669', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Add</button>
+                <button type="button" onClick={() => { setView('deposit'); setDepStep(1); }} style={{ padding: '12px 6px', borderRadius: 12, border: '1px solid #bbf7d0', background: '#ecfdf5', color: '#059669', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Add</button>
                 <button type="button" onClick={() => { setView('wallet'); setWalletMode('withdraw'); }} style={{ padding: '12px 6px', borderRadius: 12, border: '1px solid #fde68a', background: '#fffbeb', color: '#d97706', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Withdraw</button>
                 <button type="button" onClick={() => { setView('wallet'); setWalletMode('none'); }} style={{ padding: '12px 6px', borderRadius: 12, border: '1px solid #e2e8f0', background: '#f8fafc', color: '#334155', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>History</button>
               </div>
