@@ -124,9 +124,10 @@ export default function LoginPage() {
     }}>
       <div style={{ width: '100%', maxWidth: 380 }}>
         {/* Brand Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, marginBottom: 28 }}>
-          <img src="/logo.jpg" alt="TradesXO" style={{ height: 34, width: 'auto', borderRadius: 8, mixBlendMode: 'multiply' }} />
-          <span style={{ fontSize: 19, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>TRADESXO</span>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 28 }}>
+          <div style={{ width: 200, height: 54, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <img src="/logo.jpg" alt="TradesXO" style={{ width: '100%', height: 'auto', objectFit: 'contain', transform: 'scale(1.45)', mixBlendMode: 'multiply' }} />
+          </div>
         </div>
 
         {mode === 'login' ? (
