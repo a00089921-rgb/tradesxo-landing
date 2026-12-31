@@ -44,12 +44,13 @@ export async function PATCH(req) {
     if (!session || session.role !== 'admin') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     await connectDB();
-    const { action, id, status } = await req.json();
+    const { action, id, status, note } = await req.json();
 
     if (action === 'deposit') {
       const dep = await DepositRequest.findById(id);
       if (!dep || dep.status !== 'Pending') return NextResponse.json({ error: 'Not pending' }, { status: 400 });
       dep.status = status;
+      if (note) dep.note = note;
       await dep.save();
       if (status === 'Approved') {
         await User.findOneAndUpdate({ userId: dep.userId }, { $inc: { balance: dep.amount } });

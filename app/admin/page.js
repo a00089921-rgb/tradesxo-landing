@@ -183,10 +183,16 @@ export default function AdminDashboard() {
   };
 
   const handlePayAction = async (action, id, status) => {
+    let note = '';
+    if (status === 'Rejected') {
+      const entered = window.prompt('Enter rejection reason / note (optional):', '');
+      if (entered === null) return;
+      note = entered.trim();
+    }
     const res = await fetch('/api/admin/wallet', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, id, status }),
+      body: JSON.stringify({ action, id, status, note }),
     });
     if (res.ok) {
       showToast(`${action === 'deposit' ? 'Deposit' : 'Withdrawal'} ${status}`);
@@ -662,6 +668,7 @@ export default function AdminDashboard() {
                             </div>
                             <div className="adm-uc-name">{d.userName || 'User'}</div>
                             <div className="adm-uc-meta">{d.userMobile} • UTR: <strong>{d.utr || '—'}</strong></div>
+                            {d.note && <div style={{ fontSize: 12, color: '#dc2626', marginTop: 4, fontWeight: 600 }}>Reason: {d.note}</div>}
 
                             {d.proofImage && (
                               <button className="adm-proof-btn" onClick={() => openZoom(d.proofImage)}>
