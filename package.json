@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "lightweight-charts": "^5.4.0",
     "mongoose": "^8.24.15",
     "next": "^15.1.0",
     "react": "^19.0.0",

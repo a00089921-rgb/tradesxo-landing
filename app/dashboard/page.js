@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import TradingViewChart from '@/components/TradingViewChart';
+import LiveCandleChart from '@/components/LiveCandleChart';
 
 const MARKET_OVERVIEW = [
   { name: 'NIFTY', sub: 'Nifty 50', price: '25,274.85', chg: '-0.46%', up: false },
@@ -556,7 +556,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="app-card" style={{ padding: 8 }}>
-            <TradingViewChart symbol={activeSymbol} interval={timeframe} />
+            <LiveCandleChart candles={candles} livePrice={getLivePrice(activeSymbol)} height={360} />
             <div className="pill-row" style={{ justifyContent: 'center', marginTop: 10 }}>
               {['1m', '5m', '15m', '1h', '1D'].map((tf) => (
                 <button
