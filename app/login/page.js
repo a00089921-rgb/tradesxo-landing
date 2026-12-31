@@ -241,7 +241,7 @@ export default function LoginPage() {
             </div>
 
             <Link
-              href="/register"
+              href="/signup"
               style={{
                 height: 46,
                 borderRadius: 10,
