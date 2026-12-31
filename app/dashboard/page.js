@@ -267,204 +267,63 @@ export default function DashboardPage() {
 
   return (
     <div className="app-shell">
-      {/* Top Bar for Home */}
+      {/* V7 Exchange Style Home / Watchlist */}
       {view === 'home' && (
-        <div className="app-topbar">
-          <div className="app-search">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input placeholder="Search options" />
-          </div>
-          <button onClick={() => setView('wallet')} className="app-icon-btn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>
-            <small>₹{balance.toLocaleString('en-IN')}</small>
-          </button>
-          <button onClick={() => setView('profile')} className="app-icon-btn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
-            <small>Profile</small>
-          </button>
-        </div>
-      )}
-
-      {/* HOME VIEW */}
-      {view === 'home' && (
-        <div className="app-content">
-          <div className="app-tabs">
-            {['Stocks', 'Forex', 'Crypto'].map((s) => (
-              <button key={s} onClick={() => setSegment(s)} className={`app-tab ${segment === s ? 'active' : ''}`}>
-                {s}
+        <div style={{ background: '#ffffff', minHeight: 'calc(100vh - 64px)', paddingBottom: 80 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderBottom: '1px solid #f1f5f9' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <img src="/logo.jpg" alt="TradesXO" style={{ height: 28, width: 'auto', borderRadius: 6, mixBlendMode: 'multiply' }} />
+              <span style={{ fontSize: 16, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>TRADESXO</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <button type="button" onClick={() => setView('wallet')} style={{ padding: '5px 11px', borderRadius: 10, border: '1px solid #e2e8f0', background: '#f8fafc', textAlign: 'right', cursor: 'pointer' }}>
+                <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748b', lineHeight: 1 }}>BALANCE</div>
+                <div style={{ fontSize: 13, fontWeight: 800, color: '#059669', marginTop: 2 }}>₹{(user.balance || 0).toLocaleString('en-IN')}</div>
               </button>
-            ))}
-            <button onClick={() => setView('settings')} className="app-gear" aria-label="Settings">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            </button>
-          </div>
-
-          <h3 className="app-sec-title">Indices</h3>
-          <div className="indices-row">
-            <div className="index-card">
-              <div className="index-name">NIFTY 50</div>
-              <div className="index-val">{market.stocks?.[0]?.price || '—'}</div>
-              <div className={`index-chg ${market.stocks?.[0]?.up ? 'up' : 'down'}`}>{market.stocks?.[0]?.chg || '0.00%'}</div>
-            </div>
-            <div className="index-card">
-              <div className="index-name">NIFTY BANK</div>
-              <div className="index-val">{market.stocks?.[1]?.price || '—'}</div>
-              <div className={`index-chg ${market.stocks?.[1]?.up ? 'up' : 'down'}`}>{market.stocks?.[1]?.chg || '0.00%'}</div>
+              <button type="button" onClick={() => setView('profile')} style={{ width: 34, height: 34, borderRadius: 8, border: '1px solid #e2e8f0', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }} aria-label="Profile">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#334155" strokeWidth="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </button>
             </div>
           </div>
-
-          <div className="app-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-              <strong style={{ fontSize: '1.05rem' }}>
-                NIFTY 50{' '}
-                <span className={market.stocks[0]?.up ? 'up' : 'down'} style={{ fontSize: '0.85rem' }}>
-                  {market.stocks[0]?.chg || '-0.46%'}
-                </span>
-              </strong>
-            </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginBottom: 12 }}>Day&apos;s analysis &bull; {analysisTab}</div>
-            <div className="pill-row">
-              {['Price', 'OI', 'Change in OI', 'ATM Straddle'].map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setAnalysisTab(t)}
-                  className={`chip ${analysisTab === t ? 'active' : ''}`}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-
-            {analysisTab === 'Price' && (() => {
-              const pts = niftyHistory.length >= 2 ? niftyHistory : [25090, 25092, 25091, 25094];
-              const min = Math.min(...pts);
-              const max = Math.max(...pts);
-              const span = max - min || 1;
-              const coords = pts.map((v, idx) => {
-                const x = (idx / (pts.length - 1)) * 240;
-                const y = 85 - ((v - min) / span) * 70;
-                return `${x.toFixed(1)},${y.toFixed(1)}`;
-              });
-              const lastY = coords[coords.length - 1].split(',')[1];
-              const isUp = market.stocks?.[0]?.up !== false;
-              const strokeCol = isUp ? '#10b981' : '#e11d48';
-              const fillCol = isUp ? 'rgba(16, 185, 129, 0.14)' : 'rgba(225, 29, 72, 0.12)';
+          <div style={{ display: 'flex', gap: 18, overflowX: 'auto', padding: '0 14px', borderBottom: '1px solid #e2e8f0', scrollbarWidth: 'none' }}>
+            {[{ id: 'Stocks', label: 'WATCHLIST' }, { id: 'IndexFut', label: 'INDEX FUT' }, { id: 'IndexOpt', label: 'INDEX OPT' }, { id: 'Crypto', label: 'CRYPTO' }, { id: 'Forex', label: 'FOREX' }].map((t) => {
+              const active = marketTab === t.id || (marketTab === 'Stocks' && t.id === 'Stocks');
               return (
-                <svg viewBox="0 0 300 100" style={{ width: '100%', height: 100, marginTop: 12 }}>
-                  <polygon points={`0,95 ${coords.join(' ')} 240,95`} fill={fillCol} />
-                  <polyline fill="none" stroke={strokeCol} strokeWidth="2" points={coords.join(' ')} />
-                  <rect x="245" y={Math.max(4, Math.min(76, Number(lastY) - 10))} width="55" height="20" rx="4" fill={strokeCol} />
-                  <text x="272" y={Math.max(18, Math.min(90, Number(lastY) + 4))} textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700">
-                    {market.stocks[0]?.price || '—'}
-                  </text>
-                </svg>
+                <button key={t.id} type="button" onClick={() => setMarketTab(t.id === 'IndexFut' || t.id === 'IndexOpt' ? 'Stocks' : t.id)} style={{ padding: '12px 2px', border: 'none', borderBottom: active ? '2px solid #2563eb' : '2px solid transparent', background: 'transparent', color: active ? '#0f172a' : '#64748b', fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                  {t.label}
+                </button>
               );
-            })()}
-
-            {analysisTab === 'OI' && (
-              <div style={{ marginTop: 14, display: 'grid', gap: 8 }}>
-                {[
-                  { strike: '25,100', ce: 42, pe: 78 },
-                  { strike: '25,200', ce: 58, pe: 85 },
-                  { strike: '25,300', ce: 90, pe: 62 },
-                  { strike: '25,400', ce: 82, pe: 35 },
-                ].map((r) => (
-                  <div key={r.strike} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.78rem' }}>
-                    <strong style={{ width: 48 }}>{r.strike}</strong>
-                    <div style={{ flex: 1, display: 'flex', gap: 4, height: 10 }}>
-                      <div style={{ width: `${r.ce}%`, background: '#ef4444', borderRadius: 4 }} title="Call OI" />
-                      <div style={{ width: `${r.pe}%`, background: '#22c55e', borderRadius: 4 }} title="Put OI" />
+            })}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderBottom: '1px solid #f1f5f9' }}>
+            <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, height: 38, padding: '0 12px', borderRadius: 10, border: '1px solid #cbd5e1', background: '#f8fafc' }}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" placeholder="Search symbols..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={{ border: 'none', background: 'transparent', outline: 'none', fontSize: 13, width: '100%', color: '#0f172a' }} />
+            </div>
+            <button type="button" onClick={() => setView('trade')} style={{ height: 38, padding: '0 14px', borderRadius: 10, border: 'none', background: '#2563eb', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>+ Trade</button>
+          </div>
+          <div>
+            {(marketTab === 'Crypto' ? (market.crypto || []) : marketTab === 'Forex' ? (market.forex || []) : [...(market.stocks || []), ...(market.crypto || []).slice(0, 3)])
+              .filter((item) => { const q = searchQuery.trim().toLowerCase(); return !q || (item.name || '').toLowerCase().includes(q) || (item.sub || '').toLowerCase().includes(q); })
+              .map((item) => {
+                const exch = (item.key || '').includes('USDT') ? 'CRYPTO' : (item.yahoo || '').includes('=X') ? 'FOREX' : 'NSE FO';
+                return (
+                  <div key={item.key || item.name} onClick={() => { setActiveSymbol(item.name); setView('trade'); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderBottom: '1px solid #f1f5f9', cursor: 'pointer' }}>
+                    <div>
+                      <div style={{ fontSize: 14.5, fontWeight: 800, color: '#0f172a' }}>{item.name}</div>
+                      <div style={{ fontSize: 11, fontWeight: 600, color: '#94a3b8', marginTop: 3 }}>{exch} {item.sub ? '• ' + item.sub : ''}</div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div style={{ fontSize: 11.5, color: '#64748b' }}>LTP : <strong style={{ color: '#0f172a', fontSize: 13 }}>{item.price}</strong></div>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: item.up ? '#059669' : '#dc2626', marginTop: 2 }}>{item.price}</div>
+                      <div style={{ fontSize: 11.5, fontWeight: 700, color: item.up ? '#059669' : '#dc2626', marginTop: 1 }}>{item.chg}</div>
                     </div>
                   </div>
-                ))}
-                <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>Red: Call OI &bull; Green: Put OI</div>
-              </div>
-            )}
-
-            {analysisTab === 'Change in OI' && (
-              <div style={{ marginTop: 14, display: 'grid', gap: 8 }}>
-                {[
-                  { strike: '25,200', val: '+18.4L PE' },
-                  { strike: '25,300', val: '+24.1L CE' },
-                  { strike: '25,400', val: '+14.8L CE' },
-                ].map((r) => (
-                  <div key={r.strike} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
-                    <strong>{r.strike}</strong>
-                    <span className={r.val.includes('PE') ? 'up' : 'down'} style={{ fontWeight: 600 }}>{r.val}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {analysisTab === 'ATM Straddle' && (
-              <div style={{ marginTop: 14 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', marginBottom: 8 }}>
-                  <span>ATM 25,300 Straddle</span>
-                  <strong style={{ color: 'var(--navy)' }}>₹248.50</strong>
-                </div>
-                <svg viewBox="0 0 300 70" style={{ width: '100%', height: 70 }}>
-                  <path d="M5 18 Q 75 24, 140 42 T 295 52" fill="none" stroke="#2563eb" strokeWidth="2.5" />
-                </svg>
-              </div>
-            )}
-          </div>
-
-          <div className="app-card">
-            <div className="card-head-row">
-              <span>MARKET OVERVIEW ({segment.toUpperCase()})</span>
-              <small>LIVE</small>
-            </div>
-            {(segment === 'Stocks'
-              ? (market.stocks.length ? market.stocks : MARKET_OVERVIEW)
-              : segment === 'Forex'
-              ? market.forex
-              : market.crypto
-            ).map((m) => (
-              <div key={m.name} className="market-row" onClick={() => { setActiveSymbol(m.name); setView('trade'); }}>
-                <div>
-                  <div className="m-name">{m.name}</div>
-                  <div className="m-sub">{m.sub}</div>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div className="m-price">{m.price}</div>
-                  <div className={`m-badge ${m.up ? 'up' : 'down'}`}>{m.chg}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="app-card">
-            <div className="card-head-row">
-              <span>MARKET NEWS</span>
-              <span className="news-tag">INDIAN MARKETS</span>
-            </div>
-            {news.length ? (
-              news.map((n, i) => (
-                <a key={i} href={n.link || '#'} target="_blank" rel="noreferrer" className="news-item" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  {n.image && (
-                    <img
-                      src={n.image}
-                      alt=""
-                      style={{ width: 64, height: 64, borderRadius: 10, objectFit: 'cover', flexShrink: 0 }}
-                    />
-                  )}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-                    <strong>{n.title}</strong>
-                    <small>{n.source}</small>
-                  </div>
-                </a>
-              ))
-            ) : (
-              <div className="news-item">
-                <strong>Loading live market news...</strong>
-                <small>Livemint · Economic Times · MarketWatch</small>
-              </div>
-            )}
+                );
+              })}
           </div>
         </div>
       )}
-
       {/* MARKET VIEW */}
       {view === 'market' && (
         <div className="app-content">
