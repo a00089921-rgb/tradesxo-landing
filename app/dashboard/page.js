@@ -40,6 +40,7 @@ export default function DashboardPage() {
   const [marketTab, setMarketTab] = useState('Stocks');
   const [searchQuery, setSearchQuery] = useState('');
   const [orderSheet, setOrderSheet] = useState(null);
+  const [sheetAlert, setSheetAlert] = useState(null);
   const [orderType, setOrderType] = useState('Market');
   const [limitPrice, setLimitPrice] = useState('');
   const [market, setMarket] = useState({ stocks: [], forex: [], crypto: [] });
@@ -221,7 +222,9 @@ export default function DashboardPage() {
       });
       return true;
     } else {
-      showToast(data.error || 'Order failed', 'error');
+      const errMsg = data.error || 'Insufficient balance or order failed';
+      showToast(errMsg, 'error');
+      setSheetAlert({ msg: errMsg, type: 'error' });
       return false;
     }
   };
@@ -323,7 +326,7 @@ export default function DashboardPage() {
               .map((item) => {
                 const exch = (item.key || '').includes('USDT') ? 'CRYPTO' : (item.yahoo || '').includes('=X') ? 'FOREX' : 'NSE FO';
                 return (
-                  <div key={item.key || item.name} onClick={() => { setActiveSymbol(item.name); setOrderSheet(item); setLimitPrice(''); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderBottom: '1px solid #f1f5f9', cursor: 'pointer' }}>
+                  <div key={item.key || item.name} onClick={() => { setActiveSymbol(item.name); setOrderSheet(item); setLimitPrice(''); setSheetAlert(null); }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderBottom: '1px solid #f1f5f9', cursor: 'pointer' }}>
                     <div>
                       <div style={{ fontSize: 14.5, fontWeight: 800, color: '#0f172a' }}>{item.name}</div>
                       <div style={{ fontSize: 11, fontWeight: 600, color: '#94a3b8', marginTop: 3 }}>{exch} {item.sub ? '• ' + item.sub : ''}</div>
@@ -1013,6 +1016,11 @@ export default function DashboardPage() {
                 <strong style={{ color: '#0f172a' }}>₹{(user.balance || 0).toLocaleString('en-IN')}</strong>
               </div>
 
+              {sheetAlert && (
+                <div style={{ marginTop: 10, padding: '9px 12px', borderRadius: 10, fontSize: 12.5, fontWeight: 700, textAlign: 'center', background: sheetAlert.type === 'error' ? '#fef2f2' : '#ecfdf5', color: sheetAlert.type === 'error' ? '#dc2626' : '#059669', border: sheetAlert.type === 'error' ? '1px solid #fecaca' : '1px solid #bbf7d0' }}>
+                  {sheetAlert.msg}
+                </div>
+              )}
               {/* BUY / SELL 2-line buttons */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
                 <button type="button" onClick={async () => { if (await placeOrder('BUY')) setOrderSheet(null); }} style={{ height: 52, borderRadius: 12, border: 'none', background: '#2563eb', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
