@@ -276,13 +276,13 @@ export default function DashboardPage() {
           <div className="indices-row">
             <div className="index-card">
               <div className="index-name">NIFTY 50</div>
-              <div className="index-val">25274.85</div>
-              <div className="index-chg down">-115.80 (-0.46%)</div>
+              <div className="index-val">{market.stocks?.[0]?.price || '—'}</div>
+              <div className={`index-chg ${market.stocks?.[0]?.up ? 'up' : 'down'}`}>{market.stocks?.[0]?.chg || '0.00%'}</div>
             </div>
             <div className="index-card">
               <div className="index-name">NIFTY BANK</div>
-              <div className="index-val">62849.75</div>
-              <div className="index-chg down">-542.00 (-0.86%)</div>
+              <div className="index-val">{market.stocks?.[1]?.price || '—'}</div>
+              <div className={`index-chg ${market.stocks?.[1]?.up ? 'up' : 'down'}`}>{market.stocks?.[1]?.chg || '0.00%'}</div>
             </div>
           </div>
 
