@@ -89,7 +89,8 @@ export async function PUT(req) {
     const amt = Number(amount);
     if (!userId || !amt || amt <= 0) return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
 
-    const u = await User.findOne({ userId });
+    let u = await User.findOne({ userId }).catch(() => null);
+    if (!u) u = await User.findById(userId).catch(() => null);
     if (!u) return NextResponse.json({ error: 'User not found' }, { status: 404 });
 
     u.balance = mode === 'deduct' ? Math.max(0, (u.balance ?? 0) - amt) : (u.balance ?? 0) + amt;
