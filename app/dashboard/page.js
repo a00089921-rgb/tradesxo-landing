@@ -691,30 +691,7 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
-      {view === 'wallet' && (
-        <div className="app-content">
-          <div className="app-head-bar">
-            <button onClick={() => setView('home')} className="btn-icon"><BackIcon /></button>
-            <h2>Wallet</h2>
-            <span />
-          </div>
-          <div className="wallet-hero">
-            <small>AVAILABLE BALANCE</small>
-            <div className="wallet-amt">₹{balance.toLocaleString('en-IN')}</div>
-            <div className="wallet-sub">
-              <div><small>USED</small><div>0.00</div></div>
-              <div><small>CREDIT</small><div>0.00</div></div>
-              <div><small>REALISED P&amp;L</small><div>0.00</div></div>
-            </div>
-          </div>
-          <div className="grid-2" style={{ margin: '14px 0' }}>
-            <button onClick={() => { setView('deposit'); setDepStep(1); setWalletMsg(''); }} className="btn btn-primary" style={{ background: '#7c3aed' }}>↓ Add funds</button>
-            <button onClick={() => { setWalletMode(walletMode === 'withdraw' ? 'none' : 'withdraw'); setWalletMsg(''); }} className="btn btn-ghost">↑ Withdraw</button>
-          </div>
-
-
-
-          {view === 'deposit' && (
+      {view === 'deposit' && (
         <div style={{ background: '#f5f7fb', minHeight: 'calc(100vh - 64px)', paddingBottom: 84 }}>
           <div style={{ background: '#fff', padding: '12px 16px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: 12 }}>
             <button type="button" onClick={() => setView('wallet')} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid #e2e8f0', background: '#fff', fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>&lt;</button>
@@ -856,7 +833,31 @@ export default function DashboardPage() {
         </div>
       )}
 
-          {walletMode === 'withdraw' && (
+    
+      {view === 'wallet' && (
+        <div className="app-content">
+          <div className="app-head-bar">
+            <button onClick={() => setView('home')} className="btn-icon"><BackIcon /></button>
+            <h2>Wallet</h2>
+            <span />
+          </div>
+          <div className="wallet-hero">
+            <small>AVAILABLE BALANCE</small>
+            <div className="wallet-amt">₹{balance.toLocaleString('en-IN')}</div>
+            <div className="wallet-sub">
+              <div><small>USED</small><div>0.00</div></div>
+              <div><small>CREDIT</small><div>0.00</div></div>
+              <div><small>REALISED P&amp;L</small><div>0.00</div></div>
+            </div>
+          </div>
+          <div className="grid-2" style={{ margin: '14px 0' }}>
+            <button onClick={() => { setView('deposit'); setDepStep(1); setWalletMsg(''); }} className="btn btn-primary" style={{ background: '#7c3aed' }}>↓ Add funds</button>
+            <button onClick={() => { setWalletMode(walletMode === 'withdraw' ? 'none' : 'withdraw'); setWalletMsg(''); }} className="btn btn-ghost">↑ Withdraw</button>
+          </div>
+
+
+
+                {walletMode === 'withdraw' && (
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
