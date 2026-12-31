@@ -999,7 +999,7 @@ export default function DashboardPage() {
                 <button type="button" onClick={() => {
                     const hasActive = positions.some((p) => p.status === 'Active' && p.symbol === orderSheet.name);
                     if (!hasActive) {
-                      setSheetAlert({ msg: 'Sabse pehle stock ko BUY karein, tab SL-TP kaam karega.', type: 'error' });
+                      setSheetAlert({ msg: 'Please buy this instrument first before setting Stop Loss / Target.', type: 'error' });
                       return;
                     }
                     setSheetAlert(null);
