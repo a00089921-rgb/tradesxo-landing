@@ -43,6 +43,9 @@ export default function DashboardPage() {
   const [sheetAlert, setSheetAlert] = useState(null);
   const [orderType, setOrderType] = useState('Market');
   const [limitPrice, setLimitPrice] = useState('');
+  const [showSlTp, setShowSlTp] = useState(false);
+  const [slPrice, setSlPrice] = useState('');
+  const [tpPrice, setTpPrice] = useState('');
   const [market, setMarket] = useState({ stocks: [], forex: [], crypto: [] });
   const [news, setNews] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -969,7 +972,7 @@ export default function DashboardPage() {
                   <button type="button" style={{ padding: '8px 4px', border: 'none', background: '#2563eb', color: '#fff', fontSize: 11.5, fontWeight: 800 }}>BUY</button>
                   <button type="button" style={{ padding: '8px 4px', border: 'none', background: '#fff', color: '#475569', fontSize: 11.5, fontWeight: 700 }}>SELL</button>
                 </div>
-                <div style={{ padding: '7px 10px', borderRadius: 9, border: '1px solid #cbd5e1', fontSize: 11.5, fontWeight: 700, color: '#334155' }}>SL - TP</div>
+                <button type="button" onClick={() => setShowSlTp((v) => !v)} style={{ padding: '7px 10px', borderRadius: 9, border: '1px solid #cbd5e1', background: showSlTp ? '#0f172a' : '#fff', fontSize: 11.5, fontWeight: 700, color: showSlTp ? '#fff' : '#334155', cursor: 'pointer' }}>SL - TP</button>
               </div>
 
               {/* HIGH LOW OPEN PREV CLOSE */}
@@ -987,6 +990,12 @@ export default function DashboardPage() {
                 <span>Max Lots <strong>50</strong></span>
               </div>
 
+              {showSlTp && (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
+                  <input type="number" placeholder="Stop Loss (₹)" value={slPrice} onChange={(e) => setSlPrice(e.target.value)} style={{ height: 38, padding: '0 10px', borderRadius: 10, border: '1px solid #fca5a5', background: '#fef2f2', fontSize: 12.5, fontWeight: 700, color: '#0f172a', outline: 'none' }} />
+                  <input type="number" placeholder="Target (₹)" value={tpPrice} onChange={(e) => setTpPrice(e.target.value)} style={{ height: 38, padding: '0 10px', borderRadius: 10, border: '1px solid #86efac', background: '#ecfdf5', fontSize: 12.5, fontWeight: 700, color: '#0f172a', outline: 'none' }} />
+                </div>
+              )}
               {/* Price & Lot */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
                 <div style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: '10px 12px', textAlign: 'center' }}>
