@@ -54,6 +54,21 @@ export default function DashboardPage() {
   const [user, setUser] = useState(null);
   const [wdBusy, setWdBusy] = useState(false);
   const [showBalDrop, setShowBalDrop] = useState(false);
+  const [pickerTab, setPickerTab] = useState('ALL');
+  const [pickerSearch, setPickerSearch] = useState('');
+  const [favSymbols, setFavSymbols] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try { return JSON.parse(localStorage.getItem('txo_fav_symbols') || '[]'); } catch {}
+    }
+    return [];
+  });
+  const toggleFav = (sym) => {
+    setFavSymbols((prev) => {
+      const next = prev.includes(sym) ? prev.filter((s) => s !== sym) : [...prev, sym];
+      try { localStorage.setItem('txo_fav_symbols', JSON.stringify(next)); } catch {}
+      return next;
+    });
+  };
   const [marketTab, setMarketTab] = useState('Stocks');
   const [searchQuery, setSearchQuery] = useState('');
   const [orderSheet, setOrderSheet] = useState(null);
@@ -379,7 +394,7 @@ export default function DashboardPage() {
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               <input type="text" placeholder="Search symbols..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={{ border: 'none', background: 'transparent', outline: 'none', fontSize: 13, width: '100%', color: '#0f172a' }} />
             </div>
-            <button type="button" onClick={() => setView('trade')} style={{ height: 38, padding: '0 14px', borderRadius: 10, border: 'none', background: '#2563eb', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>+ Trade</button>
+            <button type="button" onClick={() => { setPickerSearch(''); setView('addSymbol'); }} style={{ height: 38, padding: '0 14px', borderRadius: 10, border: 'none', background: '#2563eb', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>+ Trade</button>
           </div>
           <div>
             {(marketTab === 'Crypto'
@@ -416,6 +431,91 @@ export default function DashboardPage() {
         </div>
       )}
       {/* MARKET VIEW */}
+      
+      {/* V7 WATCHLIST PICKER SCREEN */}
+      {view === 'addSymbol' && (() => {
+        const allSyms = [
+          ...(market.stocks || []).map((x) => ({ ...x, seg: 'STOCKS' })),
+          ...(market.mcx || []).map((x) => ({ ...x, seg: 'MCX' })),
+          ...(market.crypto || []).map((x) => ({ ...x, seg: 'CRYPTO' })),
+          ...(market.forex || []).map((x) => ({ ...x, seg: 'FOREX' })),
+        ];
+        const filtered = allSyms.filter((item) => {
+          const q = pickerSearch.trim().toLowerCase();
+          const matchQ = !q || (item.name || '').toLowerCase().includes(q) || (item.sub || '').toLowerCase().includes(q);
+          const matchTab = pickerTab === 'ALL' || item.seg === pickerTab;
+          return matchQ && matchTab;
+        });
+        return (
+          <div style={{ background: '#fff', minHeight: 'calc(100vh - 64px)', paddingBottom: 80 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderBottom: '1px solid #e2e8f0' }}>
+              <button type="button" onClick={() => setView('home')} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid #e2e8f0', background: '#fff', fontSize: 16, cursor: 'pointer' }}>&lt;</button>
+              <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, height: 38, padding: '0 12px', borderRadius: 10, border: '1px solid #cbd5e1', background: '#f8fafc' }}>
+                <input
+                  type="text"
+                  placeholder="Search Watchlist"
+                  value={pickerSearch}
+                  onChange={(e) => setPickerSearch(e.target.value)}
+                  style={{ border: 'none', background: 'transparent', outline: 'none', fontSize: 13.5, width: '100%', color: '#0f172a' }}
+                />
+                {pickerSearch && (
+                  <button type="button" onClick={() => setPickerSearch('')} style={{ border: 'none', background: 'transparent', fontSize: 12, color: '#64748b', fontWeight: 700, cursor: 'pointer' }}>Clear</button>
+                )}
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 8, overflowX: 'auto', padding: '10px 14px', borderBottom: '1px solid #f1f5f9', scrollbarWidth: 'none' }}>
+              {[
+                { id: 'ALL', label: 'WATCHLIST' },
+                { id: 'STOCKS', label: 'INDEX / STOCKS' },
+                { id: 'MCX', label: 'MCX / COMEX' },
+                { id: 'CRYPTO', label: 'CRYPTO' },
+                { id: 'FOREX', label: 'FOREX' },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setPickerTab(t.id)}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: pickerTab === t.id ? '#eff6ff' : '#f1f5f9',
+                    color: pickerTab === t.id ? '#2563eb' : '#475569',
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                    whiteSpace: 'nowrap',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <div>
+              {filtered.map((item) => {
+                const isFav = favSymbols.includes(item.name);
+                return (
+                  <div key={item.key || item.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 16px', borderBottom: '1px solid #f1f5f9' }}>
+                    <strong style={{ fontSize: 14, color: '#0f172a' }}>{item.name}</strong>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                      <button type="button" onClick={() => { setActiveSymbol(item.name); setView('trade'); }} style={{ border: 'none', background: 'transparent', color: '#64748b', cursor: 'pointer', padding: 2 }} title="Open Chart">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+                      </button>
+                      <button type="button" onClick={() => { setActiveSymbol(item.name); setOrderSheet(item); setLimitPrice(''); setSheetAlert(null); }} style={{ border: 'none', background: 'transparent', color: '#64748b', cursor: 'pointer', padding: 2 }} title="Trade">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 16l4-4-4-4M8 12h8"/></svg>
+                      </button>
+                      <button type="button" onClick={() => toggleFav(item.name)} style={{ border: 'none', background: 'transparent', color: isFav ? '#2563eb' : '#94a3b8', cursor: 'pointer', padding: 2 }} title="Favorite">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill={isFav ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
+
       {view === 'market' && (
         <div className="app-content">
           <div className="app-head-bar">
