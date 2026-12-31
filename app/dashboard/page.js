@@ -176,8 +176,18 @@ export default function DashboardPage() {
     }
   };
 
+  const getLivePrice = (sym) => {
+    const all = [...(market.stocks || []), ...(market.forex || []), ...(market.crypto || [])];
+    const found = all.find((item) => item.name === sym || item.key === sym || item.yahoo === sym);
+    if (found && found.price) {
+      const n = parseFloat(String(found.price).replace(/,/g, ''));
+      if (!isNaN(n) && n > 0) return n;
+    }
+    return lastCandle.close || 0;
+  };
+
   const placeOrder = async (side) => {
-    const price = lastCandle.close || 25274.85;
+    const price = getLivePrice(activeSymbol) || 25274.85;
     const res = await fetch('/api/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -503,7 +513,7 @@ export default function DashboardPage() {
           <div className="trade-actions">
             <button onClick={() => placeOrder('SELL')} className="trade-btn sell">
               <small>sell</small>
-              <strong>{lastCandle.close ? lastCandle.close.toFixed(2) : '...'}</strong>
+              <strong>{getLivePrice(activeSymbol) ? getLivePrice(activeSymbol).toFixed(2) : '...'}</strong>
             </button>
             <div className="lot-box">
               <button onClick={() => setLot(Math.max(1, lot - 1))}>-</button>
@@ -512,7 +522,7 @@ export default function DashboardPage() {
             </div>
             <button onClick={() => placeOrder('BUY')} className="trade-btn buy">
               <small>buy</small>
-              <strong>{lastCandle.close ? lastCandle.close.toFixed(2) : '...'}</strong>
+              <strong>{getLivePrice(activeSymbol) ? getLivePrice(activeSymbol).toFixed(2) : '...'}</strong>
             </button>
           </div>
           {tradeMsg && (
@@ -530,7 +540,7 @@ export default function DashboardPage() {
               <span>O <strong style={{ color: '#e11d48' }}>{lastCandle.open?.toFixed(2)}</strong></span>
               <span>H <strong style={{ color: '#16a34a' }}>{lastCandle.high?.toFixed(2)}</strong></span>
               <span>L <strong style={{ color: '#e11d48' }}>{lastCandle.low?.toFixed(2)}</strong></span>
-              <span>C <strong style={{ color: 'var(--ink)' }}>{lastCandle.close?.toFixed(2)}</strong></span>
+              <span>C <strong style={{ color: 'var(--ink)' }}>{(getLivePrice(activeSymbol) || lastCandle.close)?.toFixed(2)}</strong></span>
             </div>
           </div>
           <div className="app-card" style={{ padding: 8 }}>
