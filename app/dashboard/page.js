@@ -232,6 +232,7 @@ export default function DashboardPage() {
       body: JSON.stringify({ positionId: pos._id, exitPrice }),
     });
     if (res.ok) {
+      showToast('Position exited successfully', 'success');
       fetch('/api/orders').then((r) => r.json()).then((d) => {
         if (d.orders) setOrders(d.orders);
         if (d.positions) setPositions(d.positions);
