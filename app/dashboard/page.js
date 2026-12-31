@@ -576,7 +576,7 @@ export default function DashboardPage() {
               <div className="modal-card" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
                 <div className="modal-head">
                   <strong style={{ color: 'var(--navy)' }}>
-                    {depStep === 1 ? 'Add Funds' : `Pay ₹${depForm.amount} & Upload Proof`}
+                    {depStep === 1 ? 'Deposit Funds' : `Pay ₹${depForm.amount} & Upload Proof`}
                   </strong>
                   <button type="button" onClick={() => setWalletMode('none')} className="btn btn-ghost">✕</button>
                 </div>
@@ -604,13 +604,81 @@ export default function DashboardPage() {
                   className="form-grid"
                 >
                   {depStep === 1 ? (
-                    <>
-                      <label className="field">
-                        <span>Amount (₹) *</span>
-                        <input required type="number" min="1" placeholder="100" value={depForm.amount} onChange={(e) => setDepForm({ ...depForm, amount: e.target.value })} />
-                      </label>
-                      <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Continue to QR</button>
-                    </>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                      {/* Step Indicator */}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, color: '#64748b', padding: '4px 0' }}>
+                        <span style={{ color: '#2563eb' }}>1. Amount</span>
+                        <span style={{ flex: 1, height: 1, background: '#e2e8f0', margin: '0 8px' }} />
+                        <span>2. Pay</span>
+                        <span style={{ flex: 1, height: 1, background: '#e2e8f0', margin: '0 8px' }} />
+                        <span>3. Proof</span>
+                      </div>
+
+                      <div style={{ textAlign: 'center', fontSize: 12.5, fontWeight: 700, color: '#0f172a' }}>
+                        UPI / QR Payment
+                      </div>
+
+                      {/* Quick Amount Pills */}
+                      <div>
+                        <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginBottom: 6 }}>DEPOSIT AMOUNT</div>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+                          {[1000, 5000, 10000, 50000].map((amt) => (
+                            <button
+                              key={amt}
+                              type="button"
+                              onClick={() => setDepForm({ ...depForm, amount: String((Number(depForm.amount) || 0) + amt) })}
+                              style={{ padding: '7px 4px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontSize: 11.5, fontWeight: 700, color: '#0f172a', cursor: 'pointer' }}
+                            >
+                              +{amt.toLocaleString('en-IN')}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Large Amount Input */}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px 0' }}>
+                        <span style={{ fontSize: 22, fontWeight: 800, color: '#0f172a' }}>₹</span>
+                        <input
+                          required
+                          type="number"
+                          min="1"
+                          placeholder="0"
+                          value={depForm.amount}
+                          onChange={(e) => setDepForm({ ...depForm, amount: e.target.value })}
+                          style={{ width: 140, border: 'none', borderBottom: '2px solid #e2e8f0', fontSize: 30, fontWeight: 800, color: '#0f172a', textAlign: 'center', outline: 'none', background: 'transparent' }}
+                        />
+                      </div>
+
+                      {/* Summary Box */}
+                      <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12, padding: 12, fontSize: 12.5, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <span style={{ color: '#64748b' }}>Deposit amount</span>
+                          <strong style={{ color: '#0f172a' }}>₹{Number(depForm.amount || 0).toLocaleString('en-IN')}</strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <span style={{ color: '#64748b' }}>Platform fee</span>
+                          <strong style={{ color: '#0f172a' }}>₹0 · we don&apos;t charge one</strong>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #e2e8f0', paddingTop: 6 }}>
+                          <span style={{ color: '#64748b' }}>Credited to your account</span>
+                          <strong style={{ color: '#2563eb' }}>₹{Number(depForm.amount || 0).toLocaleString('en-IN')}</strong>
+                        </div>
+                      </div>
+
+                      <button type="submit" className="btn btn-primary" style={{ width: '100%', height: 46, borderRadius: 12, fontSize: 14.5, fontWeight: 700 }}>
+                        Continue &gt;
+                      </button>
+
+                      {/* Rules */}
+                      <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12, padding: 12, fontSize: 11.5, color: '#475569', lineHeight: 1.5 }}>
+                        <div style={{ fontWeight: 800, color: '#0f172a', marginBottom: 4 }}>Add Funds rules</div>
+                        <div>1. The amount you pay must match the screenshot you upload.</div>
+                        <div>2. The screenshot must show the transaction ID (UTR).</div>
+                      </div>
+                      <div style={{ textAlign: 'center', fontSize: 10.5, fontWeight: 700, color: '#059669', letterSpacing: '0.04em' }}>
+                        100% SECURE PAYMENTS • UPI / QR
+                      </div>
+                    </div>
                   ) : (
                     <>
                       <div style={{ textAlign: 'center', padding: 12, background: '#f8fafc', borderRadius: 12, border: '1px solid var(--border)' }}>
