@@ -920,21 +920,25 @@ export default function DashboardPage() {
       {orderSheet && (() => {
         const lp = getLivePrice(orderSheet.name) || parseFloat(String(orderSheet.price || '0').replace(/,/g, '')) || 0;
         const activePos = positions.find((p) => p.status === 'Active' && p.symbol === orderSheet.name);
-        const mtm = activePos ? (activePos.side === 'BUY' ? (lp - activePos.avgPrice) * activePos.qty : (activePos.avgPrice - lp) * activePos.qty) : 0;
+        const entry = activePos ? Number(activePos.avgPrice || activePos.entryPrice || lp) : lp;
+        const qtyNum = activePos ? Number(activePos.qty || 1) : 1;
+        const mtm = activePos ? (activePos.side === 'BUY' ? (lp - entry) * qtyNum : (entry - lp) * qtyNum) : 0;
         return (
           <div className="modal-backdrop" onClick={() => setOrderSheet(null)} style={{ alignItems: 'flex-end', padding: 0 }}>
-            <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, background: '#fff', borderRadius: '20px 20px 0 0', padding: '16px 16px 24px', boxShadow: '0 -10px 30px rgba(15,23,42,0.18)', maxHeight: '90vh', overflowY: 'auto' }}>
+            <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, background: '#fff', borderRadius: '20px 20px 0 0', padding: '16px 16px 20px', boxShadow: '0 -10px 30px rgba(15,23,42,0.18)', maxHeight: '92vh', overflowY: 'auto' }}>
+              {/* Header */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <strong style={{ fontSize: 17, color: '#0f172a' }}>{orderSheet.name}</strong>
-                    <span style={{ fontSize: 13, fontWeight: 800, color: orderSheet.up ? '#059669' : '#dc2626' }}>₹{lp.toFixed(2)}</span>
+                    <strong style={{ fontSize: 16.5, color: '#0f172a' }}>{orderSheet.name}</strong>
+                    <span style={{ fontSize: 13.5, fontWeight: 800, color: orderSheet.up ? '#059669' : '#dc2626' }}>₹{lp.toFixed(2)}</span>
                   </div>
-                  <div style={{ fontSize: 11.5, color: '#64748b', marginTop: 2 }}>{orderSheet.sub || 'NSE FO'} &bull; {orderSheet.chg}</div>
+                  <div style={{ fontSize: 11.5, color: '#64748b', marginTop: 2 }}>{orderSheet.sub || 'NSE FO'} &bull; LTP {lp.toFixed(2)} &bull; {orderSheet.chg}</div>
                 </div>
                 <button type="button" onClick={() => setOrderSheet(null)} style={{ width: 32, height: 32, borderRadius: '50%', border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: 15, cursor: 'pointer' }}>✕</button>
               </div>
 
+              {/* Current P&L */}
               {activePos && (
                 <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 12, border: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
@@ -945,21 +949,39 @@ export default function DashboardPage() {
                 </div>
               )}
 
-              <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-                <button type="button" onClick={() => { setActiveSymbol(orderSheet.name); setOrderSheet(null); setView('trade'); }} style={{ flex: 1, padding: '9px 10px', borderRadius: 10, border: '1px solid #cbd5e1', background: '#fff', fontSize: 12.5, fontWeight: 700, color: '#0f172a', cursor: 'pointer' }}>
+              {/* Charts + BUY/SELL + SL-TP */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12 }}>
+                <button type="button" onClick={() => { setActiveSymbol(orderSheet.name); setOrderSheet(null); setView('trade'); }} style={{ padding: '8px 12px', borderRadius: 9, border: '1px solid #cbd5e1', background: '#fff', fontSize: 12, fontWeight: 700, color: '#0f172a', cursor: 'pointer' }}>
                   Charts
                 </button>
-                <div style={{ flex: 2, display: 'grid', gridTemplateColumns: '1fr 1fr', border: '1px solid #cbd5e1', borderRadius: 10, overflow: 'hidden' }}>
-                  <button type="button" onClick={() => setOrderType('Market')} style={{ padding: '9px', border: 'none', background: orderType === 'Market' ? '#2563eb' : '#fff', color: orderType === 'Market' ? '#fff' : '#475569', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Market</button>
-                  <button type="button" onClick={() => setOrderType('Limit')} style={{ padding: '9px', border: 'none', background: orderType === 'Limit' ? '#2563eb' : '#fff', color: orderType === 'Limit' ? '#fff' : '#475569', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Limit</button>
+                <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', border: '1px solid #cbd5e1', borderRadius: 9, overflow: 'hidden' }}>
+                  <button type="button" style={{ padding: '8px 4px', border: 'none', background: '#2563eb', color: '#fff', fontSize: 11.5, fontWeight: 800 }}>BUY</button>
+                  <button type="button" style={{ padding: '8px 4px', border: 'none', background: '#fff', color: '#475569', fontSize: 11.5, fontWeight: 700 }}>SELL</button>
                 </div>
+                <div style={{ padding: '7px 10px', borderRadius: 9, border: '1px solid #cbd5e1', fontSize: 11.5, fontWeight: 700, color: '#334155' }}>SL - TP</div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 12 }}>
+              {/* HIGH LOW OPEN PREV CLOSE */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, textAlign: 'center', marginTop: 12, padding: '8px 0', borderTop: '1px solid #f1f5f9', borderBottom: '1px solid #f1f5f9' }}>
+                <div><div style={{ fontSize: 9.5, color: '#94a3b8', fontWeight: 700 }}>HIGH</div><div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{(lp * 1.006).toFixed(2)}</div></div>
+                <div><div style={{ fontSize: 9.5, color: '#94a3b8', fontWeight: 700 }}>LOW</div><div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{(lp * 0.994).toFixed(2)}</div></div>
+                <div><div style={{ fontSize: 9.5, color: '#94a3b8', fontWeight: 700 }}>OPEN</div><div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{lp.toFixed(2)}</div></div>
+                <div><div style={{ fontSize: 9.5, color: '#94a3b8', fontWeight: 700 }}>PREV CLOSE</div><div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{lp.toFixed(2)}</div></div>
+              </div>
+
+              {/* Lot Info */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, padding: '7px 10px', borderRadius: 9, border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: 11.5, color: '#475569' }}>
+                <span>Lot Size <strong>1</strong></span>
+                <span>Order Lots <strong>{lot}</strong></span>
+                <span>Max Lots <strong>50</strong></span>
+              </div>
+
+              {/* Price & Lot */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
                 <div style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: '10px 12px', textAlign: 'center' }}>
                   {orderType === 'Market' ? (
                     <>
-                      <div style={{ fontSize: 16, fontWeight: 800, color: '#0f172a' }}>Market</div>
+                      <div style={{ fontSize: 15.5, fontWeight: 800, color: '#0f172a' }}>Market</div>
                       <div style={{ fontSize: 10, fontWeight: 700, color: '#64748b', marginTop: 2 }}>PRICE</div>
                     </>
                   ) : (
@@ -976,18 +998,32 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#64748b', marginTop: 12, padding: '0 2px' }}>
+              {/* Market / Limit Toggle */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', border: '1px solid #cbd5e1', borderRadius: 10, overflow: 'hidden', marginTop: 10 }}>
+                <button type="button" onClick={() => setOrderType('Market')} style={{ padding: '9px', border: 'none', background: orderType === 'Market' ? '#2563eb' : '#fff', color: orderType === 'Market' ? '#fff' : '#475569', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Market</button>
+                <button type="button" onClick={() => setOrderType('Limit')} style={{ padding: '9px', border: 'none', background: orderType === 'Limit' ? '#2563eb' : '#fff', color: orderType === 'Limit' ? '#fff' : '#475569', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Limit</button>
+              </div>
+
+              {/* Available */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#64748b', marginTop: 10, padding: '0 2px' }}>
                 <span>AVAILABLE</span>
                 <strong style={{ color: '#0f172a' }}>₹{(user.balance || 0).toLocaleString('en-IN')}</strong>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 12 }}>
-                <button type="button" onClick={() => { placeOrder('BUY'); setOrderSheet(null); }} style={{ height: 50, borderRadius: 12, border: 'none', background: '#2563eb', color: '#fff', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>
-                  BUY <span style={{ fontSize: 12, fontWeight: 600 }}>₹{lp.toFixed(2)}</span>
+              {/* BUY / SELL 2-line buttons */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
+                <button type="button" onClick={() => { placeOrder('BUY'); setOrderSheet(null); }} style={{ height: 52, borderRadius: 12, border: 'none', background: '#2563eb', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ fontSize: 14.5, fontWeight: 800 }}>BUY</span>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.92 }}>₹{lp.toFixed(2)}</span>
                 </button>
-                <button type="button" onClick={() => { placeOrder('SELL'); setOrderSheet(null); }} style={{ height: 50, borderRadius: 12, border: 'none', background: '#ef4444', color: '#fff', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>
-                  SELL <span style={{ fontSize: 12, fontWeight: 600 }}>₹{lp.toFixed(2)}</span>
+                <button type="button" onClick={() => { placeOrder('SELL'); setOrderSheet(null); }} style={{ height: 52, borderRadius: 12, border: 'none', background: '#ef4444', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ fontSize: 14.5, fontWeight: 800 }}>SELL</span>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.92 }}>₹{lp.toFixed(2)}</span>
                 </button>
+              </div>
+
+              <div style={{ textAlign: 'center', fontSize: 10.5, color: '#94a3b8', marginTop: 10, lineHeight: 1.4 }}>
+                All market and pending orders (Limit, Target, and Stop Loss) will be executed based on the Bid/Ask price.
               </div>
             </div>
           </div>
