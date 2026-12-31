@@ -53,6 +53,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [wdBusy, setWdBusy] = useState(false);
+  const [showBalDrop, setShowBalDrop] = useState(false);
   const [marketTab, setMarketTab] = useState('Stocks');
   const [searchQuery, setSearchQuery] = useState('');
   const [orderSheet, setOrderSheet] = useState(null);
@@ -330,12 +331,39 @@ export default function DashboardPage() {
               <img src="/logo.jpg" alt="TradesXO" style={{ height: 28, width: 'auto', display: 'block', mixBlendMode: 'multiply' }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <button type="button" onClick={() => setView('wallet')} style={{ padding: '5px 11px', borderRadius: 10, border: '1px solid #e2e8f0', background: '#f8fafc', textAlign: 'right', cursor: 'pointer' }}>
-                <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748b', lineHeight: 1 }}>BALANCE</div>
-                <div style={{ fontSize: 13, fontWeight: 800, color: '#059669', marginTop: 2 }}>₹{(user.balance || 0).toLocaleString('en-IN')}</div>
+              <button type="button" onClick={() => setShowBalDrop((v) => !v)} style={{ padding: '5px 11px', borderRadius: 10, border: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748b', lineHeight: 1 }}>M2M</div>
+                  <div style={{ fontSize: 13, fontWeight: 800, color: '#059669', marginTop: 2 }}>₹{(user.balance || 0).toLocaleString('en-IN')}</div>
+                </div>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="2.5" style={{ transform: showBalDrop ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }}><path d="m6 9 6 6 6-6"/></svg>
               </button>
             </div>
           </div>
+          {showBalDrop && (() => {
+            const marginUsed = positions.filter((p) => p.status === 'Active').reduce((acc, p) => acc + (Number(p.avgPrice || p.entryPrice || 0) * Number(p.qty || 0)), 0);
+            const ledger = (user.balance || 0) + marginUsed;
+            return (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', borderBottom: '1px solid #e2e8f0', background: '#ffffff' }}>
+                <div style={{ padding: '10px 14px', borderRight: '1px solid #f1f5f9', borderBottom: '1px solid #f1f5f9' }}>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: '#64748b' }}>LEDGER BALANCE</div>
+                  <div style={{ fontSize: 14.5, fontWeight: 800, color: '#0f172a', marginTop: 2 }}>₹{ledger.toLocaleString('en-IN')}</div>
+                </div>
+                <div style={{ padding: '10px 14px', borderBottom: '1px solid #f1f5f9' }}>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: '#64748b' }}>MARGIN AVAILABLE</div>
+                  <div style={{ fontSize: 14.5, fontWeight: 800, color: '#0f172a', marginTop: 2 }}>₹{(user.balance || 0).toLocaleString('en-IN')}</div>
+                </div>
+                <div style={{ padding: '10px 14px', borderRight: '1px solid #f1f5f9' }}>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: '#64748b' }}>MARGIN USED</div>
+                  <div style={{ fontSize: 14.5, fontWeight: 800, color: '#d97706', marginTop: 2 }}>₹{marginUsed.toLocaleString('en-IN')}</div>
+                </div>
+                <div style={{ padding: '10px 14px' }}>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: '#64748b' }}>M2M</div>
+                  <div style={{ fontSize: 14.5, fontWeight: 800, color: '#059669', marginTop: 2 }}>₹{(user.balance || 0).toLocaleString('en-IN')}</div>
+                </div>
+              </div>
+            );
+          })()}
           <div style={{ display: 'flex', gap: 18, overflowX: 'auto', padding: '0 14px', borderBottom: '1px solid #e2e8f0', scrollbarWidth: 'none' }}>
             {[{ id: 'Stocks', label: 'WATCHLIST' }, { id: 'IndexFut', label: 'INDEX FUT' }, { id: 'IndexOpt', label: 'INDEX OPT' }, { id: 'StockFut', label: 'STOCK FUT' }, { id: 'McxFut', label: 'MCX FUT' }, { id: 'Crypto', label: 'CRYPTO' }, { id: 'Forex', label: 'FOREX' }, { id: 'Comex', label: 'COMEX' }].map((t) => {
               const active = marketTab === t.id;
