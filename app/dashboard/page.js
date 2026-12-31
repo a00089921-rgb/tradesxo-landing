@@ -771,92 +771,60 @@ export default function DashboardPage() {
 
       {/* PROFILE VIEW */}
       {view === 'profile' && (
-        <div className="app-content">
-          <div className="app-head-bar">
-            <button onClick={() => setView('home')} className="btn-icon"><BackIcon /></button>
-            <span />
-            <button onClick={() => setView('settings')} className="btn-icon" aria-label="Settings">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            </button>
+        <div style={{ background: '#f5f7fb', minHeight: 'calc(100vh - 64px)', paddingBottom: 84 }}>
+          <div style={{ background: '#fff', padding: '14px 16px', borderBottom: '1px solid #e2e8f0', fontSize: 17, fontWeight: 800, color: '#0f172a' }}>
+            Profile
           </div>
-          <div style={{ textAlign: 'center', marginBottom: 16 }}>
-            <div className="avatar-circle">{user.fullName?.[0]?.toUpperCase() || 'U'}</div>
-            <h2 style={{ marginTop: 8 }}>{user.fullName}</h2>
-            <div style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>{user.email}</div>
-            <div style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>{user.mobile} · {user.userId}</div>
-            <button onClick={() => setView('edit')} className="chip" style={{ marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-              Edit profile
-            </button>
-          </div>
-          <div className="mini-grid-3" style={{ marginBottom: 14 }}>
-            <div className="mini-card" onClick={() => setView('wallet')}><strong>₹{balance.toLocaleString('en-IN')}</strong><small>Funds</small></div>
-            <div className="mini-card"><strong>P&amp;L</strong><small>Daily</small></div>
-            <div className="mini-card"><strong>KYC</strong><small>{user.kycStatus}</small></div>
-          </div>
-          <div className="app-card">
-            <div className="profile-row" onClick={() => setView('edit')}>
-              <span className="row-icon-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg> Account details</span>
-              <span><ChevronRight /></span>
+          <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {/* User Card */}
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 16, display: 'flex', alignItems: 'center', gap: 14 }}>
+              <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#2563eb', color: '#fff', fontSize: 20, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                {(user.fullName || 'U').charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <strong style={{ fontSize: 16, color: '#0f172a' }}>{user.fullName || 'Trader'}</strong>
+                  <span style={{ fontSize: 10, fontWeight: 800, padding: '2px 7px', borderRadius: 5, background: '#ecfdf5', color: '#059669' }}>ACTIVE</span>
+                </div>
+                <div style={{ fontSize: 12.5, color: '#64748b', marginTop: 2 }}>{user.mobile}</div>
+                {user.email && <div style={{ fontSize: 12, color: '#94a3b8' }}>{user.email}</div>}
+              </div>
             </div>
-            <div className="profile-row" onClick={() => setView('edit')}>
-              <span className="row-icon-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg> Bank accounts</span>
-              <span><ChevronRight /></span>
-            </div>
-            <div className="profile-row" onClick={() => setView('settings')}>
-              <span className="row-icon-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> App settings</span>
-              <span><ChevronRight /></span>
-            </div>
-          </div>
-          <button onClick={handleLogout} className="btn btn-ghost" style={{ width: '100%', color: '#dc2626', marginTop: 12 }}>
-            Logout
-          </button>
-        </div>
-      )}
 
-      {/* SETTINGS VIEW */}
-      {view === 'settings' && (
-        <div className="app-content">
-          <div className="app-head-bar">
-            <button onClick={() => setView('profile')} className="btn-icon"><BackIcon /></button>
-            <h2>Settings</h2>
-            <span />
-          </div>
-          <div className="app-card">
-            <div className="profile-row"><span>Theme</span><small>Light <ChevronRight /></small></div>
-            <div className="profile-row"><span>Two-factor authentication</span><small>Off <ChevronRight /></small></div>
-            <div className="profile-row"><span>Notification preferences</span><small><ChevronRight /></small></div>
-            <div className="profile-row" onClick={handleLogout} style={{ color: '#dc2626' }}><span>Log out</span><span /></div>
+            {/* Funds & Wallet */}
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                <strong style={{ fontSize: 14.5, color: '#0f172a' }}>Funds &amp; Wallet</strong>
+                <strong style={{ fontSize: 16, color: '#059669' }}>₹{(user.balance || 0).toLocaleString('en-IN')}</strong>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                <button type="button" onClick={() => { setView('wallet'); setWalletMode('deposit'); setDepStep(1); }} style={{ padding: '12px 6px', borderRadius: 12, border: '1px solid #bbf7d0', background: '#ecfdf5', color: '#059669', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Add</button>
+                <button type="button" onClick={() => { setView('wallet'); setWalletMode('withdraw'); }} style={{ padding: '12px 6px', borderRadius: 12, border: '1px solid #fde68a', background: '#fffbeb', color: '#d97706', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Withdraw</button>
+                <button type="button" onClick={() => { setView('wallet'); setWalletMode('none'); }} style={{ padding: '12px 6px', borderRadius: 12, border: '1px solid #e2e8f0', background: '#f8fafc', color: '#334155', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>History</button>
+              </div>
+            </div>
+
+            {/* Quick Links */}
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, overflow: 'hidden' }}>
+              {[
+                { label: 'Orders', action: () => setView('orders') },
+                { label: 'Positions & Margin', action: () => setView('positions') },
+                { label: 'Settings', action: () => setView('settings') },
+              ].map((item, i) => (
+                <button key={item.label} type="button" onClick={item.action} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px', border: 'none', borderTop: i > 0 ? '1px solid #f1f5f9' : 'none', background: '#fff', fontSize: 14, fontWeight: 600, color: '#0f172a', cursor: 'pointer', textAlign: 'left' }}>
+                  <span>{item.label}</span>
+                  <span style={{ color: '#94a3b8' }}>&gt;</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Logout */}
+            <button type="button" onClick={handleLogout} style={{ width: '100%', padding: 14, borderRadius: 12, border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', fontSize: 14.5, fontWeight: 700, cursor: 'pointer' }}>
+              Logout
+            </button>
           </div>
         </div>
       )}
-
-      {/* EDIT PROFILE / KYC VIEW */}
-      {view === 'edit' && (
-        <div className="app-content">
-          <div className="app-head-bar">
-            <button onClick={() => setView('profile')} className="btn-icon"><BackIcon /></button>
-            <h2>Account Details</h2>
-            <span />
-          </div>
-          {msg && <div className="alert-success">{msg}</div>}
-          <form onSubmit={handleSave} className="app-card form-grid">
-            <label className="field"><span>Full Name</span><input value={user.fullName || ''} onChange={(e) => setUser({ ...user, fullName: e.target.value })} /></label>
-            <label className="field"><span>Email</span><input value={user.email || ''} onChange={(e) => setUser({ ...user, email: e.target.value })} /></label>
-            <label className="field"><span>Full Address</span><input value={user.address || ''} onChange={(e) => setUser({ ...user, address: e.target.value })} /></label>
-            <label className="field"><span>City</span><input value={user.city || ''} onChange={(e) => setUser({ ...user, city: e.target.value })} /></label>
-            <label className="field"><span>State</span><input value={user.state || ''} onChange={(e) => setUser({ ...user, state: e.target.value })} /></label>
-            <label className="field"><span>PAN Number</span><input value={user.panNumber || ''} onChange={(e) => setUser({ ...user, panNumber: e.target.value })} /></label>
-            <label className="field"><span>Aadhaar Number</span><input value={user.aadhaarNumber || ''} onChange={(e) => setUser({ ...user, aadhaarNumber: e.target.value })} /></label>
-            <label className="field"><span>Bank Account</span><input value={user.bankAccount || ''} onChange={(e) => setUser({ ...user, bankAccount: e.target.value })} /></label>
-            <label className="field"><span>IFSC Code</span><input value={user.ifscCode || ''} onChange={(e) => setUser({ ...user, ifscCode: e.target.value })} /></label>
-            <button type="submit" disabled={saving} className="btn btn-primary" style={{ width: '100%', padding: 14 }}>
-              {saving ? 'Saving...' : 'Save Details'}
-            </button>
-          </form>
-        </div>
-      )}
-
       {/* BOTTOM NAVIGATION BAR (V7 Style) */}
       <nav className="bottom-nav">
         <button onClick={() => setView('home')} className={`bnav-item ${view === 'home' ? 'active' : ''}`}>
