@@ -274,8 +274,7 @@ export default function DashboardPage() {
         <div style={{ background: '#ffffff', minHeight: 'calc(100vh - 64px)', paddingBottom: 80 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderBottom: '1px solid #f1f5f9' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <img src="/logo.jpg" alt="TradesXO" style={{ height: 28, width: 'auto', borderRadius: 6, mixBlendMode: 'multiply' }} />
-              <span style={{ fontSize: 16, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>TRADESXO</span>
+              <img src="/logo.jpg" alt="TradesXO" style={{ height: 32, width: 'auto', borderRadius: 6, mixBlendMode: 'multiply' }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <button type="button" onClick={() => setView('wallet')} style={{ padding: '5px 11px', borderRadius: 10, border: '1px solid #e2e8f0', background: '#f8fafc', textAlign: 'right', cursor: 'pointer' }}>
@@ -288,10 +287,10 @@ export default function DashboardPage() {
             </div>
           </div>
           <div style={{ display: 'flex', gap: 18, overflowX: 'auto', padding: '0 14px', borderBottom: '1px solid #e2e8f0', scrollbarWidth: 'none' }}>
-            {[{ id: 'Stocks', label: 'WATCHLIST' }, { id: 'IndexFut', label: 'INDEX FUT' }, { id: 'IndexOpt', label: 'INDEX OPT' }, { id: 'Crypto', label: 'CRYPTO' }, { id: 'Forex', label: 'FOREX' }].map((t) => {
-              const active = marketTab === t.id || (marketTab === 'Stocks' && t.id === 'Stocks');
+            {[{ id: 'Stocks', label: 'WATCHLIST' }, { id: 'IndexFut', label: 'INDEX FUT' }, { id: 'IndexOpt', label: 'STOCKS' }, { id: 'Crypto', label: 'CRYPTO' }, { id: 'Forex', label: 'FOREX' }].map((t) => {
+              const active = marketTab === t.id;
               return (
-                <button key={t.id} type="button" onClick={() => setMarketTab(t.id === 'IndexFut' || t.id === 'IndexOpt' ? 'Stocks' : t.id)} style={{ padding: '12px 2px', border: 'none', borderBottom: active ? '2px solid #2563eb' : '2px solid transparent', background: 'transparent', color: active ? '#0f172a' : '#64748b', fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer' }}>
+                <button key={t.id} type="button" onClick={() => setMarketTab(t.id)} style={{ padding: '12px 2px', border: 'none', borderBottom: active ? '2px solid #2563eb' : '2px solid transparent', background: 'transparent', color: active ? '#0f172a' : '#64748b', fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer' }}>
                   {t.label}
                 </button>
               );
@@ -305,7 +304,15 @@ export default function DashboardPage() {
             <button type="button" onClick={() => setView('trade')} style={{ height: 38, padding: '0 14px', borderRadius: 10, border: 'none', background: '#2563eb', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>+ Trade</button>
           </div>
           <div>
-            {(marketTab === 'Crypto' ? (market.crypto || []) : marketTab === 'Forex' ? (market.forex || []) : [...(market.stocks || []), ...(market.crypto || []).slice(0, 3)])
+            {(marketTab === 'Crypto'
+              ? (market.crypto || [])
+              : marketTab === 'Forex'
+              ? (market.forex || [])
+              : marketTab === 'IndexFut'
+              ? (market.stocks || []).slice(0, 3)
+              : marketTab === 'IndexOpt'
+              ? (market.stocks || []).slice(3)
+              : [...(market.stocks || []), ...(market.crypto || []).slice(0, 3)])
               .filter((item) => { const q = searchQuery.trim().toLowerCase(); return !q || (item.name || '').toLowerCase().includes(q) || (item.sub || '').toLowerCase().includes(q); })
               .map((item) => {
                 const exch = (item.key || '').includes('USDT') ? 'CRYPTO' : (item.yahoo || '').includes('=X') ? 'FOREX' : 'NSE FO';
