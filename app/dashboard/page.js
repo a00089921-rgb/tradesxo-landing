@@ -1047,8 +1047,8 @@ export default function DashboardPage() {
 
               {showSlTp && (
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
-                  <input type="number" placeholder="Stop Loss (₹)" value={slPrice} onChange={(e) => setSlPrice(e.target.value)} style={{ height: 38, padding: '0 10px', borderRadius: 10, border: '1px solid #fca5a5', background: '#fef2f2', fontSize: 12.5, fontWeight: 700, color: '#0f172a', outline: 'none' }} />
-                  <input type="number" placeholder="Target (₹)" value={tpPrice} onChange={(e) => setTpPrice(e.target.value)} style={{ height: 38, padding: '0 10px', borderRadius: 10, border: '1px solid #86efac', background: '#ecfdf5', fontSize: 12.5, fontWeight: 700, color: '#0f172a', outline: 'none' }} />
+                  <input type="number" placeholder={sheetSide === 'BUY' ? 'Stop Loss (< LTP)' : 'Stop Loss (> LTP)'} value={slPrice} onChange={(e) => setSlPrice(e.target.value)} style={{ height: 38, padding: '0 10px', borderRadius: 10, border: '1px solid #fca5a5', background: '#fef2f2', fontSize: 12.5, fontWeight: 700, color: '#0f172a', outline: 'none' }} />
+                  <input type="number" placeholder={sheetSide === 'BUY' ? 'Target (> LTP)' : 'Target (< LTP)'} value={tpPrice} onChange={(e) => setTpPrice(e.target.value)} style={{ height: 38, padding: '0 10px', borderRadius: 10, border: '1px solid #86efac', background: '#ecfdf5', fontSize: 12.5, fontWeight: 700, color: '#0f172a', outline: 'none' }} />
                 </div>
               )}
               {/* Price & Lot */}
