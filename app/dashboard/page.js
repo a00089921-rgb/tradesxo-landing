@@ -567,50 +567,74 @@ export default function DashboardPage() {
         </div>
       )}
       {view === 'positions' && (
-        <div className="app-content">
-          <div className="app-card" style={{ marginBottom: 16 }}>
-            <div className="grid-2" style={{ gap: 10 }}>
-              <div><small style={{ color: 'var(--muted)' }}>LEDGER BALANCE</small><div><strong>₹{balance.toLocaleString('en-IN')}</strong></div></div>
-              <div><small style={{ color: 'var(--muted)' }}>MARGIN AVAILABLE</small><div><strong>₹{balance.toLocaleString('en-IN')}</strong></div></div>
-            </div>
+        <div style={{ background: '#f5f7fb', minHeight: 'calc(100vh - 64px)', paddingBottom: 84 }}>
+          <div style={{ background: '#fff', padding: '14px 16px', borderBottom: '1px solid #e2e8f0', fontSize: 17, fontWeight: 800, color: '#0f172a' }}>
+            Positions
           </div>
-          <h2 style={{ marginBottom: 10 }}>Portfolio</h2>
-          <div className="app-tabs">
-            <button onClick={() => setPosTab('Active')} className={`app-tab ${posTab === 'Active' ? 'active' : ''}`}>Active ({positions.filter((p) => p.status === 'Active').length})</button>
-            <button onClick={() => setPosTab('Closed')} className={`app-tab ${posTab === 'Closed' ? 'active' : ''}`}>Closed ({positions.filter((p) => p.status === 'Closed').length})</button>
-          </div>
-          {positions.filter((p) => p.status === posTab).length > 0 ? (
-            <div className="app-card">
-              {positions.filter((p) => p.status === posTab).map((p) => (
-                <div key={p._id} className="market-row">
-                  <div>
-                    <div className="m-name">{p.symbol}</div>
-                    <div className={p.side === 'BUY' ? 'up' : 'down'} style={{ fontSize: '0.78rem', fontWeight: 700 }}>{p.side} &bull; Qty {p.qty} @ {p.entryPrice}</div>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    {p.status === 'Active' ? (
-                      <button onClick={() => exitPosition(p)} className="btn btn-ghost" style={{ padding: '6px 12px', fontSize: '0.78rem', color: '#dc2626', background: '#fee2e2' }}>Exit</button>
-                    ) : (
-                      <strong className={p.pnl >= 0 ? 'up' : 'down'}>{p.pnl >= 0 ? '+' : ''}₹{p.pnl}</strong>
-                    )}
-                  </div>
-                </div>
-              ))}
+          <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {/* 2-Column Summary Card */}
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div>
+                <div style={{ fontSize: 10.5, fontWeight: 700, color: '#64748b' }}>LEDGER BALANCE</div>
+                <div style={{ fontSize: 17, fontWeight: 800, color: '#0f172a', marginTop: 3 }}>₹{(user.balance || 0).toLocaleString('en-IN')}</div>
+              </div>
+              <div style={{ borderLeft: '1px solid #f1f5f9', paddingLeft: 12 }}>
+                <div style={{ fontSize: 10.5, fontWeight: 700, color: '#64748b' }}>MARGIN AVAILABLE</div>
+                <div style={{ fontSize: 17, fontWeight: 800, color: '#059669', marginTop: 3 }}>₹{(user.balance || 0).toLocaleString('en-IN')}</div>
+              </div>
             </div>
-          ) : (
-            <div className="empty-state">
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: '0 auto 10px' }}><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-              <strong>No {posTab.toLowerCase()} positions</strong>
-              <p>Open positions appear here as soon as you place a trade.</p>
-              <button onClick={() => setView('trade')} className="btn-gradient" style={{ marginTop: 14 }}>
-                Place a trade
+
+            {/* Tabs */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', overflow: 'hidden' }}>
+              <button type="button" onClick={() => setPosTab('Active')} style={{ padding: '11px 8px', border: 'none', borderBottom: posTab === 'Active' ? '2px solid #2563eb' : '2px solid transparent', background: '#fff', fontSize: 13, fontWeight: 700, color: posTab === 'Active' ? '#0f172a' : '#64748b', cursor: 'pointer' }}>
+                Active ({positions.filter((p) => p.status === 'Active').length})
+              </button>
+              <button type="button" onClick={() => setPosTab('Closed')} style={{ padding: '11px 8px', border: 'none', borderBottom: posTab === 'Closed' ? '2px solid #2563eb' : '2px solid transparent', background: '#fff', fontSize: 13, fontWeight: 700, color: posTab === 'Closed' ? '#0f172a' : '#64748b', cursor: 'pointer' }}>
+                Closed ({positions.filter((p) => p.status !== 'Active').length})
               </button>
             </div>
-          )}
+
+            {/* Position Cards */}
+            {positions.filter((p) => (posTab === 'Active' ? p.status === 'Active' : p.status !== 'Active')).length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '50px 20px', color: '#94a3b8', fontSize: 13.5, fontWeight: 600 }}>
+                No {posTab.toLowerCase()} positions
+              </div>
+            ) : (
+              positions
+                .filter((p) => (posTab === 'Active' ? p.status === 'Active' : p.status !== 'Active'))
+                .map((p) => {
+                  const lp = getLivePrice(p.symbol) || p.avgPrice;
+                  const mtm = p.status === 'Active' ? (p.side === 'BUY' ? (lp - p.avgPrice) * p.qty : (p.avgPrice - lp) * p.qty) : (p.pnl || 0);
+                  return (
+                    <div key={p._id} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 14 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <strong style={{ fontSize: 15, color: '#0f172a' }}>{p.symbol}</strong>
+                          <span style={{ fontSize: 10.5, fontWeight: 800, padding: '2px 7px', borderRadius: 5, background: p.side === 'BUY' ? '#ecfdf5' : '#fef2f2', color: p.side === 'BUY' ? '#059669' : '#dc2626' }}>
+                            {p.side}
+                          </span>
+                        </div>
+                        <strong style={{ fontSize: 14.5, color: mtm >= 0 ? '#059669' : '#dc2626' }}>
+                          {mtm >= 0 ? '+' : ''}₹{mtm.toFixed(2)}
+                        </strong>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+                        <div style={{ fontSize: 12.5, color: '#64748b', fontWeight: 600 }}>
+                          Qty: <strong style={{ color: '#0f172a' }}>{p.qty}</strong> &bull; Avg: <strong style={{ color: '#0f172a' }}>₹{Number(p.avgPrice || 0).toFixed(2)}</strong>
+                        </div>
+                        {p.status === 'Active' && (
+                          <button type="button" onClick={() => exitPosition(p)} style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                            Exit
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+            )}
+          </div>
         </div>
       )}
-
-      {/* WALLET VIEW */}
       {view === 'wallet' && (
         <div className="app-content">
           <div className="app-head-bar">
