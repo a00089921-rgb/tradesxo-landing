@@ -273,8 +273,8 @@ export default function DashboardPage() {
       {view === 'home' && (
         <div style={{ background: '#ffffff', minHeight: 'calc(100vh - 64px)', paddingBottom: 80 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderBottom: '1px solid #f1f5f9' }}>
-            <div style={{ display: 'flex', alignItems: 'center', width: 150, height: 42, overflow: 'hidden' }}>
-              <img src="/logo.jpg" alt="TradesXO" style={{ width: '100%', height: 'auto', objectFit: 'contain', transform: 'scale(1.85)', transformOrigin: 'left center', mixBlendMode: 'multiply' }} />
+            <div style={{ display: 'flex', alignItems: 'center', width: 155, height: 38, overflow: 'hidden' }}>
+              <img src="/logo.jpg" alt="TradesXO" style={{ width: '100%', height: 'auto', objectFit: 'contain', transform: 'scale(1.35)', transformOrigin: 'center center', mixBlendMode: 'multiply' }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <button type="button" onClick={() => setView('wallet')} style={{ padding: '5px 11px', borderRadius: 10, border: '1px solid #e2e8f0', background: '#f8fafc', textAlign: 'right', cursor: 'pointer' }}>
