@@ -54,14 +54,18 @@ export default function LiveCandleChart({ candles = [], livePrice = 0, height = 
 
   useEffect(() => {
     if (!seriesRef.current || !candles.length) return;
+    const nowSec = Math.floor(Date.now() / 1000);
     const formatted = candles
-      .map((c) => ({
-        time: Math.floor(Number(c.time) > 1e12 ? Number(c.time) / 1000 : Number(c.time)),
-        open: Number(c.open),
-        high: Number(c.high),
-        low: Number(c.low),
-        close: Number(c.close),
-      }))
+      .map((c, idx) => {
+        const rawT = c.time != null ? Number(c.time) : (nowSec - (candles.length - 1 - idx) * 300);
+        return {
+          time: Math.floor(rawT > 1e12 ? rawT / 1000 : rawT),
+          open: Number(c.open),
+          high: Number(c.high),
+          low: Number(c.low),
+          close: Number(c.close),
+        };
+      })
       .filter((c) => !isNaN(c.time) && !isNaN(c.close))
       .sort((a, b) => a.time - b.time);
 
