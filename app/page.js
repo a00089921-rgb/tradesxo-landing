@@ -9,7 +9,7 @@ export default function HomePage() {
       <header className="site-header">
         <div className="wrap header-inner">
           <a href="#" className="brand">
-            <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
+            <img src="/logo.jpg" alt="TradesXO" style={{ height: 30, width: 'auto', display: 'block', mixBlendMode: 'multiply' }} />
           </a>
 
           <nav className="main-nav">
@@ -36,7 +36,7 @@ export default function HomePage() {
 
       <aside className={`mobile-drawer ${menuOpen ? 'open' : ''}`}>
         <div className="mobile-drawer-head">
-          <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
+          <img src="/logo.jpg" alt="TradesXO" style={{ height: 30, width: 'auto', display: 'block', mixBlendMode: 'multiply' }} />
           <button onClick={() => setMenuOpen(false)} className="btn btn-ghost">✕</button>
         </div>
         <nav className="mobile-drawer-nav">
