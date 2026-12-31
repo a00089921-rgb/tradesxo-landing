@@ -1070,7 +1070,13 @@ export default function DashboardPage() {
                 <div style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: '6px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <button type="button" onClick={() => setLot((l) => Math.max(1, l - 1))} style={{ width: 30, height: 30, borderRadius: 8, border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>-</button>
                   <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>{lot}</div>
+                    <input
+                      type="number"
+                      min="1"
+                      value={lot}
+                      onChange={(e) => setLot(Math.max(1, Number(e.target.value) || 1))}
+                      style={{ width: 52, border: 'none', textAlign: 'center', fontSize: 15, fontWeight: 800, color: '#0f172a', outline: 'none', background: 'transparent' }}
+                    />
                     <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748b' }}>LOT</div>
                   </div>
                   <button type="button" onClick={() => setLot((l) => l + 1)} style={{ width: 30, height: 30, borderRadius: 8, border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>+</button>
