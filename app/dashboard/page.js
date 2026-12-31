@@ -1016,11 +1016,7 @@ export default function DashboardPage() {
                 <strong style={{ color: '#0f172a' }}>₹{(user.balance || 0).toLocaleString('en-IN')}</strong>
               </div>
 
-              {sheetAlert && (
-                <div style={{ marginTop: 10, padding: '9px 12px', borderRadius: 10, fontSize: 12.5, fontWeight: 700, textAlign: 'center', background: sheetAlert.type === 'error' ? '#fef2f2' : '#ecfdf5', color: sheetAlert.type === 'error' ? '#dc2626' : '#059669', border: sheetAlert.type === 'error' ? '1px solid #fecaca' : '1px solid #bbf7d0' }}>
-                  {sheetAlert.msg}
-                </div>
-              )}
+              
               {/* BUY / SELL 2-line buttons */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
                 <button type="button" onClick={async () => { if (await placeOrder('BUY')) setOrderSheet(null); }} style={{ height: 52, borderRadius: 12, border: 'none', background: '#2563eb', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
