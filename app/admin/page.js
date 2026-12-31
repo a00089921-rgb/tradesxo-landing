@@ -51,6 +51,8 @@ export default function AdminDashboard() {
   // Pay tab state
   const [paySubTab, setPaySubTab] = useState('deposits'); // 'deposits' | 'withdrawals'
   const [paySearch, setPaySearch] = useState('');
+  const [rejectModal, setRejectModal] = useState(null);
+  const [rejectNote, setRejectNote] = useState('');
 
   // Positions tab state
   const [posSubTab, setPosSubTab] = useState('open'); // 'open' | 'closed'
@@ -182,13 +184,13 @@ export default function AdminDashboard() {
     reader.readAsDataURL(file);
   };
 
-  const handlePayAction = async (action, id, status) => {
-    let note = '';
-    if (status === 'Rejected') {
-      const entered = window.prompt('Enter rejection reason / note (optional):', '');
-      if (entered === null) return;
-      note = entered.trim();
+  const handlePayAction = async (action, id, status, customNote = '') => {
+    if (status === 'Rejected' && !rejectModal) {
+      setRejectNote('');
+      setRejectModal({ action, id });
+      return;
     }
+    const note = customNote;
     const res = await fetch('/api/admin/wallet', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -851,6 +853,44 @@ export default function AdminDashboard() {
           <span>More</span>
         </button>
       </nav>
+
+      
+      {/* Reject Reason Dialog */}
+      {rejectModal && (
+        <div className="adm-modal-backdrop" onClick={() => setRejectModal(null)}>
+          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-head">
+              <h3>Reject Request</h3>
+              <button className="adm-icon-btn" onClick={() => setRejectModal(null)}>✕</button>
+            </div>
+            <div className="adm-modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Rejection Reason / Note</label>
+              <textarea
+                rows={3}
+                className="adm-input"
+                style={{ height: 'auto', padding: 10 }}
+                placeholder="Enter reason (e.g. Invalid UTR or unclear screenshot)..."
+                value={rejectNote}
+                onChange={(e) => setRejectNote(e.target.value)}
+              />
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button className="adm-btn-sm outline" style={{ flex: 1, height: 38 }} onClick={() => setRejectModal(null)}>Cancel</button>
+                <button
+                  className="adm-btn-sm red"
+                  style={{ flex: 1, height: 38 }}
+                  onClick={async () => {
+                    const target = rejectModal;
+                    setRejectModal(null);
+                    await handlePayAction(target.action, target.id, 'Rejected', rejectNote.trim());
+                  }}
+                >
+                  Confirm Reject
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* User KYC Modal */}
       {selectedUser && (
