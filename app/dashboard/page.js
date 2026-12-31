@@ -122,6 +122,7 @@ export default function DashboardPage() {
           ...prev,
           stocks: d.stocks?.length ? d.stocks : prev.stocks,
           forex: d.forex?.length ? d.forex : prev.forex,
+          mcx: d.mcx?.length ? d.mcx : prev.mcx,
         }));
         const niftyVal = parseFloat(String(d.stocks?.[0]?.price || '').replace(/,/g, ''));
         if (!isNaN(niftyVal) && niftyVal > 0) {
@@ -296,7 +297,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <div style={{ display: 'flex', gap: 18, overflowX: 'auto', padding: '0 14px', borderBottom: '1px solid #e2e8f0', scrollbarWidth: 'none' }}>
-            {[{ id: 'Stocks', label: 'WATCHLIST' }, { id: 'IndexFut', label: 'INDEX FUT' }, { id: 'IndexOpt', label: 'STOCKS' }, { id: 'Crypto', label: 'CRYPTO' }, { id: 'Forex', label: 'FOREX' }].map((t) => {
+            {[{ id: 'Stocks', label: 'WATCHLIST' }, { id: 'IndexFut', label: 'INDEX FUT' }, { id: 'IndexOpt', label: 'INDEX OPT' }, { id: 'StockFut', label: 'STOCK FUT' }, { id: 'McxFut', label: 'MCX FUT' }, { id: 'Crypto', label: 'CRYPTO' }, { id: 'Forex', label: 'FOREX' }, { id: 'Comex', label: 'COMEX' }].map((t) => {
               const active = marketTab === t.id;
               return (
                 <button key={t.id} type="button" onClick={() => setMarketTab(t.id)} style={{ padding: '12px 2px', border: 'none', borderBottom: active ? '2px solid #2563eb' : '2px solid transparent', background: 'transparent', color: active ? '#0f172a' : '#64748b', fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer' }}>
@@ -317,11 +318,15 @@ export default function DashboardPage() {
               ? (market.crypto || [])
               : marketTab === 'Forex'
               ? (market.forex || [])
+              : marketTab === 'McxFut'
+              ? (market.mcx || []).slice(0, 3)
+              : marketTab === 'Comex'
+              ? (market.mcx || []).slice(3)
               : marketTab === 'IndexFut'
               ? (market.stocks || []).slice(0, 3)
-              : marketTab === 'IndexOpt'
+              : marketTab === 'IndexOpt' || marketTab === 'StockFut'
               ? (market.stocks || []).slice(3)
-              : [...(market.stocks || []), ...(market.crypto || []).slice(0, 3)])
+              : [...(market.stocks || []), ...(market.mcx || []), ...(market.crypto || []), ...(market.forex || [])])
               .filter((item) => { const q = searchQuery.trim().toLowerCase(); return !q || (item.name || '').toLowerCase().includes(q) || (item.sub || '').toLowerCase().includes(q); })
               .map((item) => {
                 const exch = (item.key || '').includes('USDT') ? 'CRYPTO' : (item.yahoo || '').includes('=X') ? 'FOREX' : 'NSE FO';

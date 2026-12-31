@@ -20,6 +20,13 @@ const FOREX_META = [
   { key: 'EURINR', yahoo: 'EURINR=X', name: 'EUR/INR', sub: 'Euro / Rupee' },
 ];
 
+const MCX_META = [
+  { key: 'GOLD', yahoo: 'GC=F', name: 'GOLD 05FEB27 FUT', sub: 'MCX_FO' },
+  { key: 'SILVER', yahoo: 'SI=F', name: 'SILVER 05MAR27 FUT', sub: 'MCX_FO' },
+  { key: 'CRUDEOIL', yahoo: 'CL=F', name: 'CRUDEOIL 19JAN27 FUT', sub: 'MCX_FO' },
+  { key: 'XAUUSD', yahoo: 'GC=F', name: 'XAUUSD', sub: 'COMEX' },
+];
+
 async function fetchYahooQuote(symbol) {
   try {
     const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1m&range=1d`;
@@ -60,9 +67,10 @@ export async function GET(req) {
       const sendTick = async () => {
         if (closed) return;
         try {
-          const [stockQuotes, forexQuotes] = await Promise.all([
+          const [stockQuotes, forexQuotes, mcxQuotes] = await Promise.all([
             Promise.all(STOCKS_META.map((s) => fetchYahooQuote(s.yahoo))),
             Promise.all(FOREX_META.map((f) => fetchYahooQuote(f.yahoo))),
+            Promise.all(MCX_META.map((m) => fetchYahooQuote(m.yahoo))),
           ]);
 
           const stocks = STOCKS_META.map((s, i) => {
@@ -85,8 +93,18 @@ export async function GET(req) {
             };
           });
 
+          const mcx = MCX_META.map((m, i) => {
+            const q = mcxQuotes[i];
+            return {
+              ...m,
+              price: q ? fmtPrice(q.price, false) : '0.00',
+              chg: q ? fmtChg(q.pct) : '+0.00%',
+              up: q ? q.up : true,
+            };
+          });
+
           if (!closed) {
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ stocks, forex })}\n\n`));
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ stocks, forex, mcx })}\n\n`));
           }
         } catch {
           // ignore transient tick errors
