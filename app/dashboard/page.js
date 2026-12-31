@@ -52,6 +52,7 @@ function isIndianMarketOpen(item) {
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
+  const [wdBusy, setWdBusy] = useState(false);
   const [marketTab, setMarketTab] = useState('Stocks');
   const [searchQuery, setSearchQuery] = useState('');
   const [orderSheet, setOrderSheet] = useState(null);
