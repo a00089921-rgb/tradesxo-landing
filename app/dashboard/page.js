@@ -97,8 +97,50 @@ export default function DashboardPage() {
     };
     loadMarket();
     fetch('/api/news').then((r) => r.json()).then((d) => { if (d.news?.length) setNews(d.news); }).catch(() => {});
-    const iv = setInterval(loadMarket, 15000);
-    return () => clearInterval(iv);
+
+    // Real-time SSE stream for Stocks & Forex (every 2s)
+    const es = new EventSource('/api/market/stream');
+    es.onmessage = (ev) => {
+      try {
+        const d = JSON.parse(ev.data);
+        setMarket((prev) => ({
+          ...prev,
+          stocks: d.stocks?.length ? d.stocks : prev.stocks,
+          forex: d.forex?.length ? d.forex : prev.forex,
+        }));
+      } catch {}
+    };
+
+    // Real-time Binance WebSocket for Crypto
+    let ws;
+    try {
+      ws = new WebSocket('wss://stream.binance.com:9443/stream?streams=btcusdt@ticker/ethusdt@ticker/solusdt@ticker/bnbusdt@ticker/xrpusdt@ticker/dogeusdt@ticker');
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          const t = msg?.data;
+          if (!t?.s || !t?.c) return;
+          const sym = t.s;
+          const priceNum = Number(t.c);
+          const pctNum = Number(t.P || 0);
+          const formattedPrice = priceNum >= 100
+            ? priceNum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            : priceNum.toFixed(4);
+          const formattedChg = `${pctNum >= 0 ? '+' : ''}${pctNum.toFixed(2)}%`;
+          setMarket((prev) => ({
+            ...prev,
+            crypto: (prev.crypto || []).map((c) =>
+              c.key === sym ? { ...c, price: formattedPrice, chg: formattedChg, up: pctNum >= 0 } : c
+            ),
+          }));
+        } catch {}
+      };
+    } catch {}
+
+    return () => {
+      es.close();
+      if (ws) try { ws.close(); } catch {}
+    };
   }, [router]);
 
   useEffect(() => {
