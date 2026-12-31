@@ -59,7 +59,15 @@ export default function DashboardPage() {
   const [view, setView] = useState('home'); // 'home' | 'market' | 'trade' | 'orders' | 'positions' | 'wallet' | 'profile' | 'settings' | 'edit'
   const [segment, setSegment] = useState('Stocks');
   const [analysisTab, setAnalysisTab] = useState('Price');
-  const [niftyHistory, setNiftyHistory] = useState([]);
+  const [niftyHistory, setNiftyHistory] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = JSON.parse(localStorage.getItem('txo_nifty_history') || '[]');
+        if (Array.isArray(saved) && saved.length) return saved;
+      } catch {}
+    }
+    return [];
+  });
   const [activeSymbol, setActiveSymbol] = useState('NIFTY 50');
   const [timeframe, setTimeframe] = useState('5m');
   const [candles, setCandles] = useState([]);
@@ -111,7 +119,11 @@ export default function DashboardPage() {
         }));
         const niftyVal = parseFloat(String(d.stocks?.[0]?.price || '').replace(/,/g, ''));
         if (!isNaN(niftyVal) && niftyVal > 0) {
-          setNiftyHistory((prev) => [...prev.slice(-29), niftyVal]);
+          setNiftyHistory((prev) => {
+            const next = [...prev.slice(-29), niftyVal];
+            try { localStorage.setItem('txo_nifty_history', JSON.stringify(next)); } catch {}
+            return next;
+          });
         }
       } catch {}
     };
