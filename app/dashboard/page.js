@@ -470,39 +470,102 @@ export default function DashboardPage() {
 
       {/* ORDERS VIEW */}
       {view === 'orders' && (
-        <div className="app-content">
-          <h2 style={{ marginBottom: 12 }}>Orders</h2>
-          <div className="app-tabs">
-            <button onClick={() => setOrderTab('Open')} className={`app-tab ${orderTab === 'Open' ? 'active' : ''}`}>Open (0)</button>
-            <button onClick={() => setOrderTab('Executed')} className={`app-tab ${orderTab === 'Executed' ? 'active' : ''}`}>Executed ({orders.length})</button>
-            <button onClick={() => setOrderTab('Rejected')} className={`app-tab ${orderTab === 'Rejected' ? 'active' : ''}`}>Rejected (0)</button>
+        <div style={{ background: '#ffffff', minHeight: 'calc(100vh - 64px)', paddingBottom: 84 }}>
+          <div style={{ padding: '14px 16px', borderBottom: '1px solid #e2e8f0', fontSize: 17, fontWeight: 800, color: '#0f172a' }}>
+            Orders
           </div>
-          {orderTab === 'Executed' && orders.length > 0 ? (
-            <div className="app-card">
-              {orders.map((o) => (
-                <div key={o._id} className="market-row">
-                  <div>
-                    <div className="m-name">{o.symbol}</div>
-                    <div className={o.side === 'BUY' ? 'up' : 'down'} style={{ fontSize: '0.78rem', fontWeight: 700 }}>{o.side} &bull; Qty {o.qty}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', borderBottom: '1px solid #e2e8f0' }}>
+            {[
+              { id: 'Open', count: orders.filter((o) => o.status === 'Pending').length },
+              { id: 'Executed', count: orders.filter((o) => o.status === 'Executed').length },
+              { id: 'Rejected', count: orders.filter((o) => o.status === 'Rejected').length },
+            ].map((t) => {
+              const active = orderTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setOrderTab(t.id)}
+                  style={{
+                    padding: '12px 4px',
+                    border: 'none',
+                    borderBottom: active ? '2px solid #2563eb' : '2px solid transparent',
+                    background: 'transparent',
+                    color: active ? '#0f172a' : '#64748b',
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <span>{t.id}</span>
+                  {t.count > 0 && (
+                    <span style={{ fontSize: 11, fontWeight: 800, padding: '1px 6px', borderRadius: 999, background: active ? '#2563eb' : '#f1f5f9', color: active ? '#fff' : '#475569' }}>
+                      {t.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <div>
+            {(() => {
+              const list = orders.filter((o) =>
+                orderTab === 'Open' ? o.status === 'Pending' : orderTab === 'Rejected' ? o.status === 'Rejected' : o.status === 'Executed'
+              );
+              if (!list.length) {
+                return (
+                  <div style={{ textAlign: 'center', padding: '60px 20px', color: '#94a3b8', fontSize: 14, fontWeight: 600 }}>
+                    No {orderTab.toLowerCase()} orders
                   </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div className="m-price">{o.price}</div>
-                    <small style={{ color: '#15803d', fontWeight: 600 }}>{o.status}</small>
+                );
+              }
+              return list.map((o) => (
+                <div key={o._id} style={{ padding: '12px 16px', borderBottom: '1px solid #f1f5f9' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <strong style={{ fontSize: 15, color: '#0f172a' }}>{o.symbol}</strong>
+                    <span style={{
+                      fontSize: 11,
+                      fontWeight: 800,
+                      padding: '3px 8px',
+                      borderRadius: 6,
+                      border: o.status === 'Rejected' ? '1px solid #fecaca' : '1px solid #bbf7d0',
+                      background: o.status === 'Rejected' ? '#fef2f2' : '#ecfdf5',
+                      color: o.status === 'Rejected' ? '#dc2626' : '#059669',
+                    }}>
+                      {o.status?.toUpperCase() || 'EXECUTED'}
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
+                    <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                      <span style={{
+                        fontSize: 11,
+                        fontWeight: 800,
+                        padding: '2px 7px',
+                        borderRadius: 5,
+                        background: o.side === 'BUY' ? '#ecfdf5' : '#fef2f2',
+                        color: o.side === 'BUY' ? '#059669' : '#dc2626',
+                      }}>
+                        {o.side}
+                      </span>
+                      <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>MARKET</span>
+                    </div>
+                    <span style={{ fontSize: 11.5, color: '#94a3b8' }}>
+                      {o.createdAt ? new Date(o.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : ''}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 13, color: '#334155', marginTop: 6, fontWeight: 600 }}>
+                    Qty: <strong>{o.qty}</strong> &nbsp;@&nbsp; <strong>₹{Number(o.price || 0).toFixed(2)}</strong>
                   </div>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: '0 auto 10px' }}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
-              <strong>No {orderTab.toLowerCase()} orders</strong>
-              <p>Orders will appear here as soon as you place a trade.</p>
-            </div>
-          )}
+              ));
+            })()}
+          </div>
         </div>
       )}
-
-      {/* POSITIONS / PORTFOLIO VIEW */}
       {view === 'positions' && (
         <div className="app-content">
           <div className="app-card" style={{ marginBottom: 16 }}>
