@@ -10,7 +10,7 @@ export default function SiteHeader() {
       <header className="site-header">
         <div className="wrap header-inner">
           <Link href="/" className="brand">
-            <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
+            <img src="/logo.jpg" alt="TradesXO" style={{ height: 30, width: 'auto', display: 'block', mixBlendMode: 'multiply' }} />
           </Link>
 
           <nav className="main-nav">
@@ -37,7 +37,7 @@ export default function SiteHeader() {
 
       <aside className={`mobile-drawer ${menuOpen ? 'open' : ''}`}>
         <div className="mobile-drawer-head">
-          <img src="/logo.jpg" alt="TradesXO" className="brand-wordmark" />
+          <img src="/logo.jpg" alt="TradesXO" style={{ height: 30, width: 'auto', display: 'block', mixBlendMode: 'multiply' }} />
           <button onClick={() => setMenuOpen(false)} className="btn btn-ghost">✕</button>
         </div>
         <nav className="mobile-drawer-nav">
