@@ -34,6 +34,21 @@ const ChevronRight = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
 );
 
+
+function isIndianMarketOpen(item) {
+  const k = (item?.key || item?.name || '').toUpperCase();
+  const s = (item?.sub || '').toUpperCase();
+  if (k.includes('USDT') || s.includes('CRYPTO') || s.includes('FOREX') || s.includes('COMEX') || s.includes('MCX') || (item?.yahoo || '').includes('=X')) {
+    return true;
+  }
+  const now = new Date();
+  const ist = new Date(now.getTime() + (5.5 * 60 + now.getTimezoneOffset()) * 60000);
+  const day = ist.getDay();
+  if (day === 0 || day === 6) return false;
+  const mins = ist.getHours() * 60 + ist.getMinutes();
+  return mins >= 9 * 60 + 15 && mins <= 15 * 60 + 30;
+}
+
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
@@ -961,6 +976,7 @@ export default function DashboardPage() {
         const entry = activePos ? Number(activePos.avgPrice || activePos.entryPrice || lp) : lp;
         const qtyNum = activePos ? Number(activePos.qty || 1) : 1;
         const mtm = activePos ? (activePos.side === 'BUY' ? (lp - entry) * qtyNum : (entry - lp) * qtyNum) : 0;
+        const mktOpen = isIndianMarketOpen(orderSheet);
         return (
           <div className="modal-backdrop" onClick={() => setOrderSheet(null)} style={{ alignItems: 'flex-end', padding: 0 }}>
             <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, background: '#fff', borderRadius: '20px 20px 0 0', padding: '16px 16px 20px', boxShadow: '0 -10px 30px rgba(15,23,42,0.18)', maxHeight: '92vh', overflowY: 'auto' }}>
@@ -975,6 +991,13 @@ export default function DashboardPage() {
                 </div>
                 <button type="button" onClick={() => setOrderSheet(null)} style={{ width: 32, height: 32, borderRadius: '50%', border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: 15, cursor: 'pointer' }}>✕</button>
               </div>
+
+              {!mktOpen && (
+                <div style={{ marginTop: 10, padding: '8px 12px', borderRadius: 10, background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444', display: 'inline-block' }} />
+                  <span>Market Closed (Trading starts at 09:16 IST)</span>
+                </div>
+              )}
 
               {/* Current P&L */}
               {activePos && (
@@ -1056,11 +1079,17 @@ export default function DashboardPage() {
                 <button type="button" onClick={() => setOrderType('Limit')} style={{ padding: '9px', border: 'none', background: orderType === 'Limit' ? '#2563eb' : '#fff', color: orderType === 'Limit' ? '#fff' : '#475569', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Limit</button>
               </div>
 
-              {/* Available */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#64748b', marginTop: 10, padding: '0 2px' }}>
-                <span>AVAILABLE</span>
-                <strong style={{ color: '#0f172a' }}>₹{(user.balance || 0).toLocaleString('en-IN')}</strong>
+              {/* Intraday / Holding / Available */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginTop: 10, padding: '6px 2px', fontSize: 11.5 }}>
+                <div><div style={{ color: '#64748b', fontSize: 10, fontWeight: 700 }}>INTRADAY</div><strong style={{ color: '#0f172a' }}>{lp > 0 ? Math.floor((user.balance || 0) / lp) : 0}</strong></div>
+                <div><div style={{ color: '#64748b', fontSize: 10, fontWeight: 700 }}>HOLDING</div><strong style={{ color: '#0f172a' }}>{lp > 0 ? Math.floor((user.balance || 0) / lp) : 0}</strong></div>
+                <div style={{ textAlign: 'right' }}><div style={{ color: '#64748b', fontSize: 10, fontWeight: 700 }}>AVAILABLE</div><strong style={{ color: '#0f172a' }}>₹{(user.balance || 0).toLocaleString('en-IN')}</strong></div>
               </div>
+              {!mktOpen && (
+                <div style={{ textAlign: 'center', fontSize: 11.5, fontWeight: 700, color: '#ef4444', marginTop: 4 }}>
+                  ● Market Closed (Trading starts at 09:16 IST)
+                </div>
+              )}
 
               
               {sheetAlert && (
@@ -1070,11 +1099,11 @@ export default function DashboardPage() {
               )}
               {/* BUY / SELL 2-line buttons */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
-                <button type="button" onClick={async () => { if (await placeOrder('BUY')) setOrderSheet(null); }} style={{ height: 52, borderRadius: 12, border: 'none', background: '#2563eb', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <button type="button" disabled={!mktOpen} onClick={async () => { if (await placeOrder('BUY')) setOrderSheet(null); }} style={{ height: 52, borderRadius: 12, border: 'none', background: '#2563eb', color: '#fff', opacity: mktOpen ? 1 : 0.5, cursor: mktOpen ? 'pointer' : 'not-allowed', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
                   <span style={{ fontSize: 14.5, fontWeight: 800 }}>BUY</span>
                   <span style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.92 }}>₹{lp.toFixed(2)}</span>
                 </button>
-                <button type="button" onClick={async () => { if (await placeOrder('SELL')) setOrderSheet(null); }} style={{ height: 52, borderRadius: 12, border: 'none', background: '#ef4444', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <button type="button" disabled={!mktOpen} onClick={async () => { if (await placeOrder('SELL')) setOrderSheet(null); }} style={{ height: 52, borderRadius: 12, border: 'none', background: '#ef4444', color: '#fff', opacity: mktOpen ? 1 : 0.5, cursor: mktOpen ? 'pointer' : 'not-allowed', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
                   <span style={{ fontSize: 14.5, fontWeight: 800 }}>SELL</span>
                   <span style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.92 }}>₹{lp.toFixed(2)}</span>
                 </button>
