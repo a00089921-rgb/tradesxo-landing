@@ -274,7 +274,7 @@ export default function DashboardPage() {
         <div style={{ background: '#ffffff', minHeight: 'calc(100vh - 64px)', paddingBottom: 80 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderBottom: '1px solid #f1f5f9' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <img src="/logo.jpg" alt="TradesXO" style={{ height: 32, width: 'auto', borderRadius: 6, mixBlendMode: 'multiply' }} />
+              <img src="/logo.jpg" alt="TradesXO" style={{ height: 44, width: 'auto', borderRadius: 6, mixBlendMode: 'multiply' }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <button type="button" onClick={() => setView('wallet')} style={{ padding: '5px 11px', borderRadius: 10, border: '1px solid #e2e8f0', background: '#f8fafc', textAlign: 'right', cursor: 'pointer' }}>
