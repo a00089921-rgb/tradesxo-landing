@@ -219,8 +219,10 @@ export default function DashboardPage() {
         if (d.positions) setPositions(d.positions);
         if (d.balance !== undefined) setBalance(d.balance);
       });
+      return true;
     } else {
       showToast(data.error || 'Order failed', 'error');
+      return false;
     }
   };
 
@@ -1013,11 +1015,11 @@ export default function DashboardPage() {
 
               {/* BUY / SELL 2-line buttons */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
-                <button type="button" onClick={() => { placeOrder('BUY'); setOrderSheet(null); }} style={{ height: 52, borderRadius: 12, border: 'none', background: '#2563eb', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <button type="button" onClick={async () => { if (await placeOrder('BUY')) setOrderSheet(null); }} style={{ height: 52, borderRadius: 12, border: 'none', background: '#2563eb', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
                   <span style={{ fontSize: 14.5, fontWeight: 800 }}>BUY</span>
                   <span style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.92 }}>₹{lp.toFixed(2)}</span>
                 </button>
-                <button type="button" onClick={() => { placeOrder('SELL'); setOrderSheet(null); }} style={{ height: 52, borderRadius: 12, border: 'none', background: '#ef4444', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <button type="button" onClick={async () => { if (await placeOrder('SELL')) setOrderSheet(null); }} style={{ height: 52, borderRadius: 12, border: 'none', background: '#ef4444', color: '#fff', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
                   <span style={{ fontSize: 14.5, fontWeight: 800 }}>SELL</span>
                   <span style={{ fontSize: 11.5, fontWeight: 600, opacity: 0.92 }}>₹{lp.toFixed(2)}</span>
                 </button>
