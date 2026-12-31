@@ -879,7 +879,9 @@ export default function DashboardPage() {
               <strong style={{ color: 'var(--navy)' }}>Request Withdrawal</strong>
               <label className="field"><span>Amount (₹) *</span><input required type="number" min="1" placeholder="100" value={wdForm.amount} onChange={(e) => setWdForm({ ...wdForm, amount: e.target.value })} /></label>
               <label className="field"><span>Bank / UPI Details *</span><input required placeholder="UPI ID or Account Number" value={wdForm.bankDetails} onChange={(e) => setWdForm({ ...wdForm, bankDetails: e.target.value })} /></label>
-              <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Submit Withdraw Request</button>
+              <button type="submit" disabled={wdBusy} className="btn btn-primary" style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                  {wdBusy ? <span style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.35)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.7s linear infinite' }} /> : 'Submit Withdraw Request'}
+                </button>
             </form>
           )}
 
