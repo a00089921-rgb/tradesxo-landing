@@ -907,7 +907,7 @@ export default function DashboardPage() {
             ) : (
               walletData.withdraws.map((w) => (
                 <div key={w._id} className="market-row">
-                  <div><strong>₹{w.amount}</strong><div className="m-sub">{w.bankDetails}</div></div>
+                  <div><strong>₹{w.amount}</strong><div className="m-sub">{w.bankDetails}</div>{w.note && <div style={{ fontSize: 11.5, color: '#dc2626', fontWeight: 600, marginTop: 2 }}>Reason: {w.note}</div>}</div>
                   <span className={`status-pill status-${w.status?.toLowerCase()}`}>{w.status}</span>
                 </div>
               ))
