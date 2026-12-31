@@ -877,7 +877,7 @@ export default function DashboardPage() {
               className="app-card form-grid"
             >
               <strong style={{ color: 'var(--navy)' }}>Request Withdrawal</strong>
-              <label className="field"><span>Amount (₹) *</span><input required type="number" min="1" max={balance} placeholder="100" value={wdForm.amount} onChange={(e) => setWdForm({ ...wdForm, amount: e.target.value })} /></label>
+              <label className="field"><span>Amount (₹) *</span><input required type="number" min="1" placeholder="100" value={wdForm.amount} onChange={(e) => setWdForm({ ...wdForm, amount: e.target.value })} /></label>
               <label className="field"><span>Bank / UPI Details *</span><input required placeholder="UPI ID or Account Number" value={wdForm.bankDetails} onChange={(e) => setWdForm({ ...wdForm, bankDetails: e.target.value })} /></label>
               <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Submit Withdraw Request</button>
             </form>
