@@ -209,6 +209,29 @@ export default function DashboardPage() {
     return lastCandle.close || 0;
   };
 
+
+  // AUTO SL-TP MONITOR (per user._id)
+  useEffect(() => {
+    if (!user?._id || !showSlTp) return;
+    const sl = Number(slPrice);
+    const tp = Number(tpPrice);
+    if (!sl && !tp) return;
+    const active = positions.filter((p) => p.status === 'Active' && (!p.userId || p.userId === user._id));
+    for (const pos of active) {
+      const lp = getLivePrice(pos.symbol);
+      if (!lp) continue;
+      const hitSL = sl > 0 && (pos.side === 'BUY' ? lp <= sl : lp >= sl);
+      const hitTP = tp > 0 && (pos.side === 'BUY' ? lp >= tp : lp <= tp);
+      if (hitSL || hitTP) {
+        exitPosition(pos);
+        setSlPrice('');
+        setTpPrice('');
+        setShowSlTp(false);
+        break;
+      }
+    }
+  }, [market, user, showSlTp, slPrice, tpPrice, positions]);
+
   const placeOrder = async (side) => {
     const price = getLivePrice(activeSymbol) || 25274.85;
     const res = await fetch('/api/orders', {
@@ -973,7 +996,15 @@ export default function DashboardPage() {
                   <button type="button" onClick={() => setSheetSide('BUY')} style={{ padding: '8px 4px', border: 'none', background: sheetSide === 'BUY' ? '#2563eb' : '#fff', color: sheetSide === 'BUY' ? '#fff' : '#475569', fontSize: 11.5, fontWeight: 800, cursor: 'pointer' }}>BUY</button>
                   <button type="button" onClick={() => setSheetSide('SELL')} style={{ padding: '8px 4px', border: 'none', background: sheetSide === 'SELL' ? '#ef4444' : '#fff', color: sheetSide === 'SELL' ? '#fff' : '#475569', fontSize: 11.5, fontWeight: 800, cursor: 'pointer' }}>SELL</button>
                 </div>
-                <button type="button" onClick={() => setShowSlTp((v) => !v)} style={{ padding: '7px 10px', borderRadius: 9, border: '1px solid #cbd5e1', background: showSlTp ? '#0f172a' : '#fff', fontSize: 11.5, fontWeight: 700, color: showSlTp ? '#fff' : '#334155', cursor: 'pointer' }}>SL - TP</button>
+                <button type="button" onClick={() => {
+                    const hasActive = positions.some((p) => p.status === 'Active' && p.symbol === orderSheet.name);
+                    if (!hasActive) {
+                      setSheetAlert({ msg: 'Sabse pehle stock ko BUY karein, tab SL-TP kaam karega.', type: 'error' });
+                      return;
+                    }
+                    setSheetAlert(null);
+                    setShowSlTp((v) => !v);
+                  }} style={{ padding: '7px 10px', borderRadius: 9, border: '1px solid #cbd5e1', background: showSlTp ? '#0f172a' : '#fff', fontSize: 11.5, fontWeight: 700, color: showSlTp ? '#fff' : '#334155', cursor: 'pointer' }}>SL - TP</button>
               </div>
 
               {/* HIGH LOW OPEN PREV CLOSE */}
