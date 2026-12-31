@@ -47,6 +47,7 @@ export default function AdminDashboard() {
   const [zoomImg, setZoomImg] = useState(null);
   const [zoomScale, setZoomScale] = useState(1);
   const [balAdjust, setBalAdjust] = useState({});
+  const [balBusy, setBalBusy] = useState(null);
 
   // Pay tab state
   const [paySubTab, setPaySubTab] = useState('deposits'); // 'deposits' | 'withdrawals'
@@ -148,18 +149,23 @@ export default function AdminDashboard() {
       showToast('Enter valid amount', 'error');
       return;
     }
-    const res = await fetch('/api/admin/wallet', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, amount: amt, mode }),
-    });
+    setBalBusy(userId + '_' + mode);
+    try {
+      const res = await fetch('/api/admin/wallet', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, amount: amt, mode }),
+      });
     if (res.ok) {
       showToast(mode === 'add' ? `Added ₹${amt}` : `Deducted ₹${amt}`);
       setBalAdjust((prev) => ({ ...prev, [userId]: '' }));
       loadAll(false);
-    } else {
-      const d = await res.json().catch(() => ({}));
-      showToast(d.error || 'Failed to update balance', 'error');
+      } else {
+        const d = await res.json().catch(() => ({}));
+        showToast(d.error || 'Failed to update balance', 'error');
+      }
+    } finally {
+      setBalBusy(null);
     }
   };
 
@@ -580,8 +586,12 @@ export default function AdminDashboard() {
                               value={balAdjust[u._id] || ''}
                               onChange={(e) => setBalAdjust((prev) => ({ ...prev, [u._id]: e.target.value }))}
                             />
-                            <button className="adm-btn-sm green" onClick={() => handleBalanceAdjust(u._id, 'add')}>+ Add</button>
-                            <button className="adm-btn-sm red" onClick={() => handleBalanceAdjust(u._id, 'deduct')}>- Deduct</button>
+                            <button className="adm-btn-sm green" disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(u._id, 'add')}>
+                              {balBusy === u._id + '_add' ? <span style={{ width: 12, height: 12, border: '2px solid #059669', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'admSpin 0.7s linear infinite' }} /> : '+ Add'}
+                            </button>
+                            <button className="adm-btn-sm red" disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(u._id, 'deduct')}>
+                              {balBusy === u._id + '_deduct' ? <span style={{ width: 12, height: 12, border: '2px solid #dc2626', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'admSpin 0.7s linear infinite' }} /> : '- Deduct'}
+                            </button>
                           </div>
 
                           {/* Quick Actions */}
