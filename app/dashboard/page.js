@@ -569,7 +569,7 @@ export default function DashboardPage() {
             <button onClick={() => { setWalletMode(walletMode === 'withdraw' ? 'none' : 'withdraw'); setWalletMsg(''); }} className="btn btn-ghost">↑ Withdraw</button>
           </div>
 
-          {walletMsg && <div className="alert-success" style={{ marginBottom: 12 }}>{walletMsg}</div>}
+
 
           {walletMode === 'deposit' && (
             <div className="modal-backdrop" onClick={() => setWalletMode('none')}>
@@ -594,7 +594,7 @@ export default function DashboardPage() {
                     });
                     const d = await res.json();
                     if (res.ok) {
-                      setWalletMsg(d.message);
+                      showToast('Request is waiting', 'success');
                       setWalletMode('none');
                       setDepStep(1);
                       setDepForm({ amount: '', utr: '', proofImage: '' });
@@ -655,7 +655,7 @@ export default function DashboardPage() {
                   body: JSON.stringify({ type: 'withdraw', ...wdForm }),
                 });
                 const d = await res.json();
-                setWalletMsg(d.message || d.error);
+                showToast(d.message || d.error || 'Request is waiting', d.error ? 'error' : 'success');
                 if (res.ok) {
                   setWalletMode('none');
                   setWdForm({ amount: '', bankDetails: '' });
