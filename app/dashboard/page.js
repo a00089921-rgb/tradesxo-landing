@@ -890,7 +890,7 @@ export default function DashboardPage() {
             ) : (
               walletData.deposits.map((d) => (
                 <div key={d._id} className="market-row">
-                  <div><strong>₹{d.amount}</strong><div className="m-sub">UTR: {d.utr}</div></div>
+                  <div><strong>₹{d.amount}</strong><div className="m-sub">UTR: {d.utr}</div>{d.note && <div style={{ fontSize: 11.5, color: '#dc2626', fontWeight: 600, marginTop: 2 }}>Reason: {d.note}</div>}</div>
                   <span className={`status-pill status-${d.status?.toLowerCase()}`}>{d.status}</span>
                 </div>
               ))
