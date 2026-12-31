@@ -59,6 +59,7 @@ export default function DashboardPage() {
   const [view, setView] = useState('home'); // 'home' | 'market' | 'trade' | 'orders' | 'positions' | 'wallet' | 'profile' | 'settings' | 'edit'
   const [segment, setSegment] = useState('Stocks');
   const [analysisTab, setAnalysisTab] = useState('Price');
+  const [niftyHistory, setNiftyHistory] = useState([]);
   const [activeSymbol, setActiveSymbol] = useState('NIFTY 50');
   const [timeframe, setTimeframe] = useState('5m');
   const [candles, setCandles] = useState([]);
@@ -108,6 +109,10 @@ export default function DashboardPage() {
           stocks: d.stocks?.length ? d.stocks : prev.stocks,
           forex: d.forex?.length ? d.forex : prev.forex,
         }));
+        const niftyVal = parseFloat(String(d.stocks?.[0]?.price || '').replace(/,/g, ''));
+        if (!isNaN(niftyVal) && niftyVal > 0) {
+          setNiftyHistory((prev) => [...prev.slice(-29), niftyVal]);
+        }
       } catch {}
     };
 
@@ -309,16 +314,31 @@ export default function DashboardPage() {
               ))}
             </div>
 
-            {analysisTab === 'Price' && (
-              <svg viewBox="0 0 300 100" style={{ width: '100%', height: 100, marginTop: 12 }}>
-                <line x1="0" y1="55" x2="245" y2="55" stroke="#e11d48" strokeWidth="2" />
-                <rect x="0" y="55" width="245" height="40" fill="rgba(225, 29, 72, 0.12)" />
-                <rect x="245" y="45" width="55" height="20" rx="4" fill="#e11d48" />
-                <text x="272" y="59" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700">
-                  {market.stocks[0]?.price || '25,275'}
-                </text>
-              </svg>
-            )}
+            {analysisTab === 'Price' && (() => {
+              const pts = niftyHistory.length >= 2 ? niftyHistory : [25090, 25092, 25091, 25094];
+              const min = Math.min(...pts);
+              const max = Math.max(...pts);
+              const span = max - min || 1;
+              const coords = pts.map((v, idx) => {
+                const x = (idx / (pts.length - 1)) * 240;
+                const y = 85 - ((v - min) / span) * 70;
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+              });
+              const lastY = coords[coords.length - 1].split(',')[1];
+              const isUp = market.stocks?.[0]?.up !== false;
+              const strokeCol = isUp ? '#10b981' : '#e11d48';
+              const fillCol = isUp ? 'rgba(16, 185, 129, 0.14)' : 'rgba(225, 29, 72, 0.12)';
+              return (
+                <svg viewBox="0 0 300 100" style={{ width: '100%', height: 100, marginTop: 12 }}>
+                  <polygon points={`0,95 ${coords.join(' ')} 240,95`} fill={fillCol} />
+                  <polyline fill="none" stroke={strokeCol} strokeWidth="2" points={coords.join(' ')} />
+                  <rect x="245" y={Math.max(4, Math.min(76, Number(lastY) - 10))} width="55" height="20" rx="4" fill={strokeCol} />
+                  <text x="272" y={Math.max(18, Math.min(90, Number(lastY) + 4))} textAnchor="middle" fill="#fff" fontSize="10" fontWeight="700">
+                    {market.stocks[0]?.price || '—'}
+                  </text>
+                </svg>
+              );
+            })()}
 
             {analysisTab === 'OI' && (
               <div style={{ marginTop: 14, display: 'grid', gap: 8 }}>
