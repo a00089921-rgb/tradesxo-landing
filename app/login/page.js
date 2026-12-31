@@ -124,8 +124,8 @@ export default function LoginPage() {
     }}>
       <div style={{ width: '100%', maxWidth: 380 }}>
         {/* Brand Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', marginBottom: 24 }}>
-          <div style={{ width: 185, height: 50, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', marginBottom: 20 }}>
+          <div style={{ width: 200, height: 50, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', marginLeft: -26 }}>
             <img src="/logo.jpg" alt="TradesXO" style={{ width: '100%', height: 'auto', objectFit: 'contain', transform: 'scale(1.45)', transformOrigin: 'left center', mixBlendMode: 'multiply' }} />
           </div>
         </div>
