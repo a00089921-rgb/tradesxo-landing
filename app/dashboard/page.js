@@ -37,6 +37,7 @@ const ChevronRight = () => (
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [market, setMarket] = useState({ stocks: [], forex: [], crypto: [] });
   const [news, setNews] = useState([]);
   const [orders, setOrders] = useState([]);
