@@ -216,7 +216,6 @@ export default function HomePage() {
             <div className="footer-col">
               <div className="footer-col-title">Access</div>
               <a href="/login">Client Login</a>
-              <a href="/admin/login">Admin Panel</a>
             </div>
           </div>
           <div className="footer-bottom">
