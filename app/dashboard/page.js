@@ -748,61 +748,106 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
-      {view === 'positions' && (
-        <div style={{ background: '#f5f7fb', minHeight: 'calc(100vh - 64px)', paddingBottom: 84 }}>
-          <div style={{ background: '#fff', padding: '14px 16px', borderBottom: '1px solid #e2e8f0', fontSize: 17, fontWeight: 800, color: '#0f172a' }}>
-            Positions
-          </div>
-          <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {/* 2-Column Summary Card */}
-            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              <div>
-                <div style={{ fontSize: 10.5, fontWeight: 700, color: '#64748b' }}>LEDGER BALANCE</div>
-                <div style={{ fontSize: 17, fontWeight: 800, color: '#0f172a', marginTop: 3 }}>₹{(user.balance || 0).toLocaleString('en-IN')}</div>
-              </div>
-              <div style={{ borderLeft: '1px solid #f1f5f9', paddingLeft: 12 }}>
-                <div style={{ fontSize: 10.5, fontWeight: 700, color: '#64748b' }}>MARGIN AVAILABLE</div>
-                <div style={{ fontSize: 17, fontWeight: 800, color: '#059669', marginTop: 3 }}>₹{(user.balance || 0).toLocaleString('en-IN')}</div>
-              </div>
+      {view === 'positions' && (() => {
+        const activeList = positions.filter((p) => p.status === 'Active');
+        const closedList = positions.filter((p) => p.status !== 'Active');
+        const totalPnl = activeList.reduce((acc, p) => {
+          const lp = getLivePrice(p.symbol) || Number(p.avgPrice || p.entryPrice || 0);
+          const entry = Number(p.avgPrice || p.entryPrice || lp);
+          const mtm = p.side === 'BUY' ? (lp - entry) * Number(p.qty || 0) : (entry - lp) * Number(p.qty || 0);
+          return acc + mtm;
+        }, 0);
+        const marginUsed = activeList.reduce((acc, p) => acc + Number(p.avgPrice || p.entryPrice || 0) * Number(p.qty || 0), 0);
+        const totalFund = (user.balance || 0) + marginUsed;
+        const m2mTotal = (user.balance || 0) + totalPnl;
+        const shownList = posTab === 'Active' ? activeList : closedList;
+
+        return (
+          <div style={{ background: '#f5f7fb', minHeight: 'calc(100vh - 64px)', paddingBottom: 84 }}>
+            <div style={{ background: '#fff', padding: '12px 16px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong style={{ fontSize: 18, color: '#0f172a' }}>Position</strong>
+              {activeList.length > 0 && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    for (const p of activeList) {
+                      await exitPosition(p);
+                    }
+                  }}
+                  style={{ padding: '7px 12px', borderRadius: 9, border: 'none', background: '#ef4444', color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+                >
+                  Batch Close
+                </button>
+              )}
             </div>
 
             {/* Tabs */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', overflow: 'hidden' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', background: '#fff', borderBottom: '1px solid #e2e8f0' }}>
               <button type="button" onClick={() => setPosTab('Active')} style={{ padding: '11px 8px', border: 'none', borderBottom: posTab === 'Active' ? '2px solid #2563eb' : '2px solid transparent', background: '#fff', fontSize: 13, fontWeight: 700, color: posTab === 'Active' ? '#0f172a' : '#64748b', cursor: 'pointer' }}>
-                Active ({positions.filter((p) => p.status === 'Active').length})
+                Active ({activeList.length})
               </button>
               <button type="button" onClick={() => setPosTab('Closed')} style={{ padding: '11px 8px', border: 'none', borderBottom: posTab === 'Closed' ? '2px solid #2563eb' : '2px solid transparent', background: '#fff', fontSize: 13, fontWeight: 700, color: posTab === 'Closed' ? '#0f172a' : '#64748b', cursor: 'pointer' }}>
-                Closed ({positions.filter((p) => p.status !== 'Active').length})
+                Closed ({closedList.length})
               </button>
             </div>
 
-            {/* Position Cards */}
-            {positions.filter((p) => (posTab === 'Active' ? p.status === 'Active' : p.status !== 'Active')).length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '50px 20px', color: '#94a3b8', fontSize: 13.5, fontWeight: 600 }}>
-                No {posTab.toLowerCase()} positions
+            <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {/* TOTAL P&L Card */}
+              <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: '14px 16px', textAlign: 'center' }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', letterSpacing: '0.04em' }}>TOTAL P&amp;L</div>
+                <div style={{ fontSize: 24, fontWeight: 800, color: totalPnl >= 0 ? '#059669' : '#dc2626', marginTop: 4 }}>
+                  {totalPnl >= 0 ? '+' : '-'}₹{Math.abs(totalPnl).toFixed(2)}
+                </div>
               </div>
-            ) : (
-              positions
-                .filter((p) => (posTab === 'Active' ? p.status === 'Active' : p.status !== 'Active'))
-                .map((p) => {
-                  const lp = getLivePrice(p.symbol) || p.avgPrice;
-                  const mtm = p.status === 'Active' ? (p.side === 'BUY' ? (lp - p.avgPrice) * p.qty : (p.avgPrice - lp) * p.qty) : (p.pnl || 0);
+
+              {/* 4-Card Horizontal Strip */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(105px, 1fr))', gap: 8, overflowX: 'auto', scrollbarWidth: 'none' }}>
+                <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
+                  <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748b' }}>TOTAL FUND</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 800, color: '#0f172a', marginTop: 3 }}>₹{totalFund.toLocaleString('en-IN')}</div>
+                </div>
+                <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
+                  <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748b' }}>M2M</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 800, color: m2mTotal >= 0 ? '#059669' : '#dc2626', marginTop: 3 }}>₹{m2mTotal.toLocaleString('en-IN')}</div>
+                </div>
+                <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
+                  <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748b' }}>AVAIL. MARGIN</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 800, color: '#0f172a', marginTop: 3 }}>₹{(user.balance || 0).toLocaleString('en-IN')}</div>
+                </div>
+                <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '10px 8px', textAlign: 'center' }}>
+                  <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748b' }}>USED MARGIN</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 800, color: '#d97706', marginTop: 3 }}>₹{marginUsed.toLocaleString('en-IN')}</div>
+                </div>
+              </div>
+
+              {/* Position Rows */}
+              {shownList.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '50px 20px', color: '#94a3b8', fontSize: 13.5, fontWeight: 600 }}>
+                  No {posTab.toLowerCase()} positions
+                </div>
+              ) : (
+                shownList.map((p) => {
+                  const entry = Number(p.avgPrice || p.entryPrice || 0);
+                  const lp = getLivePrice(p.symbol) || entry;
+                  const mtm = p.status === 'Active' ? (p.side === 'BUY' ? (lp - entry) * Number(p.qty || 0) : (entry - lp) * Number(p.qty || 0)) : Number(p.pnl || 0);
                   return (
                     <div key={p._id} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 14 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <strong style={{ fontSize: 15, color: '#0f172a' }}>{p.symbol}</strong>
-                          <span style={{ fontSize: 10.5, fontWeight: 800, padding: '2px 7px', borderRadius: 5, background: p.side === 'BUY' ? '#ecfdf5' : '#fef2f2', color: p.side === 'BUY' ? '#059669' : '#dc2626' }}>
-                            {p.side}
-                          </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <span style={{ fontSize: 10.5, fontWeight: 800, padding: '2px 7px', borderRadius: 5, background: p.side === 'BUY' ? '#ecfdf5' : '#fef2f2', color: p.side === 'BUY' ? '#059669' : '#dc2626' }}>{p.side}</span>
+                          <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 6px', borderRadius: 5, background: '#eff6ff', color: '#2563eb' }}>MARKET</span>
+                          <span style={{ fontSize: 12, fontWeight: 700, color: '#059669' }}>Qty {p.qty}</span>
                         </div>
-                        <strong style={{ fontSize: 14.5, color: mtm >= 0 ? '#059669' : '#dc2626' }}>
+                        <strong style={{ fontSize: 15, color: mtm >= 0 ? '#059669' : '#dc2626' }}>
                           {mtm >= 0 ? '+' : ''}₹{mtm.toFixed(2)}
                         </strong>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
-                        <div style={{ fontSize: 12.5, color: '#64748b', fontWeight: 600 }}>
-                          Qty: <strong style={{ color: '#0f172a' }}>{p.qty}</strong> &bull; Avg: <strong style={{ color: '#0f172a' }}>₹{Number(p.avgPrice || 0).toFixed(2)}</strong>
+                        <div>
+                          <strong style={{ fontSize: 15, color: '#0f172a' }}>{p.symbol}</strong>
+                          <div style={{ fontSize: 11.5, color: '#64748b', marginTop: 2 }}>
+                            {entry.toFixed(2)} &rarr; {lp.toFixed(2)}
+                          </div>
                         </div>
                         {p.status === 'Active' && (
                           <button type="button" onClick={() => exitPosition(p)} style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
@@ -813,10 +858,12 @@ export default function DashboardPage() {
                     </div>
                   );
                 })
-            )}
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
+
       {view === 'deposit' && (
         <div style={{ background: '#f5f7fb', minHeight: 'calc(100vh - 64px)', paddingBottom: 84 }}>
           <div style={{ background: '#fff', padding: '12px 16px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: 12 }}>
