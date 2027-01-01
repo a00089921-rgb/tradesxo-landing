@@ -54,6 +54,25 @@ export default function DashboardPage() {
   const [user, setUser] = useState(null);
   const [wdBusy, setWdBusy] = useState(false);
   const [showBalDrop, setShowBalDrop] = useState(false);
+  const [bottomAlert, setBottomAlert] = useState(null);
+
+  const playOrderChime = () => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.26);
+    } catch {}
+  };
+
   const [pickerTab, setPickerTab] = useState('ALL');
   const [pickerSearch, setPickerSearch] = useState('');
   const [favSymbols, setFavSymbols] = useState(() => {
@@ -274,6 +293,9 @@ export default function DashboardPage() {
     const data = await res.json();
     if (res.ok) {
       showToast(data.message, 'success');
+      playOrderChime();
+      setBottomAlert(data.message || `${side} order executed`);
+      setTimeout(() => setBottomAlert(null), 3200);
       notify('Order Executed', data.message);
       fetch('/api/orders').then((r) => r.json()).then((d) => {
         if (d.orders) setOrders(d.orders);
@@ -298,6 +320,9 @@ export default function DashboardPage() {
     });
     if (res.ok) {
       showToast('Position exited successfully', 'success');
+      playOrderChime();
+      setBottomAlert('Position exited successfully');
+      setTimeout(() => setBottomAlert(null), 3200);
       fetch('/api/orders').then((r) => r.json()).then((d) => {
         if (d.orders) setOrders(d.orders);
         if (d.positions) setPositions(d.positions);
@@ -1298,6 +1323,32 @@ export default function DashboardPage() {
           </div>
         );
       })()}
+
+
+      {/* BOTTOM ORDER POPUP */}
+      {bottomAlert && (
+        <div style={{
+          position: 'fixed',
+          bottom: 72,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: 'min(92vw, 420px)',
+          background: '#0f172a',
+          color: '#ffffff',
+          padding: '12px 16px',
+          borderRadius: 12,
+          fontSize: 13.5,
+          fontWeight: 700,
+          boxShadow: '0 10px 28px rgba(15,23,42,0.28)',
+          zIndex: 9999,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}>
+          <span>{bottomAlert}</span>
+          <span style={{ fontSize: 11, color: '#10b981', fontWeight: 800 }}>FILLED</span>
+        </div>
+      )}
 
       {/* BOTTOM NAVIGATION BAR (V7 Style) */}
       <nav className="bottom-nav">
