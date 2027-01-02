@@ -483,7 +483,7 @@ export default function DashboardPage() {
         return (
           <div style={{ background: '#fff', minHeight: 'calc(100vh - 64px)', paddingBottom: 80 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderBottom: '1px solid #e2e8f0' }}>
-              <button type="button" onClick={() => setView('home')} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid #e2e8f0', background: '#fff', fontSize: 16, cursor: 'pointer' }}>&lt;</button>
+              <button type="button" onClick={() => setView('home')} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid #e2e8f0', background: '#fff', fontSize: 16, cursor: 'pointer' }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
               <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, height: 38, padding: '0 12px', borderRadius: 10, border: '1px solid #cbd5e1', background: '#f8fafc' }}>
                 <input
                   type="text"
@@ -901,7 +901,7 @@ export default function DashboardPage() {
       {view === 'deposit' && (
         <div style={{ background: '#f5f7fb', minHeight: 'calc(100vh - 64px)', paddingBottom: 84 }}>
           <div style={{ background: '#fff', padding: '12px 16px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <button type="button" onClick={() => setView('wallet')} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid #e2e8f0', background: '#fff', fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>&lt;</button>
+            <button type="button" onClick={() => setView('wallet')} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid #e2e8f0', background: '#fff', fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
             <strong style={{ fontSize: 17, color: '#0f172a' }}>{depStep === 1 ? 'Deposit Funds' : `Pay ₹${depForm.amount} & Upload Proof`}</strong>
           </div>
           <div style={{ padding: 14 }}>
@@ -992,7 +992,7 @@ export default function DashboardPage() {
                       </div>
 
                       <button type="submit" className="btn btn-primary" style={{ width: '100%', height: 46, borderRadius: 12, fontSize: 14.5, fontWeight: 700 }}>
-                        Continue &gt;
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>Continue <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
                       </button>
 
                       {/* Rules */}
@@ -1166,7 +1166,7 @@ export default function DashboardPage() {
               ].map((item, i) => (
                 <button key={item.label} type="button" onClick={item.action} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px', border: 'none', borderTop: i > 0 ? '1px solid #f1f5f9' : 'none', background: '#fff', fontSize: 14, fontWeight: 600, color: '#0f172a', cursor: 'pointer', textAlign: 'left' }}>
                   <span>{item.label}</span>
-                  <span style={{ color: '#94a3b8' }}>&gt;</span>
+                  <span style={{ color: '#94a3b8', display: 'inline-flex' }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
                 </button>
               ))}
             </div>
