@@ -66,6 +66,8 @@ export default function AdminDashboard() {
   const [posSearch, setPosSearch] = useState('');
   const [adminTrade, setAdminTrade] = useState({ userId: '', symbol: 'NIFTY 50', side: 'BUY', qty: '1', price: '25300' });
   const [tradeBusy, setTradeBusy] = useState(false);
+  const [instForm, setInstForm] = useState({ symbolName: '', yahooTicker: '', segment: 'NSE FO' });
+  const [instBusy, setInstBusy] = useState(false);
 
   // Create Admin state
   const [newAdmin, setNewAdmin] = useState({ newAdminId: '', name: '', password: '' });
@@ -787,6 +789,47 @@ export default function AdminDashboard() {
                     <p>{openPositions.length} open • {closedPositions.length} closed</p>
                   </div>
 
+
+                  
+                  {/* Add Market Instrument */}
+                  <div className="adm-card" style={{ marginBottom: 16 }}>
+                    <div className="adm-card-title" style={{ marginBottom: 10 }}>Add Market Instrument / Script</div>
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        setInstBusy(true);
+                        try {
+                          const r = await fetch('/api/admin/overview', {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(instForm),
+                          });
+                          const d = await r.json().catch(() => ({}));
+                          if (r.ok) {
+                            showToast(d.message || 'Instrument added');
+                            setInstForm({ symbolName: '', yahooTicker: '', segment: 'NSE FO' });
+                          } else {
+                            showToast(d.error || 'Failed to add instrument', 'error');
+                          }
+                        } finally {
+                          setInstBusy(false);
+                        }
+                      }}
+                      style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}
+                    >
+                      <input className="adm-input" style={{ minWidth: 0, height: 40 }} required placeholder="Symbol (e.g. TATAMOTORS)" value={instForm.symbolName} onChange={(e) => setInstForm({ ...instForm, symbolName: e.target.value })} />
+                      <input className="adm-input" style={{ minWidth: 0, height: 40 }} required placeholder="Yahoo Ticker (e.g. TATAMOTORS.NS)" value={instForm.yahooTicker} onChange={(e) => setInstForm({ ...instForm, yahooTicker: e.target.value })} />
+                      <select className="adm-select" value={instForm.segment} onChange={(e) => setInstForm({ ...instForm, segment: e.target.value })}>
+                        <option value="NSE FO">NSE FO</option>
+                        <option value="MCX_FO">MCX_FO</option>
+                        <option value="FOREX">FOREX</option>
+                        <option value="COMEX">COMEX</option>
+                      </select>
+                      <button type="submit" disabled={instBusy} className="adm-primary-btn" style={{ marginTop: 0 }}>
+                        {instBusy ? 'Adding...' : '+ Add Script'}
+                      </button>
+                    </form>
+                  </div>
 
                   {/* Place Trade for User */}
                   <div className="adm-card" style={{ marginBottom: 16 }}>

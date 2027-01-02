@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { connectDB } from '@/lib/mongodb';
-import { User, Order, Position, DepositRequest, WithdrawRequest } from '@/lib/models';
+import { User, Order, Position, DepositRequest, WithdrawRequest, AppSetting } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
 
@@ -167,5 +167,35 @@ export async function POST(req) {
   } catch (err) {
     console.error('Admin place trade error:', err);
     return NextResponse.json({ error: 'Failed to place trade' }, { status: 500 });
+  }
+}
+
+export async function PUT(req) {
+  try {
+    if (!(await isAdmin())) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const { symbolName, yahooTicker, segment } = await req.json();
+    if (!symbolName || !yahooTicker) {
+      return NextResponse.json({ error: 'Symbol name and Yahoo ticker are required' }, { status: 400 });
+    }
+    await connectDB();
+    const setting = await AppSetting.findOne({ key: 'custom_instruments' });
+    let list = [];
+    try { list = JSON.parse(setting?.value || '[]'); } catch {}
+    list.push({
+      key: symbolName.replace(/\s+/g, '').toUpperCase(),
+      name: symbolName.toUpperCase(),
+      yahoo: yahooTicker.trim(),
+      sub: segment || 'NSE FO',
+    });
+    await AppSetting.findOneAndUpdate(
+      { key: 'custom_instruments' },
+      { value: JSON.stringify(list) },
+      { upsert: true, new: true }
+    );
+    return NextResponse.json({ ok: true, message: `${symbolName.toUpperCase()} added to Market` });
+  } catch (err) {
+    return NextResponse.json({ error: 'Failed to add instrument' }, { status: 500 });
   }
 }
