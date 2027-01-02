@@ -959,12 +959,14 @@ export default function AdminDashboard() {
                 value={balAdjust[actionModalUser._id] || ''}
                 onChange={(e) => setBalAdjust((prev) => ({ ...prev, [actionModalUser._id]: e.target.value }))}
               />
-              <button className="adm-btn-sm green" style={{ width: '100%', height: 38 }} disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(actionModalUser._id, 'add')}>
-                {balBusy === actionModalUser._id + '_add' ? <span style={{ width: 12, height: 12, border: '2px solid #059669', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'admSpin 0.7s linear infinite' }} /> : '+ Add'}
-              </button>
-              <button className="adm-btn-sm red" style={{ width: '100%', height: 38 }} disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(actionModalUser._id, 'deduct')}>
-                {balBusy === actionModalUser._id + '_deduct' ? <span style={{ width: 12, height: 12, border: '2px solid #dc2626', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'admSpin 0.7s linear infinite' }} /> : '- Deduct'}
-              </button>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <button className="adm-btn-sm green" style={{ width: '100%', height: 38 }} disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(actionModalUser._id, 'add')}>
+                  {balBusy === actionModalUser._id + '_add' ? <span style={{ width: 12, height: 12, border: '2px solid #059669', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'admSpin 0.7s linear infinite' }} /> : '+ Add'}
+                </button>
+                <button className="adm-btn-sm red" style={{ width: '100%', height: 38 }} disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(actionModalUser._id, 'deduct')}>
+                  {balBusy === actionModalUser._id + '_deduct' ? <span style={{ width: 12, height: 12, border: '2px solid #dc2626', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'admSpin 0.7s linear infinite' }} /> : '- Deduct'}
+                </button>
+              </div>
               <button className="adm-btn-sm green" style={{ width: '100%', height: 38 }} onClick={() => { handleKyc(actionModalUser._id, 'Verified'); setActionModalUser(null); }}>Verify</button>
               <button className="adm-btn-sm amber" style={{ width: '100%', height: 38 }} onClick={() => { handleKyc(actionModalUser._id, 'Rejected'); setActionModalUser(null); }}>Reject</button>
               <button className="adm-btn-sm red" style={{ width: '100%', height: 38 }} onClick={() => { handleRemoveUser(actionModalUser._id); setActionModalUser(null); }}>Remove</button>
