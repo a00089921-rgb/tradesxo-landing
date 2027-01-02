@@ -49,7 +49,7 @@ export default function AdminDashboard() {
   const [zoomScale, setZoomScale] = useState(1);
   const [balAdjust, setBalAdjust] = useState({});
   const [balBusy, setBalBusy] = useState(null);
-  const [openMenuUserId, setOpenMenuUserId] = useState(null);
+  const [actionModalUser, setActionModalUser] = useState(null);
 
   // Pay tab state
   const [paySubTab, setPaySubTab] = useState('deposits'); // 'deposits' | 'withdrawals'
@@ -569,20 +569,14 @@ export default function AdminDashboard() {
                               type="button"
                               className="adm-icon-btn"
                               style={{ width: 32, height: 32 }}
-                              onClick={() => setOpenMenuUserId(openMenuUserId === u._id ? null : u._id)}
+                              onClick={() => setActionModalUser(u)}
                               aria-label="User actions"
                             >
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
                             </button>
                           </div>
 
-                          <div className="adm-uc-name">{u.fullName || 'Unnamed User'}</div>
-                          <div className="adm-uc-meta">
-                            <span>{u.mobile}</span>
-                            {u.email && <span> • {u.email}</span>}
-                          </div>
-
-                          <div className="adm-uc-stats">
+                          <div className="adm-uc-stats" style={{ marginTop: 8, marginBottom: 10 }}>
                             <div>
                               <div className="adm-stat-lbl">BALANCE</div>
                               <div className="adm-stat-val">{formatINR(u.balance)}</div>
@@ -597,57 +591,11 @@ export default function AdminDashboard() {
                             </div>
                           </div>
 
-                          {/* Full-Width Stacked Controls inside Three-Dots Menu */}
-                          {openMenuUserId === u._id && (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10, paddingTop: 10, borderTop: '1px solid #f1f5f9' }}>
-                            <input
-                              type="number"
-                              className="adm-input"
-                              style={{ width: '100%', height: 40, flex: 'none', boxSizing: 'border-box' }}
-                              placeholder="Amount ₹"
-                              value={balAdjust[u._id] || ''}
-                              onChange={(e) => setBalAdjust((prev) => ({ ...prev, [u._id]: e.target.value }))}
-                            />
-                            <button className="adm-btn-sm green" style={{ width: '100%', height: 36 }} disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(u._id, 'add')}>
-                              {balBusy === u._id + '_add' ? <span style={{ width: 12, height: 12, border: '2px solid #059669', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'admSpin 0.7s linear infinite' }} /> : '+ Add'}
-                            </button>
-                            <button className="adm-btn-sm red" style={{ width: '100%', height: 36 }} disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(u._id, 'deduct')}>
-                              {balBusy === u._id + '_deduct' ? <span style={{ width: 12, height: 12, border: '2px solid #dc2626', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'admSpin 0.7s linear infinite' }} /> : '- Deduct'}
-                            </button>
-                            <button className="adm-btn-sm green" style={{ width: '100%', height: 36 }} onClick={() => handleKyc(u._id, 'Verified')}>Verify</button>
-                            <button className="adm-btn-sm amber" style={{ width: '100%', height: 36 }} onClick={() => handleKyc(u._id, 'Rejected')}>Reject</button>
-                            <button className="adm-btn-sm red" style={{ width: '100%', height: 36 }} onClick={() => handleRemoveUser(u._id)}>Remove</button>
-                            <button
-                              className="adm-btn-sm outline"
-                              style={{ width: '100%', height: 36 }}
-                              onClick={async () => {
-                                setSelectedUser(u);
-                                const r = await fetch(`/api/admin/users?id=${u._id}`, { cache: 'no-store' });
-                                if (r.ok) {
-                                  const d = await r.json();
-                                  if (d?.user) setSelectedUser(d.user);
-                                }
-                              }}
-                            >
-                              View KYC
-                            </button>
-                            <button
-                              className="adm-btn-sm"
-                              style={{ width: '100%', height: 36, background: '#2563eb', color: '#fff' }}
-                              onClick={async () => {
-                                const res = await fetch('/api/admin/users', {
-                                  method: 'POST',
-                                  headers: { 'Content-Type': 'application/json' },
-                                  body: JSON.stringify({ id: u._id }),
-                                });
-                                if (res.ok) window.open('/dashboard', '_blank');
-                                else showToast('Failed to login as user', 'error');
-                              }}
-                            >
-                              Login as User
-                            </button>
+                          <div className="adm-uc-name">{u.fullName || 'Unnamed User'}</div>
+                          <div className="adm-uc-meta">
+                            <span>{u.mobile}</span>
+                            {u.email && <span> • {u.email}</span>}
                           </div>
-                          )}
                         </div>
                       ))
                     )}
@@ -914,6 +862,69 @@ export default function AdminDashboard() {
       </nav>
 
       
+      
+      {/* User Actions Dialog */}
+      {actionModalUser && (
+        <div className="adm-modal-backdrop" onClick={() => setActionModalUser(null)}>
+          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-head">
+              <h3>{actionModalUser.fullName || 'User Actions'}</h3>
+              <button className="adm-icon-btn" onClick={() => setActionModalUser(null)}>✕</button>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <input
+                type="number"
+                className="adm-input"
+                style={{ width: '100%', height: 40, flex: 'none', boxSizing: 'border-box' }}
+                placeholder="Amount ₹"
+                value={balAdjust[actionModalUser._id] || ''}
+                onChange={(e) => setBalAdjust((prev) => ({ ...prev, [actionModalUser._id]: e.target.value }))}
+              />
+              <button className="adm-btn-sm green" style={{ width: '100%', height: 38 }} disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(actionModalUser._id, 'add')}>
+                {balBusy === actionModalUser._id + '_add' ? <span style={{ width: 12, height: 12, border: '2px solid #059669', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'admSpin 0.7s linear infinite' }} /> : '+ Add'}
+              </button>
+              <button className="adm-btn-sm red" style={{ width: '100%', height: 38 }} disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(actionModalUser._id, 'deduct')}>
+                {balBusy === actionModalUser._id + '_deduct' ? <span style={{ width: 12, height: 12, border: '2px solid #dc2626', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'admSpin 0.7s linear infinite' }} /> : '- Deduct'}
+              </button>
+              <button className="adm-btn-sm green" style={{ width: '100%', height: 38 }} onClick={() => { handleKyc(actionModalUser._id, 'Verified'); setActionModalUser(null); }}>Verify</button>
+              <button className="adm-btn-sm amber" style={{ width: '100%', height: 38 }} onClick={() => { handleKyc(actionModalUser._id, 'Rejected'); setActionModalUser(null); }}>Reject</button>
+              <button className="adm-btn-sm red" style={{ width: '100%', height: 38 }} onClick={() => { handleRemoveUser(actionModalUser._id); setActionModalUser(null); }}>Remove</button>
+              <button
+                className="adm-btn-sm outline"
+                style={{ width: '100%', height: 38 }}
+                onClick={async () => {
+                  const target = actionModalUser;
+                  setActionModalUser(null);
+                  setSelectedUser(target);
+                  const r = await fetch(`/api/admin/users?id=${target._id}`, { cache: 'no-store' });
+                  if (r.ok) {
+                    const d = await r.json();
+                    if (d?.user) setSelectedUser(d.user);
+                  }
+                }}
+              >
+                View KYC
+              </button>
+              <button
+                className="adm-btn-sm"
+                style={{ width: '100%', height: 38, background: '#2563eb', color: '#fff' }}
+                onClick={async () => {
+                  const res = await fetch('/api/admin/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: actionModalUser._id }),
+                  });
+                  if (res.ok) window.open('/dashboard', '_blank');
+                  else showToast('Failed to login as user', 'error');
+                }}
+              >
+                Login as User
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Reject Reason Dialog */}
       {rejectModal && (
         <div className="adm-modal-backdrop" onClick={() => setRejectModal(null)}>
