@@ -9,16 +9,6 @@ export async function GET() {
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     await connectDB();
-    const now = new Date();
-    const istOffsetMs = 5.5 * 60 * 60 * 1000;
-    const istNow = new Date(now.getTime() + istOffsetMs);
-    const istMidnight = new Date(Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate()) - istOffsetMs);
-
-    await Promise.all([
-      Position.deleteMany({ userId: session.userId, status: { $ne: 'Active' }, updatedAt: { $lt: istMidnight } }),
-      Order.deleteMany({ userId: session.userId, createdAt: { $lt: istMidnight } }),
-    ]);
-
     const [orders, positions, user] = await Promise.all([
       Order.find({ userId: session.userId }).sort({ createdAt: -1 }),
       Position.find({ userId: session.userId }).sort({ createdAt: -1 }),
