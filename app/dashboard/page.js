@@ -1242,15 +1242,15 @@ export default function DashboardPage() {
 
               {/* HIGH LOW OPEN PREV CLOSE */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, textAlign: 'center', marginTop: 12, padding: '8px 0', borderTop: '1px solid #f1f5f9', borderBottom: '1px solid #f1f5f9' }}>
-                <div><div style={{ fontSize: 9.5, color: '#94a3b8', fontWeight: 700 }}>HIGH</div><div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{(lp * 1.006).toFixed(2)}</div></div>
-                <div><div style={{ fontSize: 9.5, color: '#94a3b8', fontWeight: 700 }}>LOW</div><div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{(lp * 0.994).toFixed(2)}</div></div>
-                <div><div style={{ fontSize: 9.5, color: '#94a3b8', fontWeight: 700 }}>OPEN</div><div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{lp.toFixed(2)}</div></div>
-                <div><div style={{ fontSize: 9.5, color: '#94a3b8', fontWeight: 700 }}>PREV CLOSE</div><div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{lp.toFixed(2)}</div></div>
+                <div><div style={{ fontSize: 9.5, color: '#94a3b8', fontWeight: 700 }}>HIGH</div><div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{orderSheet.high || lp.toFixed(2)}</div></div>
+                <div><div style={{ fontSize: 9.5, color: '#94a3b8', fontWeight: 700 }}>LOW</div><div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{orderSheet.low || lp.toFixed(2)}</div></div>
+                <div><div style={{ fontSize: 9.5, color: '#94a3b8', fontWeight: 700 }}>OPEN</div><div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{orderSheet.open || lp.toFixed(2)}</div></div>
+                <div><div style={{ fontSize: 9.5, color: '#94a3b8', fontWeight: 700 }}>PREV CLOSE</div><div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{orderSheet.prevClose || lp.toFixed(2)}</div></div>
               </div>
 
               {/* Lot Info */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, padding: '7px 10px', borderRadius: 9, border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: 11.5, color: '#475569' }}>
-                <span>Lot Size <strong>1</strong></span>
+                <span>Lot Size <strong>{orderSheet.name.includes('NIFTY BANK') ? 30 : orderSheet.name.includes('NIFTY') ? 65 : orderSheet.name.includes('SENSEX') ? 20 : 1}</strong></span>
                 <span>Order Lots <strong>{lot}</strong></span>
                 <span>Max Lots <strong>50</strong></span>
               </div>

@@ -40,8 +40,11 @@ async function fetchYahooQuote(symbol) {
     if (!meta || !meta.regularMarketPrice) return null;
     const price = Number(meta.regularMarketPrice);
     const prev = Number(meta.chartPreviousClose || meta.previousClose || price);
+    const high = Number(meta.regularMarketDayHigh || price);
+    const low = Number(meta.regularMarketDayLow || price);
+    const open = Number(meta.regularMarketOpen || prev);
     const pct = prev ? ((price - prev) / prev) * 100 : 0;
-    return { price, pct, up: pct >= 0 };
+    return { price, pct, up: pct >= 0, high, low, open, prev };
   } catch {
     return null;
   }
@@ -80,6 +83,10 @@ export async function GET(req) {
               price: q ? fmtPrice(q.price, false) : '0.00',
               chg: q ? fmtChg(q.pct) : '+0.00%',
               up: q ? q.up : true,
+              high: q ? fmtPrice(q.high, false) : '0.00',
+              low: q ? fmtPrice(q.low, false) : '0.00',
+              open: q ? fmtPrice(q.open, false) : '0.00',
+              prevClose: q ? fmtPrice(q.prev, false) : '0.00',
             };
           });
 
@@ -90,6 +97,10 @@ export async function GET(req) {
               price: q ? fmtPrice(q.price, true) : '0.0000',
               chg: q ? fmtChg(q.pct) : '+0.00%',
               up: q ? q.up : true,
+              high: q ? fmtPrice(q.high, true) : '0.0000',
+              low: q ? fmtPrice(q.low, true) : '0.0000',
+              open: q ? fmtPrice(q.open, true) : '0.0000',
+              prevClose: q ? fmtPrice(q.prev, true) : '0.0000',
             };
           });
 
@@ -100,6 +111,10 @@ export async function GET(req) {
               price: q ? fmtPrice(q.price, false) : '0.00',
               chg: q ? fmtChg(q.pct) : '+0.00%',
               up: q ? q.up : true,
+              high: q ? fmtPrice(q.high, false) : '0.00',
+              low: q ? fmtPrice(q.low, false) : '0.00',
+              open: q ? fmtPrice(q.open, false) : '0.00',
+              prevClose: q ? fmtPrice(q.prev, false) : '0.00',
             };
           });
 
