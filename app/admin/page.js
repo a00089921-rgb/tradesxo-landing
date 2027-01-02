@@ -591,8 +591,8 @@ export default function AdminDashboard() {
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                             <input
                               type="number"
-                              className="adm-input-sm"
-                              style={{ width: '100%', height: 38 }}
+                              className="adm-input"
+                              style={{ width: '100%', height: 40, flex: 'none', boxSizing: 'border-box' }}
                               placeholder="Amount ₹"
                               value={balAdjust[u._id] || ''}
                               onChange={(e) => setBalAdjust((prev) => ({ ...prev, [u._id]: e.target.value }))}
