@@ -37,6 +37,7 @@ export default function AdminDashboard() {
   const [users, setUsers] = useState([]);
   const [walletAdmin, setWalletAdmin] = useState({ deposits: [], withdraws: [], qrImage: '' });
   const [loading, setLoading] = useState(true);
+  const [usersLoading, setUsersLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   // Users tab state
@@ -86,6 +87,7 @@ export default function AdminDashboard() {
           const d = await r.json();
           if (d?.users) setUsers(d.users);
         }
+        setUsersLoading(false);
       });
       const wP = fetch('/api/admin/wallet', { cache: 'no-store' }).then(async (r) => {
         if (r.ok) {
@@ -545,7 +547,12 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="adm-list-grid">
-                    {pagedUsers.length === 0 ? (
+                    {usersLoading && users.length === 0 ? (
+                      <div className="adm-loading" style={{ minHeight: 200 }}>
+                        <div className="adm-spinner" />
+                        <span>Loading users...</span>
+                      </div>
+                    ) : pagedUsers.length === 0 ? (
                       <div className="adm-empty">No users found.</div>
                     ) : (
                       pagedUsers.map((u) => (
