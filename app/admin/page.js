@@ -557,7 +557,6 @@ export default function AdminDashboard() {
                                 {u.kycStatus || 'Pending'}
                               </span>
                             </div>
-                            <button className="adm-btn-sm outline" onClick={() => setSelectedUser(u)}>View KYC</button>
                           </div>
 
                           <div className="adm-uc-name">{u.fullName || 'Unnamed User'}</div>
@@ -581,28 +580,41 @@ export default function AdminDashboard() {
                             </div>
                           </div>
 
-                          {/* Balance Adjust */}
-                          <div className="adm-bal-row">
+                          {/* Full-Width Stacked Controls */}
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                             <input
                               type="number"
                               className="adm-input-sm"
+                              style={{ width: '100%', height: 38 }}
                               placeholder="Amount ₹"
                               value={balAdjust[u._id] || ''}
                               onChange={(e) => setBalAdjust((prev) => ({ ...prev, [u._id]: e.target.value }))}
                             />
-                            <button className="adm-btn-sm green" disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(u._id, 'add')}>
+                            <button className="adm-btn-sm green" style={{ width: '100%', height: 36 }} disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(u._id, 'add')}>
                               {balBusy === u._id + '_add' ? <span style={{ width: 12, height: 12, border: '2px solid #059669', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'admSpin 0.7s linear infinite' }} /> : '+ Add'}
                             </button>
-                            <button className="adm-btn-sm red" disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(u._id, 'deduct')}>
+                            <button className="adm-btn-sm red" style={{ width: '100%', height: 36 }} disabled={Boolean(balBusy)} onClick={() => handleBalanceAdjust(u._id, 'deduct')}>
                               {balBusy === u._id + '_deduct' ? <span style={{ width: 12, height: 12, border: '2px solid #dc2626', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'admSpin 0.7s linear infinite' }} /> : '- Deduct'}
                             </button>
-                          </div>
-
-                          {/* Quick Actions */}
-                          <div className="adm-uc-actions">
-                            <button className="adm-btn-sm green" onClick={() => handleKyc(u._id, 'Verified')}>Verify</button>
-                            <button className="adm-btn-sm amber" onClick={() => handleKyc(u._id, 'Rejected')}>Reject</button>
-                            <button className="adm-btn-sm red" onClick={() => handleRemoveUser(u._id)}>Remove</button>
+                            <button className="adm-btn-sm green" style={{ width: '100%', height: 36 }} onClick={() => handleKyc(u._id, 'Verified')}>Verify</button>
+                            <button className="adm-btn-sm amber" style={{ width: '100%', height: 36 }} onClick={() => handleKyc(u._id, 'Rejected')}>Reject</button>
+                            <button className="adm-btn-sm red" style={{ width: '100%', height: 36 }} onClick={() => handleRemoveUser(u._id)}>Remove</button>
+                            <button className="adm-btn-sm outline" style={{ width: '100%', height: 36 }} onClick={() => setSelectedUser(u)}>View KYC</button>
+                            <button
+                              className="adm-btn-sm"
+                              style={{ width: '100%', height: 36, background: '#2563eb', color: '#fff' }}
+                              onClick={async () => {
+                                const res = await fetch('/api/admin/users', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ id: u._id }),
+                                });
+                                if (res.ok) window.open('/dashboard', '_blank');
+                                else showToast('Failed to login as user', 'error');
+                              }}
+                            >
+                              Login as User
+                            </button>
                           </div>
                         </div>
                       ))
