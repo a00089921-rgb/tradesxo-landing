@@ -9,11 +9,13 @@ export async function GET() {
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     await connectDB();
-    const [user, deposits, withdraws, qrSetting] = await Promise.all([
+    const [user, deposits, withdraws, qrSetting, upiSetting, bankSetting] = await Promise.all([
       User.findById(session.id).select('balance fullName'),
       DepositRequest.find({ userId: session.userId }).sort({ createdAt: -1 }),
       WithdrawRequest.find({ userId: session.userId }).sort({ createdAt: -1 }),
       AppSetting.findOne({ key: 'payment_qr' }),
+      AppSetting.findOne({ key: 'payment_upi' }),
+      AppSetting.findOne({ key: 'payment_bank' }),
     ]);
 
     return NextResponse.json({
@@ -21,6 +23,8 @@ export async function GET() {
       deposits,
       withdraws,
       qrImage: qrSetting?.value || '',
+      upiId: upiSetting?.value || '',
+      bankDetails: bankSetting?.value || '',
     });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });

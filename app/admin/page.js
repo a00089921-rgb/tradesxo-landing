@@ -651,7 +651,7 @@ export default function AdminDashboard() {
                         <input
                           className="adm-input"
                           style={{ height: 38, flex: 'none' }}
-                          placeholder="Bank Account & IFSC"
+                          placeholder="Bank Account, IFSC & Branch (e.g. HDFC • A/C 123456 • IFSC HDFC0001 • Mumbai)"
                           value={walletAdmin.bankDetails || ''}
                           onChange={(e) => setWalletAdmin((p) => ({ ...p, bankDetails: e.target.value }))}
                         />

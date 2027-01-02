@@ -105,7 +105,7 @@ export default function DashboardPage() {
   const [orders, setOrders] = useState([]);
   const [positions, setPositions] = useState([]);
   const [balance, setBalance] = useState(0);
-  const [walletData, setWalletData] = useState({ deposits: [], withdraws: [], qrImage: '' });
+  const [walletData, setWalletData] = useState({ deposits: [], withdraws: [], qrImage: '', upiId: '', bankDetails: '' });
   const [walletMode, setWalletMode] = useState('none'); // 'none' | 'deposit' | 'withdraw'
   const [depStep, setDepStep] = useState(1);
   const [wdStep, setWdStep] = useState(1);
@@ -160,7 +160,7 @@ export default function DashboardPage() {
     loadOrders();
     fetch('/api/wallet').then((r) => r.json()).then((d) => {
       if (d.balance !== undefined) setBalance(d.balance);
-      setWalletData({ deposits: d.deposits || [], withdraws: d.withdraws || [], qrImage: d.qrImage || '' });
+      setWalletData({ deposits: d.deposits || [], withdraws: d.withdraws || [], qrImage: d.qrImage || '', upiId: d.upiId || '', bankDetails: d.bankDetails || '' });
     }).catch(() => {});
 
     const loadMarket = () => {
@@ -1030,6 +1030,16 @@ export default function DashboardPage() {
                           <img src={walletData.qrImage} alt="Payment QR" style={{ width: 180, height: 180, objectFit: 'contain' }} />
                         ) : (
                           <div style={{ padding: '24px 0', color: 'var(--muted)', fontSize: '0.85rem' }}>Admin QR not uploaded yet.</div>
+                        )}
+                        {walletData.upiId && (
+                          <div style={{ marginTop: 10, padding: '8px 10px', background: '#f8fafc', borderRadius: 8, fontSize: 12.5, color: '#0f172a', fontWeight: 700 }}>
+                            UPI ID: {walletData.upiId}
+                          </div>
+                        )}
+                        {walletData.bankDetails && (
+                          <div style={{ marginTop: 6, padding: '8px 10px', background: '#f8fafc', borderRadius: 8, fontSize: 12, color: '#334155', fontWeight: 600 }}>
+                            Bank: {walletData.bankDetails}
+                          </div>
                         )}
                       </div>
                       <label className="field"><span>UTR / Transaction ID *</span><input required placeholder="UTR number" value={depForm.utr} onChange={(e) => setDepForm({ ...depForm, utr: e.target.value })} /></label>
