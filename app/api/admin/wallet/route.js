@@ -9,12 +9,20 @@ export async function GET() {
     if (!session || session.role !== 'admin') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     await connectDB();
-    const [deposits, withdraws, qrSetting] = await Promise.all([
+    const [deposits, withdraws, qrSetting, upiSetting, bankSetting] = await Promise.all([
       DepositRequest.find({}).sort({ createdAt: -1 }),
       WithdrawRequest.find({}).sort({ createdAt: -1 }),
       AppSetting.findOne({ key: 'payment_qr' }),
+      AppSetting.findOne({ key: 'payment_upi' }),
+      AppSetting.findOne({ key: 'payment_bank' }),
     ]);
-    return NextResponse.json({ deposits, withdraws, qrImage: qrSetting?.value || '' });
+    return NextResponse.json({
+      deposits,
+      withdraws,
+      qrImage: qrSetting?.value || '',
+      upiId: upiSetting?.value || '',
+      bankDetails: bankSetting?.value || '',
+    });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
@@ -26,13 +34,17 @@ export async function POST(req) {
     if (!session || session.role !== 'admin') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     await connectDB();
-    const { qrImage } = await req.json();
-    await AppSetting.findOneAndUpdate(
-      { key: 'payment_qr' },
-      { value: qrImage || '' },
-      { upsert: true, new: true }
-    );
-    return NextResponse.json({ message: 'Payment QR updated!' });
+    const { qrImage, upiId, bankDetails } = await req.json();
+    if (qrImage !== undefined) {
+      await AppSetting.findOneAndUpdate({ key: 'payment_qr' }, { value: qrImage || '' }, { upsert: true, new: true });
+    }
+    if (upiId !== undefined) {
+      await AppSetting.findOneAndUpdate({ key: 'payment_upi' }, { value: upiId || '' }, { upsert: true, new: true });
+    }
+    if (bankDetails !== undefined) {
+      await AppSetting.findOneAndUpdate({ key: 'payment_bank' }, { value: bankDetails || '' }, { upsert: true, new: true });
+    }
+    return NextResponse.json({ message: 'Payment details updated!' });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

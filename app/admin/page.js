@@ -35,7 +35,7 @@ export default function AdminDashboard() {
     orders: [],
   });
   const [users, setUsers] = useState([]);
-  const [walletAdmin, setWalletAdmin] = useState({ deposits: [], withdraws: [], qrImage: '' });
+  const [walletAdmin, setWalletAdmin] = useState({ deposits: [], withdraws: [], qrImage: '', upiId: '', bankDetails: '' });
   const [loading, setLoading] = useState(true);
   const [usersLoading, setUsersLoading] = useState(true);
   const [walletLoading, setWalletLoading] = useState(true);
@@ -99,7 +99,7 @@ export default function AdminDashboard() {
       const wP = fetch('/api/admin/wallet', { cache: 'no-store' }).then(async (r) => {
         if (r.ok) {
           const d = await r.json();
-          if (d) setWalletAdmin({ deposits: d.deposits || [], withdraws: d.withdraws || [], qrImage: d.qrImage || '' });
+          if (d) setWalletAdmin({ deposits: d.deposits || [], withdraws: d.withdraws || [], qrImage: d.qrImage || '', upiId: d.upiId || '', bankDetails: d.bankDetails || '' });
         }
         setWalletLoading(false);
       });
@@ -638,6 +638,38 @@ export default function AdminDashboard() {
                         Upload New QR
                         <input type="file" accept="image/*" hidden onChange={handleQrUpload} />
                       </label>
+                      <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <input
+                          className="adm-input"
+                          style={{ height: 38, flex: 'none' }}
+                          placeholder="UPI ID (e.g. name@upi)"
+                          value={walletAdmin.upiId || ''}
+                          onChange={(e) => setWalletAdmin((p) => ({ ...p, upiId: e.target.value }))}
+                        />
+                        <input
+                          className="adm-input"
+                          style={{ height: 38, flex: 'none' }}
+                          placeholder="Bank Account & IFSC"
+                          value={walletAdmin.bankDetails || ''}
+                          onChange={(e) => setWalletAdmin((p) => ({ ...p, bankDetails: e.target.value }))}
+                        />
+                        <button
+                          type="button"
+                          className="adm-btn-sm green"
+                          style={{ height: 36 }}
+                          onClick={async () => {
+                            const r = await fetch('/api/admin/wallet', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ upiId: walletAdmin.upiId, bankDetails: walletAdmin.bankDetails }),
+                            });
+                            if (r.ok) showToast('UPI & Bank details saved');
+                            else showToast('Failed to save', 'error');
+                          }}
+                        >
+                          Save UPI &amp; Bank
+                        </button>
+                      </div>
                     </div>
                     <div className="adm-qr-preview">
                       {walletAdmin.qrImage ? (
