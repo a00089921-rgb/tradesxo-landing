@@ -54,6 +54,7 @@ export default function DashboardPage() {
   const [user, setUser] = useState(null);
   const [wdBusy, setWdBusy] = useState(false);
   const [depBusy, setDepBusy] = useState(false);
+  const [stmtLoading, setStmtLoading] = useState(false);
   const [showBalDrop, setShowBalDrop] = useState(false);
   const [bottomAlert, setBottomAlert] = useState(null);
 
@@ -827,6 +828,13 @@ export default function DashboardPage() {
             </div>
 
             <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {stmtLoading ? (
+              <div style={{ textAlign: 'center', padding: '60px 20px', color: '#64748b', fontSize: 13.5, fontWeight: 600 }}>
+                <div style={{ width: 32, height: 32, border: '3px solid #e2e8f0', borderTopColor: '#2563eb', borderRadius: '50%', margin: '0 auto 10px', animation: 'spin 0.7s linear infinite' }} />
+                Loading statement...
+              </div>
+            ) : (
+            <>
               {/* TOTAL P&L Card */}
               <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: '14px 16px', textAlign: 'center' }}>
                 <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', letterSpacing: '0.04em' }}>TOTAL P&amp;L</div>
@@ -1170,7 +1178,14 @@ export default function DashboardPage() {
             {/* Quick Links */}
             <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, overflow: 'hidden' }}>
               {[
-                { label: 'Settlement Bill & Statements', action: () => setView('statement') },
+                { label: 'Settlement Bill & Statements', action: () => {
+                  setView('statement');
+                  setStmtLoading(true);
+                  Promise.all([
+                    fetch('/api/orders', { cache: 'no-store' }).then((r) => r.json()).then((d) => { if (d.orders) setOrders(d.orders); if (d.positions) setPositions(d.positions); }).catch(() => {}),
+                    fetch('/api/wallet', { cache: 'no-store' }).then((r) => r.json()).then((w) => setWalletData({ deposits: w.deposits || [], withdraws: w.withdraws || [], qrImage: w.qrImage || '' })).catch(() => {}),
+                  ]).finally(() => setStmtLoading(false));
+                } },
                 { label: 'Orders', action: () => setView('orders') },
                 { label: 'Positions & Margin', action: () => setView('positions') },
                 { label: 'Settings', action: () => setView('settings') },
@@ -1383,7 +1398,22 @@ export default function DashboardPage() {
 
           <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 14 }}>
-              <strong style={{ fontSize: 14, color: '#0f172a' }}>Trading History ({orders.length})</strong>
+              <strong style={{ fontSize: 14, color: '#0f172a' }}>Positions &amp; Trading History ({positions.length + orders.length})</strong>
+              {positions.map((p) => (
+                <div key={p._id} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: '1px solid #f1f5f9', fontSize: 12 }}>
+                  <div>
+                    <strong>{p.side} {p.symbol}</strong> <span style={{ color: '#64748b' }}>x{p.qty}</span>
+                    <div style={{ fontSize: 10.5, color: '#94a3b8' }}>
+                      Open: {p.createdAt ? new Date(p.createdAt).toLocaleString('en-IN') : '—'}
+                      {p.status !== 'Active' && p.updatedAt ? ` • Closed: ${new Date(p.updatedAt).toLocaleString('en-IN')}` : ''}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <strong>₹{Number(p.avgPrice || p.entryPrice || 0).toFixed(2)}</strong>
+                    <div style={{ fontSize: 11, color: p.status === 'Active' ? '#2563eb' : '#059669' }}>{p.status}</div>
+                  </div>
+                </div>
+              ))}
               {orders.length === 0 ? (
                 <div style={{ fontSize: 12.5, color: '#94a3b8', marginTop: 8 }}>No trades yet.</div>
               ) : (
@@ -1411,6 +1441,8 @@ export default function DashboardPage() {
                 </div>
               ))}
             </div>
+            </>
+            )}
           </div>
         </div>
       )}
