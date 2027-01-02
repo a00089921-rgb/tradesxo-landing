@@ -10,7 +10,7 @@ export async function GET() {
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     await connectDB();
-    const user = await User.findById(session.id).select('-passwordHash');
+    const user = await User.findById(session.id).select('-passwordHash -panImage -aadharImage -selfieImage');
     if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
 
     return NextResponse.json({ user });
