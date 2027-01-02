@@ -414,6 +414,15 @@ export default function DashboardPage() {
               );
             })}
           </div>
+          {(['IndexFut', 'IndexOpt', 'StockFut'].includes(marketTab) && !isIndianMarketOpen({ key: 'NIFTY', sub: 'NSE FO' })) && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 14px', background: '#fef2f2', borderBottom: '1px solid #fecaca', color: '#dc2626', fontSize: 11.5, fontWeight: 700 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#ef4444', display: 'inline-block' }} />
+                <span>Market Closed ({new Date().getDay() === 6 ? 'Saturday Closure' : new Date().getDay() === 0 ? 'Sunday Closure' : 'Trading starts at 09:16 IST'})</span>
+              </div>
+              <span style={{ fontSize: 10.5, opacity: 0.85 }}>{marketTab === 'IndexFut' ? 'INDEX FUT' : marketTab === 'IndexOpt' ? 'INDEX OPT' : 'STOCK FUT'}</span>
+            </div>
+          )}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderBottom: '1px solid #f1f5f9' }}>
             <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, height: 38, padding: '0 12px', borderRadius: 10, border: '1px solid #cbd5e1', background: '#f8fafc' }}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
