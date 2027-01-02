@@ -920,61 +920,17 @@ export default function AdminDashboard() {
       
       {/* Create New User Dialog */}
       {newUserModal && (
-        <div className="adm-modal-backdrop" onClick={() => setNewUserModal(false)}>
-          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="adm-modal-head">
-              <h3>Create New User</h3>
-              <button className="adm-icon-btn" onClick={() => setNewUserModal(false)}>✕</button>
+        <div className="adm-modal-backdrop" onClick={() => { setNewUserModal(false); loadAll(false); }}>
+          <div className="adm-modal" style={{ width: 'min(96vw, 520px)', height: '85vh', padding: 12, display: 'flex', flexDirection: 'column' }} onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-head" style={{ marginBottom: 8 }}>
+              <h3>Register New User</h3>
+              <button className="adm-icon-btn" onClick={() => { setNewUserModal(false); loadAll(false); }}>✕</button>
             </div>
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                setCreatingUser(true);
-                try {
-                  const r = await fetch('/api/admin/users', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'create', ...newUserForm }),
-                  });
-                  const d = await r.json().catch(() => ({}));
-                  if (r.ok) {
-                    showToast('User created successfully');
-                    setNewUserModal(false);
-                    setNewUserForm({ fullName: '', mobile: '', email: '', address: '', password: '', panNumber: '', aadharNumber: '', bankAccount: '', ifscCode: '', balance: '' });
-                    loadAll(false);
-                  } else {
-                    showToast(d.error || 'Failed to create user', 'error');
-                  }
-                } finally {
-                  setCreatingUser(false);
-                }
-              }}
-              className="adm-form"
-            >
-              <label>Full Name *</label>
-              <input className="adm-input" style={{ height: 40, flex: 'none' }} required placeholder="e.g. Rahul Sharma" value={newUserForm.fullName} onChange={(e) => setNewUserForm({ ...newUserForm, fullName: e.target.value })} />
-              <label>Mobile Number *</label>
-              <input className="adm-input" style={{ height: 40, flex: 'none' }} required placeholder="10-digit mobile" value={newUserForm.mobile} onChange={(e) => setNewUserForm({ ...newUserForm, mobile: e.target.value })} />
-              <label>Email</label>
-              <input className="adm-input" style={{ height: 40, flex: 'none' }} type="email" placeholder="user@example.com" value={newUserForm.email} onChange={(e) => setNewUserForm({ ...newUserForm, email: e.target.value })} />
-              <label>Address</label>
-              <input className="adm-input" style={{ height: 40, flex: 'none' }} placeholder="House No, Street, Area" value={newUserForm.address} onChange={(e) => setNewUserForm({ ...newUserForm, address: e.target.value })} />
-              <label>Password *</label>
-              <input className="adm-input" style={{ height: 40, flex: 'none' }} type="password" required placeholder="Password" value={newUserForm.password} onChange={(e) => setNewUserForm({ ...newUserForm, password: e.target.value })} />
-              <label>PAN Number</label>
-              <input className="adm-input" style={{ height: 40, flex: 'none' }} placeholder="ABCDE1234F" value={newUserForm.panNumber} onChange={(e) => setNewUserForm({ ...newUserForm, panNumber: e.target.value })} />
-              <label>Aadhar Number</label>
-              <input className="adm-input" style={{ height: 40, flex: 'none' }} placeholder="12-digit Aadhar" value={newUserForm.aadharNumber} onChange={(e) => setNewUserForm({ ...newUserForm, aadharNumber: e.target.value })} />
-              <label>Bank Account Number</label>
-              <input className="adm-input" style={{ height: 40, flex: 'none' }} placeholder="Account Number" value={newUserForm.bankAccount} onChange={(e) => setNewUserForm({ ...newUserForm, bankAccount: e.target.value })} />
-              <label>IFSC Code</label>
-              <input className="adm-input" style={{ height: 40, flex: 'none' }} placeholder="HDFC0001234" value={newUserForm.ifscCode} onChange={(e) => setNewUserForm({ ...newUserForm, ifscCode: e.target.value })} />
-              <label>Initial Balance (₹)</label>
-              <input className="adm-input" style={{ height: 40, flex: 'none' }} type="number" placeholder="0" value={newUserForm.balance} onChange={(e) => setNewUserForm({ ...newUserForm, balance: e.target.value })} />
-              <button type="submit" disabled={creatingUser} className="adm-primary-btn">
-                {creatingUser ? 'Creating...' : 'Create User'}
-              </button>
-            </form>
+            <iframe
+              src="/open-account"
+              title="Register New User"
+              style={{ flex: 1, width: '100%', border: '1px solid #e2e8f0', borderRadius: 10 }}
+            />
           </div>
         </div>
       )}
