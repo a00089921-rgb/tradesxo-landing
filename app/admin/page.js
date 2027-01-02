@@ -38,6 +38,7 @@ export default function AdminDashboard() {
   const [walletAdmin, setWalletAdmin] = useState({ deposits: [], withdraws: [], qrImage: '' });
   const [loading, setLoading] = useState(true);
   const [usersLoading, setUsersLoading] = useState(true);
+  const [walletLoading, setWalletLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   // Users tab state
@@ -100,6 +101,7 @@ export default function AdminDashboard() {
           const d = await r.json();
           if (d) setWalletAdmin({ deposits: d.deposits || [], withdraws: d.withdraws || [], qrImage: d.qrImage || '' });
         }
+        setWalletLoading(false);
       });
       await Promise.all([ovP, uP, wP]);
     } catch (e) {
@@ -668,7 +670,12 @@ export default function AdminDashboard() {
 
                   {paySubTab === 'deposits' && (
                     <div className="adm-list-grid">
-                      {filteredDeposits.length === 0 ? (
+                      {walletLoading && walletAdmin.deposits.length === 0 ? (
+                        <div className="adm-loading" style={{ minHeight: 180 }}>
+                          <div className="adm-spinner" />
+                          <span>Loading payments...</span>
+                        </div>
+                      ) : filteredDeposits.length === 0 ? (
                         <div className="adm-empty">No deposit requests.</div>
                       ) : (
                         filteredDeposits.map((d) => (
