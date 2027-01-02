@@ -914,7 +914,7 @@ export default function AdminDashboard() {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ id: actionModalUser._id }),
                   });
-                  if (res.ok) window.open('/dashboard', '_blank');
+                  if (res.ok) window.location.href = '/dashboard';
                   else showToast('Failed to login as user', 'error');
                 }}
               >
