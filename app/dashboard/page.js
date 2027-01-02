@@ -53,6 +53,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [wdBusy, setWdBusy] = useState(false);
+  const [depBusy, setDepBusy] = useState(false);
   const [showBalDrop, setShowBalDrop] = useState(false);
   const [bottomAlert, setBottomAlert] = useState(null);
 
@@ -913,18 +914,25 @@ export default function DashboardPage() {
                       setDepStep(2);
                       return;
                     }
-                    const res = await fetch('/api/wallet', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ type: 'deposit', ...depForm }),
-                    });
-                    const d = await res.json();
-                    if (res.ok) {
-                      showToast('Request is waiting', 'success');
-                      setView('wallet');
-                      setDepStep(1);
-                      setDepForm({ amount: '', utr: '', proofImage: '' });
-                      fetch('/api/wallet').then((r) => r.json()).then((w) => setWalletData({ deposits: w.deposits || [], withdraws: w.withdraws || [], qrImage: w.qrImage || '' }));
+                    setDepBusy(true);
+                    try {
+                      const res = await fetch('/api/wallet', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ type: 'deposit', ...depForm }),
+                      });
+                      const d = await res.json();
+                      if (res.ok) {
+                        showToast('Request is waiting', 'success');
+                        setView('wallet');
+                        setDepStep(1);
+                        setDepForm({ amount: '', utr: '', proofImage: '' });
+                        fetch('/api/wallet').then((r) => r.json()).then((w) => setWalletData({ deposits: w.deposits || [], withdraws: w.withdraws || [], qrImage: w.qrImage || '' }));
+                      } else {
+                        showToast(d.error || 'Failed to submit deposit', 'error');
+                      }
+                    } finally {
+                      setDepBusy(false);
                     }
                   }}
                   className="form-grid"
@@ -1031,7 +1039,9 @@ export default function DashboardPage() {
                           }}
                         />
                       </label>
-                      <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Submit Deposit Request</button>
+                      <button type="submit" disabled={depBusy} className="btn btn-primary" style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                        {depBusy ? <span style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.35)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.7s linear infinite' }} /> : 'Submit Deposit Request'}
+                      </button>
                     </>
                   )}
                 </form>
