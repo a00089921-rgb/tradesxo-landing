@@ -51,7 +51,7 @@ export default function AdminDashboard() {
   const [balBusy, setBalBusy] = useState(null);
   const [actionModalUser, setActionModalUser] = useState(null);
   const [newUserModal, setNewUserModal] = useState(false);
-  const [newUserForm, setNewUserForm] = useState({ fullName: '', mobile: '', email: '', password: '', panNumber: '', aadharNumber: '', balance: '' });
+  const [newUserForm, setNewUserForm] = useState({ fullName: '', mobile: '', email: '', address: '', password: '', panNumber: '', aadharNumber: '', bankAccount: '', ifscCode: '', balance: '' });
   const [creatingUser, setCreatingUser] = useState(false);
 
   // Pay tab state
@@ -940,7 +940,7 @@ export default function AdminDashboard() {
                   if (r.ok) {
                     showToast('User created successfully');
                     setNewUserModal(false);
-                    setNewUserForm({ fullName: '', mobile: '', email: '', password: '', panNumber: '', aadharNumber: '', balance: '' });
+                    setNewUserForm({ fullName: '', mobile: '', email: '', address: '', password: '', panNumber: '', aadharNumber: '', bankAccount: '', ifscCode: '', balance: '' });
                     loadAll(false);
                   } else {
                     showToast(d.error || 'Failed to create user', 'error');
@@ -957,12 +957,18 @@ export default function AdminDashboard() {
               <input className="adm-input" style={{ height: 40, flex: 'none' }} required placeholder="10-digit mobile" value={newUserForm.mobile} onChange={(e) => setNewUserForm({ ...newUserForm, mobile: e.target.value })} />
               <label>Email</label>
               <input className="adm-input" style={{ height: 40, flex: 'none' }} type="email" placeholder="user@example.com" value={newUserForm.email} onChange={(e) => setNewUserForm({ ...newUserForm, email: e.target.value })} />
+              <label>Address</label>
+              <input className="adm-input" style={{ height: 40, flex: 'none' }} placeholder="House No, Street, Area" value={newUserForm.address} onChange={(e) => setNewUserForm({ ...newUserForm, address: e.target.value })} />
               <label>Password *</label>
               <input className="adm-input" style={{ height: 40, flex: 'none' }} type="password" required placeholder="Password" value={newUserForm.password} onChange={(e) => setNewUserForm({ ...newUserForm, password: e.target.value })} />
               <label>PAN Number</label>
               <input className="adm-input" style={{ height: 40, flex: 'none' }} placeholder="ABCDE1234F" value={newUserForm.panNumber} onChange={(e) => setNewUserForm({ ...newUserForm, panNumber: e.target.value })} />
               <label>Aadhar Number</label>
               <input className="adm-input" style={{ height: 40, flex: 'none' }} placeholder="12-digit Aadhar" value={newUserForm.aadharNumber} onChange={(e) => setNewUserForm({ ...newUserForm, aadharNumber: e.target.value })} />
+              <label>Bank Account Number</label>
+              <input className="adm-input" style={{ height: 40, flex: 'none' }} placeholder="Account Number" value={newUserForm.bankAccount} onChange={(e) => setNewUserForm({ ...newUserForm, bankAccount: e.target.value })} />
+              <label>IFSC Code</label>
+              <input className="adm-input" style={{ height: 40, flex: 'none' }} placeholder="HDFC0001234" value={newUserForm.ifscCode} onChange={(e) => setNewUserForm({ ...newUserForm, ifscCode: e.target.value })} />
               <label>Initial Balance (₹)</label>
               <input className="adm-input" style={{ height: 40, flex: 'none' }} type="number" placeholder="0" value={newUserForm.balance} onChange={(e) => setNewUserForm({ ...newUserForm, balance: e.target.value })} />
               <button type="submit" disabled={creatingUser} className="adm-primary-btn">
