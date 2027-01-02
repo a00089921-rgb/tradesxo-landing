@@ -127,7 +127,7 @@ export async function GET(req) {
       };
 
       await sendTick();
-      const iv = setInterval(sendTick, 2000);
+      const iv = setInterval(sendTick, 4000);
 
       req.signal?.addEventListener('abort', () => {
         closed = true;
