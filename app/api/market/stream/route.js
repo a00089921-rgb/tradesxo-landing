@@ -70,56 +70,64 @@ export async function GET(req) {
       const sendTick = async () => {
         if (closed) return;
         try {
-          const [stockQuotes, forexQuotes, mcxQuotes] = await Promise.all([
-            Promise.all(STOCKS_META.map((s) => fetchYahooQuote(s.yahoo))),
-            Promise.all(FOREX_META.map((f) => fetchYahooQuote(f.yahoo))),
-            Promise.all(MCX_META.map((m) => fetchYahooQuote(m.yahoo))),
-          ]);
+          const now = Date.now();
+          let payload = global.__txoStreamCache;
+          if (!payload || now - (global.__txoStreamCacheAt || 0) > 3500) {
+            const [stockQuotes, forexQuotes, mcxQuotes] = await Promise.all([
+              Promise.all(STOCKS_META.map((s) => fetchYahooQuote(s.yahoo))),
+              Promise.all(FOREX_META.map((f) => fetchYahooQuote(f.yahoo))),
+              Promise.all(MCX_META.map((m) => fetchYahooQuote(m.yahoo))),
+            ]);
 
-          const stocks = STOCKS_META.map((s, i) => {
-            const q = stockQuotes[i];
-            return {
-              ...s,
-              price: q ? fmtPrice(q.price, false) : '0.00',
-              chg: q ? fmtChg(q.pct) : '+0.00%',
-              up: q ? q.up : true,
-              high: q ? fmtPrice(q.high, false) : '0.00',
-              low: q ? fmtPrice(q.low, false) : '0.00',
-              open: q ? fmtPrice(q.open, false) : '0.00',
-              prevClose: q ? fmtPrice(q.prev, false) : '0.00',
-            };
-          });
+            const stocks = STOCKS_META.map((s, i) => {
+              const q = stockQuotes[i];
+              return {
+                ...s,
+                price: q ? fmtPrice(q.price, false) : '0.00',
+                chg: q ? fmtChg(q.pct) : '+0.00%',
+                up: q ? q.up : true,
+                high: q ? fmtPrice(q.high, false) : '0.00',
+                low: q ? fmtPrice(q.low, false) : '0.00',
+                open: q ? fmtPrice(q.open, false) : '0.00',
+                prevClose: q ? fmtPrice(q.prev, false) : '0.00',
+              };
+            });
 
-          const forex = FOREX_META.map((f, i) => {
-            const q = forexQuotes[i];
-            return {
-              ...f,
-              price: q ? fmtPrice(q.price, true) : '0.0000',
-              chg: q ? fmtChg(q.pct) : '+0.00%',
-              up: q ? q.up : true,
-              high: q ? fmtPrice(q.high, true) : '0.0000',
-              low: q ? fmtPrice(q.low, true) : '0.0000',
-              open: q ? fmtPrice(q.open, true) : '0.0000',
-              prevClose: q ? fmtPrice(q.prev, true) : '0.0000',
-            };
-          });
+            const forex = FOREX_META.map((f, i) => {
+              const q = forexQuotes[i];
+              return {
+                ...f,
+                price: q ? fmtPrice(q.price, true) : '0.0000',
+                chg: q ? fmtChg(q.pct) : '+0.00%',
+                up: q ? q.up : true,
+                high: q ? fmtPrice(q.high, true) : '0.0000',
+                low: q ? fmtPrice(q.low, true) : '0.0000',
+                open: q ? fmtPrice(q.open, true) : '0.0000',
+                prevClose: q ? fmtPrice(q.prev, true) : '0.0000',
+              };
+            });
 
-          const mcx = MCX_META.map((m, i) => {
-            const q = mcxQuotes[i];
-            return {
-              ...m,
-              price: q ? fmtPrice(q.price, false) : '0.00',
-              chg: q ? fmtChg(q.pct) : '+0.00%',
-              up: q ? q.up : true,
-              high: q ? fmtPrice(q.high, false) : '0.00',
-              low: q ? fmtPrice(q.low, false) : '0.00',
-              open: q ? fmtPrice(q.open, false) : '0.00',
-              prevClose: q ? fmtPrice(q.prev, false) : '0.00',
-            };
-          });
+            const mcx = MCX_META.map((m, i) => {
+              const q = mcxQuotes[i];
+              return {
+                ...m,
+                price: q ? fmtPrice(q.price, false) : '0.00',
+                chg: q ? fmtChg(q.pct) : '+0.00%',
+                up: q ? q.up : true,
+                high: q ? fmtPrice(q.high, false) : '0.00',
+                low: q ? fmtPrice(q.low, false) : '0.00',
+                open: q ? fmtPrice(q.open, false) : '0.00',
+                prevClose: q ? fmtPrice(q.prev, false) : '0.00',
+              };
+            });
 
-          if (!closed) {
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ stocks, forex, mcx })}\n\n`));
+            payload = JSON.stringify({ stocks, forex, mcx });
+            global.__txoStreamCache = payload;
+            global.__txoStreamCacheAt = now;
+          }
+
+          if (!closed && payload) {
+            controller.enqueue(encoder.encode(`data: ${payload}\n\n`));
           }
         } catch {
           // ignore transient tick errors
