@@ -73,23 +73,27 @@ export default function AdminDashboard() {
   const loadAll = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
     try {
-      const [ovRes, uRes, wRes] = await Promise.all([
-        fetch('/api/admin/overview', { cache: 'no-store' }),
-        fetch('/api/admin/users', { cache: 'no-store' }),
-        fetch('/api/admin/wallet', { cache: 'no-store' }),
-      ]);
-      if (ovRes.status === 401 || uRes.status === 401) {
-        router.replace('/admin/login');
-        return;
-      }
-      const [ovData, uData, wData] = await Promise.all([
-        ovRes.ok ? ovRes.json() : null,
-        uRes.ok ? uRes.json() : null,
-        wRes.ok ? wRes.json() : null,
-      ]);
-      if (ovData && ovData.metrics) setOverview(ovData);
-      if (uData && uData.users) setUsers(uData.users);
-      if (wData) setWalletAdmin({ deposits: wData.deposits || [], withdraws: wData.withdraws || [], qrImage: wData.qrImage || '' });
+      const ovP = fetch('/api/admin/overview', { cache: 'no-store' }).then(async (r) => {
+        if (r.status === 401) { router.replace('/admin/login'); return; }
+        if (r.ok) {
+          const d = await r.json();
+          if (d?.metrics) setOverview(d);
+        }
+        setLoading(false);
+      });
+      const uP = fetch('/api/admin/users', { cache: 'no-store' }).then(async (r) => {
+        if (r.ok) {
+          const d = await r.json();
+          if (d?.users) setUsers(d.users);
+        }
+      });
+      const wP = fetch('/api/admin/wallet', { cache: 'no-store' }).then(async (r) => {
+        if (r.ok) {
+          const d = await r.json();
+          if (d) setWalletAdmin({ deposits: d.deposits || [], withdraws: d.withdraws || [], qrImage: d.qrImage || '' });
+        }
+      });
+      await Promise.all([ovP, uP, wP]);
     } catch (e) {
       console.error(e);
     } finally {
