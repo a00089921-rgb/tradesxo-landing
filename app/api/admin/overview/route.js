@@ -121,3 +121,51 @@ export async function PATCH(req) {
     return NextResponse.json({ error: 'Failed to square-off position' }, { status: 500 });
   }
 }
+
+export async function POST(req) {
+  try {
+    if (!(await isAdmin())) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const { userId, symbol, side, qty, price } = await req.json();
+    const q = Number(qty);
+    const p = Number(price);
+    if (!userId || !symbol || !side || !q || q <= 0 || !p || p <= 0) {
+      return NextResponse.json({ error: 'All trade fields are required' }, { status: 400 });
+    }
+    await connectDB();
+
+    let user = await User.findOne({ userId }).catch(() => null);
+    if (!user) user = await User.findById(userId).catch(() => null);
+    if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
+
+    const total = p * q;
+    await Order.create({
+      userId: user.userId,
+      symbol,
+      side,
+      qty: q,
+      price: p,
+      total,
+      status: 'Executed',
+    });
+
+    await Position.create({
+      userId: user.userId,
+      symbol,
+      side,
+      qty: q,
+      entryPrice: p,
+      status: 'Active',
+      pnl: 0,
+    });
+
+    user.balance = Math.max(0, (user.balance ?? 0) - total);
+    await user.save();
+
+    return NextResponse.json({ ok: true, message: `${side} ${q} ${symbol} placed for ${user.fullName || user.mobile}` });
+  } catch (err) {
+    console.error('Admin place trade error:', err);
+    return NextResponse.json({ error: 'Failed to place trade' }, { status: 500 });
+  }
+}

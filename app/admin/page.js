@@ -60,6 +60,8 @@ export default function AdminDashboard() {
   // Positions tab state
   const [posSubTab, setPosSubTab] = useState('open'); // 'open' | 'closed'
   const [posSearch, setPosSearch] = useState('');
+  const [adminTrade, setAdminTrade] = useState({ userId: '', symbol: 'NIFTY 50', side: 'BUY', qty: '1', price: '25300' });
+  const [tradeBusy, setTradeBusy] = useState(false);
 
   // Create Admin state
   const [newAdmin, setNewAdmin] = useState({ newAdminId: '', name: '', password: '' });
@@ -738,6 +740,52 @@ export default function AdminDashboard() {
                   <div className="adm-page-head">
                     <h1>Position Management</h1>
                     <p>{openPositions.length} open • {closedPositions.length} closed</p>
+                  </div>
+
+
+                  {/* Place Trade for User */}
+                  <div className="adm-card" style={{ marginBottom: 16 }}>
+                    <div className="adm-card-title" style={{ marginBottom: 10 }}>Place Trade for User</div>
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        setTradeBusy(true);
+                        try {
+                          const r = await fetch('/api/admin/overview', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(adminTrade),
+                          });
+                          const d = await r.json().catch(() => ({}));
+                          if (r.ok) {
+                            showToast(d.message || 'Trade placed');
+                            loadAll(false);
+                          } else {
+                            showToast(d.error || 'Failed to place trade', 'error');
+                          }
+                        } finally {
+                          setTradeBusy(false);
+                        }
+                      }}
+                      style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}
+                    >
+                      <select className="adm-select" required value={adminTrade.userId} onChange={(e) => setAdminTrade({ ...adminTrade, userId: e.target.value })}>
+                        <option value="">Select User</option>
+                        {users.map((u) => (
+                          <option key={u._id} value={u._id}>{u.fullName || u.mobile} ({u.mobile})</option>
+                        ))}
+                      </select>
+                      <input className="adm-input" style={{ minWidth: 0 }} required placeholder="Symbol (e.g. NIFTY 50)" value={adminTrade.symbol} onChange={(e) => setAdminTrade({ ...adminTrade, symbol: e.target.value })} />
+                      <select className="adm-select" value={adminTrade.side} onChange={(e) => setAdminTrade({ ...adminTrade, side: e.target.value })}>
+                        <option value="BUY">BUY</option>
+                        <option value="SELL">SELL</option>
+                      </select>
+                      <input className="adm-input" style={{ minWidth: 0 }} type="number" min="1" required placeholder="Qty" value={adminTrade.qty} onChange={(e) => setAdminTrade({ ...adminTrade, qty: e.target.value })} />
+                      <input className="adm-input" style={{ minWidth: 0 }} type="number" step="0.01" required placeholder="Price ₹" value={adminTrade.price} onChange={(e) => setAdminTrade({ ...adminTrade, price: e.target.value })} />
+                      <button type="submit" disabled={tradeBusy} className="adm-primary-btn" style={{ marginTop: 0 }}>
+                        {tradeBusy ? 'Placing...' : 'Place Trade'}
+                      </button>
+                    </form>
                   </div>
 
                   <div className="adm-subtabs">
