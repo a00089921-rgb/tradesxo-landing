@@ -1170,6 +1170,7 @@ export default function DashboardPage() {
             {/* Quick Links */}
             <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, overflow: 'hidden' }}>
               {[
+                { label: 'Settlement Bill & Statements', action: () => setView('statement') },
                 { label: 'Orders', action: () => setView('orders') },
                 { label: 'Positions & Margin', action: () => setView('positions') },
                 { label: 'Settings', action: () => setView('settings') },
@@ -1343,6 +1344,76 @@ export default function DashboardPage() {
         );
       })()}
 
+
+
+      {/* SETTLEMENT BILL & STATEMENTS */}
+      {view === 'statement' && (
+        <div style={{ background: '#f5f7fb', minHeight: 'calc(100vh - 64px)', paddingBottom: 84 }}>
+          <div style={{ background: '#fff', padding: '12px 16px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <button type="button" onClick={() => setView('profile')} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid #e2e8f0', background: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <strong style={{ fontSize: 16.5, color: '#0f172a' }}>Settlement Bill &amp; Statements</strong>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const rows = [
+                  ['Type', 'Details', 'Amount/Price', 'Status', 'Date'],
+                  ...orders.map((o) => ['ORDER', `${o.side} ${o.symbol} x${o.qty}`, o.price, o.status, o.createdAt || '']),
+                  ...(walletData.deposits || []).map((d) => ['DEPOSIT', `UTR: ${d.utr}`, d.amount, d.status, d.createdAt || '']),
+                  ...(walletData.withdraws || []).map((w) => ['WITHDRAW', w.bankDetails || '', w.amount, w.status, w.createdAt || '']),
+                ];
+                const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `tradesxo-statement-${user.userId || 'account'}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Statement exported (CSV)', 'success');
+              }}
+              style={{ padding: '7px 12px', borderRadius: 8, border: 'none', background: '#2563eb', color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+            >
+              Export CSV
+            </button>
+          </div>
+
+          <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 14 }}>
+              <strong style={{ fontSize: 14, color: '#0f172a' }}>Trading History ({orders.length})</strong>
+              {orders.length === 0 ? (
+                <div style={{ fontSize: 12.5, color: '#94a3b8', marginTop: 8 }}>No trades yet.</div>
+              ) : (
+                orders.slice(0, 30).map((o) => (
+                  <div key={o._id} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: '1px solid #f1f5f9', fontSize: 12.5 }}>
+                    <div><strong>{o.side} {o.symbol}</strong> <span style={{ color: '#64748b' }}>x{o.qty}</span></div>
+                    <div style={{ textAlign: 'right' }}><strong>₹{Number(o.price || 0).toFixed(2)}</strong> <span style={{ color: '#059669', fontSize: 11 }}>{o.status}</span></div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 14 }}>
+              <strong style={{ fontSize: 14, color: '#0f172a' }}>Deposits &amp; Withdrawals ({(walletData.deposits?.length || 0) + (walletData.withdraws?.length || 0)})</strong>
+              {(walletData.deposits || []).map((d) => (
+                <div key={d._id} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: '1px solid #f1f5f9', fontSize: 12.5 }}>
+                  <div><strong style={{ color: '#059669' }}>DEPOSIT</strong> <span style={{ color: '#64748b' }}>UTR: {d.utr}</span></div>
+                  <div><strong>₹{d.amount}</strong> <span style={{ fontSize: 11, color: '#64748b' }}>{d.status}</span></div>
+                </div>
+              ))}
+              {(walletData.withdraws || []).map((w) => (
+                <div key={w._id} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', borderBottom: '1px solid #f1f5f9', fontSize: 12.5 }}>
+                  <div><strong style={{ color: '#dc2626' }}>WITHDRAW</strong> <span style={{ color: '#64748b' }}>{w.bankDetails}</span></div>
+                  <div><strong>₹{w.amount}</strong> <span style={{ fontSize: 11, color: '#64748b' }}>{w.status}</span></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* BOTTOM ORDER POPUP */}
       {bottomAlert && (
