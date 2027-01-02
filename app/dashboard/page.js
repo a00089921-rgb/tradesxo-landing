@@ -108,6 +108,7 @@ export default function DashboardPage() {
   const [walletData, setWalletData] = useState({ deposits: [], withdraws: [], qrImage: '' });
   const [walletMode, setWalletMode] = useState('none'); // 'none' | 'deposit' | 'withdraw'
   const [depStep, setDepStep] = useState(1);
+  const [wdStep, setWdStep] = useState(1);
   const [depForm, setDepForm] = useState({ amount: '', utr: '', proofImage: '' });
   const [wdForm, setWdForm] = useState({ amount: '', bankDetails: '' });
   const [walletMsg, setWalletMsg] = useState('');
@@ -1059,6 +1060,132 @@ export default function DashboardPage() {
       )}
 
     
+      
+      {view === 'withdraw' && (
+        <div style={{ background: '#f5f7fb', minHeight: 'calc(100vh - 64px)', paddingBottom: 84 }}>
+          <div style={{ background: '#fff', padding: '12px 16px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <button type="button" onClick={() => setView('wallet')} style={{ width: 34, height: 34, borderRadius: '50%', border: '1px solid #e2e8f0', background: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <strong style={{ fontSize: 17, color: '#0f172a' }}>Withdraw Funds</strong>
+          </div>
+          <div style={{ padding: 14 }}>
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 16 }}>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (wdStep === 1) {
+                    setWdStep(2);
+                    return;
+                  }
+                  setWdBusy(true);
+                  try {
+                    const res = await fetch('/api/wallet', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ type: 'withdraw', ...wdForm }),
+                    });
+                    const d = await res.json();
+                    showToast(d.message || d.error || 'Withdrawal request submitted', d.error ? 'error' : 'success');
+                    if (res.ok) {
+                      setView('wallet');
+                      setWdStep(1);
+                      setWdForm({ amount: '', bankDetails: '' });
+                      fetch('/api/wallet').then((r) => r.json()).then((w) => setWalletData({ deposits: w.deposits || [], withdraws: w.withdraws || [], qrImage: w.qrImage || '' }));
+                    }
+                  } finally {
+                    setWdBusy(false);
+                  }
+                }}
+                style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, fontWeight: 700, color: '#64748b', padding: '4px 0' }}>
+                  <span style={{ color: wdStep === 1 ? '#2563eb' : '#059669' }}>1. Amount</span>
+                  <span style={{ flex: 1, height: 1, background: '#e2e8f0', margin: '0 8px' }} />
+                  <span style={{ color: wdStep === 2 ? '#2563eb' : '#64748b' }}>2. Details</span>
+                  <span style={{ flex: 1, height: 1, background: '#e2e8f0', margin: '0 8px' }} />
+                  <span>3. Confirm</span>
+                </div>
+
+                {wdStep === 1 ? (
+                  <>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                        <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b' }}>WITHDRAW AMOUNT</span>
+                        <button type="button" onClick={() => setWdForm({ ...wdForm, amount: '' })} style={{ border: 'none', background: 'transparent', fontSize: 11.5, fontWeight: 700, color: '#2563eb', cursor: 'pointer' }}>Reset</button>
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+                        {[
+                          { label: '25%', pct: 0.25 },
+                          { label: '50%', pct: 0.5 },
+                          { label: '75%', pct: 0.75 },
+                          { label: 'All', pct: 1 },
+                        ].map((p) => (
+                          <button
+                            key={p.label}
+                            type="button"
+                            onClick={() => setWdForm({ ...wdForm, amount: String(Math.floor((user.balance || 0) * p.pct)) })}
+                            style={{ padding: '7px 4px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontSize: 11.5, fontWeight: 700, color: '#0f172a', cursor: 'pointer' }}
+                          >
+                            {p.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px 0' }}>
+                      <span style={{ fontSize: 22, fontWeight: 800, color: '#0f172a' }}>₹</span>
+                      <input
+                        required
+                        type="number"
+                        min="1"
+                        placeholder="0"
+                        value={wdForm.amount}
+                        onChange={(e) => setWdForm({ ...wdForm, amount: e.target.value })}
+                        style={{ width: 140, border: 'none', borderBottom: '2px solid #e2e8f0', fontSize: 30, fontWeight: 800, color: '#0f172a', textAlign: 'center', outline: 'none', background: 'transparent' }}
+                      />
+                    </div>
+
+                    <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12, padding: 12, fontSize: 12.5, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: '#64748b' }}>Withdrawal amount</span>
+                        <strong style={{ color: '#0f172a' }}>₹{Number(wdForm.amount || 0).toLocaleString('en-IN')}</strong>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span style={{ color: '#64748b' }}>Platform fee</span>
+                        <strong style={{ color: '#0f172a' }}>₹0 &middot; we don&apos;t charge one</strong>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #e2e8f0', paddingTop: 6 }}>
+                        <span style={{ color: '#64748b' }}>You will receive</span>
+                        <strong style={{ color: '#2563eb' }}>₹{Number(wdForm.amount || 0).toLocaleString('en-IN')}</strong>
+                      </div>
+                    </div>
+
+                    <button type="submit" className="btn btn-primary" style={{ width: '100%', height: 46, borderRadius: 12, fontSize: 14.5, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                      <span>Continue &bull; ₹{Number(wdForm.amount || 0).toLocaleString('en-IN')}</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                    <div style={{ textAlign: 'center', fontSize: 10.5, fontWeight: 700, color: '#059669' }}>
+                      100% SECURE PAYOUTS &bull; BANK &amp; UPI
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <label className="field"><span>Bank / UPI Details *</span><input required placeholder="UPI ID or Account Number & IFSC" value={wdForm.bankDetails} onChange={(e) => setWdForm({ ...wdForm, bankDetails: e.target.value })} /></label>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button type="button" onClick={() => setWdStep(1)} className="btn btn-ghost" style={{ flex: 1 }}>Back</button>
+                      <button type="submit" disabled={wdBusy} className="btn btn-primary" style={{ flex: 2, height: 44, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                        {wdBusy ? <span style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.35)', borderTopColor: '#fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.7s linear infinite' }} /> : 'Submit Withdraw Request'}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
       {view === 'wallet' && (
         <div className="app-content">
           <div className="app-head-bar">
@@ -1170,7 +1297,7 @@ export default function DashboardPage() {
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
                 <button type="button" onClick={() => { setView('deposit'); setDepStep(1); }} style={{ padding: '12px 6px', borderRadius: 12, border: '1px solid #bbf7d0', background: '#ecfdf5', color: '#059669', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Add</button>
-                <button type="button" onClick={() => { setView('wallet'); setWalletMode('withdraw'); }} style={{ padding: '12px 6px', borderRadius: 12, border: '1px solid #fde68a', background: '#fffbeb', color: '#d97706', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Withdraw</button>
+                <button type="button" onClick={() => { setView('withdraw'); setWdStep(1); }} style={{ padding: '12px 6px', borderRadius: 12, border: '1px solid #fde68a', background: '#fffbeb', color: '#d97706', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>Withdraw</button>
                 <button type="button" onClick={() => { setView('wallet'); setWalletMode('none'); }} style={{ padding: '12px 6px', borderRadius: 12, border: '1px solid #e2e8f0', background: '#f8fafc', color: '#334155', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>History</button>
               </div>
             </div>
