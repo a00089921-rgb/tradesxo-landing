@@ -11,7 +11,7 @@ export async function GET() {
     await connectDB();
     const [user, deposits, withdraws, qrSetting, upiSetting, bankSetting] = await Promise.all([
       User.findById(session.id).select('balance fullName'),
-      DepositRequest.find({ userId: session.userId }).sort({ createdAt: -1 }),
+      DepositRequest.find({ userId: session.userId }).select('-proofImage').sort({ createdAt: -1 }),
       WithdrawRequest.find({ userId: session.userId }).sort({ createdAt: -1 }),
       AppSetting.findOne({ key: 'payment_qr' }),
       AppSetting.findOne({ key: 'payment_upi' }),
