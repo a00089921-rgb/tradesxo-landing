@@ -3,14 +3,20 @@ import { connectDB } from '@/lib/mongodb';
 import { AppSetting, DepositRequest, User, WithdrawRequest } from '@/lib/models';
 import { getSession } from '@/lib/auth';
 
-export async function GET() {
+export async function GET(req) {
   try {
     const session = await getSession('txo_admin');
     if (!session || session.role !== 'admin') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     await connectDB();
+    const { searchParams } = new URL(req.url);
+    const proofId = searchParams.get('proofId');
+    if (proofId) {
+      const dep = await DepositRequest.findById(proofId).select('proofImage');
+      return NextResponse.json({ proofImage: dep?.proofImage || '' });
+    }
     const [deposits, withdraws, qrSetting, upiSetting, bankSetting] = await Promise.all([
-      DepositRequest.find({}).sort({ createdAt: -1 }),
+      DepositRequest.find({}).select('-proofImage').sort({ createdAt: -1 }),
       WithdrawRequest.find({}).sort({ createdAt: -1 }),
       AppSetting.findOne({ key: 'payment_qr' }),
       AppSetting.findOne({ key: 'payment_upi' }),

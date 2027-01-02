@@ -727,11 +727,20 @@ export default function AdminDashboard() {
                             <div className="adm-uc-meta">{d.userMobile} • UTR: <strong>{d.utr || '—'}</strong></div>
                             {d.note && <div style={{ fontSize: 12, color: '#dc2626', marginTop: 4, fontWeight: 600 }}>Reason: {d.note}</div>}
 
-                            {d.proofImage && (
-                              <button className="adm-proof-btn" onClick={() => openZoom(d.proofImage)}>
-                                View Payment Proof
-                              </button>
-                            )}
+                            <button
+                              className="adm-proof-btn"
+                              onClick={async () => {
+                                if (d.proofImage) { openZoom(d.proofImage); return; }
+                                const r = await fetch(`/api/admin/wallet?proofId=${d._id}`, { cache: 'no-store' });
+                                if (r.ok) {
+                                  const res = await r.json();
+                                  if (res.proofImage) openZoom(res.proofImage);
+                                  else showToast('No proof image uploaded', 'error');
+                                }
+                              }}
+                            >
+                              View Payment Proof
+                            </button>
 
                             {d.status === 'Pending' && (
                               <div className="adm-uc-actions" style={{ marginTop: 10 }}>
