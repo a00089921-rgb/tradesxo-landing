@@ -1283,7 +1283,7 @@ export default function DashboardPage() {
                       onChange={(e) => setLot(Math.max(1, Number(e.target.value) || 1))}
                       style={{ width: 52, border: 'none', textAlign: 'center', fontSize: 15, fontWeight: 800, color: '#0f172a', outline: 'none', background: 'transparent' }}
                     />
-                    <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748b' }}>LOT</div>
+                    <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748b' }}>LOT ({lot * (orderSheet.name.includes('NIFTY') ? 65 : 1)} QTY)</div>
                   </div>
                   <button type="button" onClick={() => setLot((l) => l + 1)} style={{ width: 30, height: 30, borderRadius: 8, border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: 16, fontWeight: 800, cursor: 'pointer' }}>+</button>
                 </div>
@@ -1297,8 +1297,8 @@ export default function DashboardPage() {
 
               {/* Intraday / Holding / Available */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginTop: 10, padding: '6px 2px', fontSize: 11.5 }}>
-                <div><div style={{ color: '#64748b', fontSize: 10, fontWeight: 700 }}>INTRADAY</div><strong style={{ color: '#0f172a' }}>{lp > 0 ? Math.floor((user.balance || 0) / lp) : 0}</strong></div>
-                <div><div style={{ color: '#64748b', fontSize: 10, fontWeight: 700 }}>HOLDING</div><strong style={{ color: '#0f172a' }}>{lp > 0 ? Math.floor((user.balance || 0) / lp) : 0}</strong></div>
+                <div><div style={{ color: '#64748b', fontSize: 10, fontWeight: 700 }}>INTRADAY</div><strong style={{ color: '#0f172a' }}>₹{Math.round(lp * lot * 0.1).toLocaleString('en-IN')}</strong></div>
+                <div><div style={{ color: '#64748b', fontSize: 10, fontWeight: 700 }}>HOLDING</div><strong style={{ color: '#0f172a' }}>₹{Math.round(lp * lot).toLocaleString('en-IN')}</strong></div>
                 <div style={{ textAlign: 'right' }}><div style={{ color: '#64748b', fontSize: 10, fontWeight: 700 }}>AVAILABLE</div><strong style={{ color: '#0f172a' }}>₹{(user.balance || 0).toLocaleString('en-IN')}</strong></div>
               </div>
               {!mktOpen && (
