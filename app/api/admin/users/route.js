@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import bcrypt from 'bcryptjs';
 import { connectDB } from '@/lib/mongodb';
 import { User } from '@/lib/models';
 import { getSession, signToken } from '@/lib/auth';
@@ -48,7 +49,29 @@ export async function DELETE(req) {
     }
 
     await connectDB();
-    const { id } = await req.json();
+    const body = await req.json();
+    if (body.action === 'create') {
+      const { fullName, mobile, password, balance } = body;
+      if (!fullName || !mobile || !password) {
+        return NextResponse.json({ error: 'Name, mobile and password are required' }, { status: 400 });
+      }
+      const existing = await User.findOne({ mobile });
+      if (existing) {
+        return NextResponse.json({ error: 'Mobile number already exists' }, { status: 400 });
+      }
+      const passwordHash = await bcrypt.hash(password, 10);
+      const userId = 'TXO' + Math.floor(100000 + Math.random() * 900000);
+      const newUser = await User.create({
+        userId,
+        fullName,
+        mobile,
+        passwordHash,
+        balance: Number(balance) || 0,
+        kycStatus: 'Verified',
+      });
+      return NextResponse.json({ ok: true, user: newUser });
+    }
+    const { id } = body;
     await User.findByIdAndDelete(id);
     return NextResponse.json({ message: 'User deleted' });
   } catch (err) {
@@ -63,7 +86,29 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     await connectDB();
-    const { id } = await req.json();
+    const body = await req.json();
+    if (body.action === 'create') {
+      const { fullName, mobile, password, balance } = body;
+      if (!fullName || !mobile || !password) {
+        return NextResponse.json({ error: 'Name, mobile and password are required' }, { status: 400 });
+      }
+      const existing = await User.findOne({ mobile });
+      if (existing) {
+        return NextResponse.json({ error: 'Mobile number already exists' }, { status: 400 });
+      }
+      const passwordHash = await bcrypt.hash(password, 10);
+      const userId = 'TXO' + Math.floor(100000 + Math.random() * 900000);
+      const newUser = await User.create({
+        userId,
+        fullName,
+        mobile,
+        passwordHash,
+        balance: Number(balance) || 0,
+        kycStatus: 'Verified',
+      });
+      return NextResponse.json({ ok: true, user: newUser });
+    }
+    const { id } = body;
     const user = await User.findById(id);
     if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
 

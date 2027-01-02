@@ -50,6 +50,9 @@ export default function AdminDashboard() {
   const [balAdjust, setBalAdjust] = useState({});
   const [balBusy, setBalBusy] = useState(null);
   const [actionModalUser, setActionModalUser] = useState(null);
+  const [newUserModal, setNewUserModal] = useState(false);
+  const [newUserForm, setNewUserForm] = useState({ fullName: '', mobile: '', password: '', balance: '' });
+  const [creatingUser, setCreatingUser] = useState(false);
 
   // Pay tab state
   const [paySubTab, setPaySubTab] = useState('deposits'); // 'deposits' | 'withdrawals'
@@ -528,9 +531,12 @@ export default function AdminDashboard() {
               {/* 2. ALL USERS */}
               {tab === 'users' && (
                 <div>
-                  <div className="adm-page-head">
-                    <h1>All users</h1>
-                    <p>{filteredUsers.length} users</p>
+                  <div className="adm-page-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div>
+                      <h1>All users</h1>
+                      <p>{filteredUsers.length} users</p>
+                    </div>
+                    <button className="adm-primary-btn" style={{ marginTop: 0, padding: '0 14px', height: 38, fontSize: 13 }} onClick={() => setNewUserModal(true)}>+ New User</button>
                   </div>
 
                   <div className="adm-filter-bar">
@@ -911,6 +917,56 @@ export default function AdminDashboard() {
 
       
       
+      
+      {/* Create New User Dialog */}
+      {newUserModal && (
+        <div className="adm-modal-backdrop" onClick={() => setNewUserModal(false)}>
+          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-head">
+              <h3>Create New User</h3>
+              <button className="adm-icon-btn" onClick={() => setNewUserModal(false)}>✕</button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setCreatingUser(true);
+                try {
+                  const r = await fetch('/api/admin/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'create', ...newUserForm }),
+                  });
+                  const d = await r.json().catch(() => ({}));
+                  if (r.ok) {
+                    showToast('User created successfully');
+                    setNewUserModal(false);
+                    setNewUserForm({ fullName: '', mobile: '', password: '', balance: '' });
+                    loadAll(false);
+                  } else {
+                    showToast(d.error || 'Failed to create user', 'error');
+                  }
+                } finally {
+                  setCreatingUser(false);
+                }
+              }}
+              className="adm-form"
+            >
+              <label>Full Name *</label>
+              <input className="adm-input" required placeholder="e.g. Rahul Sharma" value={newUserForm.fullName} onChange={(e) => setNewUserForm({ ...newUserForm, fullName: e.target.value })} />
+              <label>Mobile Number *</label>
+              <input className="adm-input" required placeholder="10-digit mobile" value={newUserForm.mobile} onChange={(e) => setNewUserForm({ ...newUserForm, mobile: e.target.value })} />
+              <label>Password *</label>
+              <input className="adm-input" type="password" required placeholder="Password" value={newUserForm.password} onChange={(e) => setNewUserForm({ ...newUserForm, password: e.target.value })} />
+              <label>Initial Balance (₹)</label>
+              <input className="adm-input" type="number" placeholder="0" value={newUserForm.balance} onChange={(e) => setNewUserForm({ ...newUserForm, balance: e.target.value })} />
+              <button type="submit" disabled={creatingUser} className="adm-primary-btn">
+                {creatingUser ? 'Creating...' : 'Create User'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* User Actions Dialog */}
       {actionModalUser && (
         <div className="adm-modal-backdrop" onClick={() => setActionModalUser(null)}>
