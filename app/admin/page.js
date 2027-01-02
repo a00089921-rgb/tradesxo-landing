@@ -606,7 +606,20 @@ export default function AdminDashboard() {
                             <button className="adm-btn-sm green" style={{ width: '100%', height: 36 }} onClick={() => handleKyc(u._id, 'Verified')}>Verify</button>
                             <button className="adm-btn-sm amber" style={{ width: '100%', height: 36 }} onClick={() => handleKyc(u._id, 'Rejected')}>Reject</button>
                             <button className="adm-btn-sm red" style={{ width: '100%', height: 36 }} onClick={() => handleRemoveUser(u._id)}>Remove</button>
-                            <button className="adm-btn-sm outline" style={{ width: '100%', height: 36 }} onClick={() => setSelectedUser(u)}>View KYC</button>
+                            <button
+                              className="adm-btn-sm outline"
+                              style={{ width: '100%', height: 36 }}
+                              onClick={async () => {
+                                setSelectedUser(u);
+                                const r = await fetch(`/api/admin/users?id=${u._id}`, { cache: 'no-store' });
+                                if (r.ok) {
+                                  const d = await r.json();
+                                  if (d?.user) setSelectedUser(d.user);
+                                }
+                              }}
+                            >
+                              View KYC
+                            </button>
                             <button
                               className="adm-btn-sm"
                               style={{ width: '100%', height: 36, background: '#2563eb', color: '#fff' }}

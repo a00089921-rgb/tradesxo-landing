@@ -3,7 +3,7 @@ import { connectDB } from '@/lib/mongodb';
 import { User } from '@/lib/models';
 import { getSession, signToken } from '@/lib/auth';
 
-export async function GET() {
+export async function GET(req) {
   try {
     const session = await getSession('txo_admin');
     if (!session || session.role !== 'admin') {
@@ -11,7 +11,13 @@ export async function GET() {
     }
 
     await connectDB();
-    const users = await User.find({}).select('-passwordHash').sort({ createdAt: -1 });
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get('id');
+    if (id) {
+      const user = await User.findById(id).select('-passwordHash');
+      return NextResponse.json({ user });
+    }
+    const users = await User.find({}).select('-passwordHash -panImage -aadharImage -selfieImage').sort({ createdAt: -1 });
     return NextResponse.json({ users });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
