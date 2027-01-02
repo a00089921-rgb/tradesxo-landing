@@ -51,7 +51,7 @@ export async function DELETE(req) {
     await connectDB();
     const body = await req.json();
     if (body.action === 'create') {
-      const { fullName, mobile, password, balance } = body;
+      const { fullName, mobile, email, password, panNumber, aadharNumber, balance } = body;
       if (!fullName || !mobile || !password) {
         return NextResponse.json({ error: 'Name, mobile and password are required' }, { status: 400 });
       }
@@ -65,6 +65,9 @@ export async function DELETE(req) {
         userId,
         fullName,
         mobile,
+        email: email || '',
+        panNumber: panNumber || '',
+        aadharNumber: aadharNumber || '',
         passwordHash,
         balance: Number(balance) || 0,
         kycStatus: 'Verified',
@@ -88,7 +91,7 @@ export async function POST(req) {
     await connectDB();
     const body = await req.json();
     if (body.action === 'create') {
-      const { fullName, mobile, password, balance } = body;
+      const { fullName, mobile, email, password, panNumber, aadharNumber, balance } = body;
       if (!fullName || !mobile || !password) {
         return NextResponse.json({ error: 'Name, mobile and password are required' }, { status: 400 });
       }
@@ -102,6 +105,9 @@ export async function POST(req) {
         userId,
         fullName,
         mobile,
+        email: email || '',
+        panNumber: panNumber || '',
+        aadharNumber: aadharNumber || '',
         passwordHash,
         balance: Number(balance) || 0,
         kycStatus: 'Verified',
