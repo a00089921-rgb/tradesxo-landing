@@ -374,7 +374,7 @@ export default function DashboardPage() {
               <button type="button" onClick={() => setShowBalDrop((v) => !v)} style={{ padding: '5px 11px', borderRadius: 10, border: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: 9.5, fontWeight: 700, color: '#64748b', lineHeight: 1 }}>M2M</div>
-                  <div style={{ fontSize: 13, fontWeight: 800, color: '#059669', marginTop: 2 }}>₹{(user.balance || 0).toLocaleString('en-IN')}</div>
+                  <div style={{ fontSize: 13, fontWeight: 800, color: '#059669', marginTop: 2 }}>₹{((user.balance || 0) + positions.filter((p) => p.status === 'Active').reduce((acc, p) => { const lp = getLivePrice(p.symbol) || Number(p.avgPrice || p.entryPrice || 0); const entry = Number(p.avgPrice || p.entryPrice || lp); return acc + (p.side === 'BUY' ? (lp - entry) * Number(p.qty || 0) : (entry - lp) * Number(p.qty || 0)); }, 0)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</div>
                 </div>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="2.5" style={{ transform: showBalDrop ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }}><path d="m6 9 6 6 6-6"/></svg>
               </button>
