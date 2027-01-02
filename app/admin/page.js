@@ -908,17 +908,29 @@ export default function AdminDashboard() {
               <button
                 className="adm-btn-sm"
                 style={{ width: '100%', height: 38, background: '#2563eb', color: '#fff' }}
+                disabled={balBusy === 'impersonate'}
                 onClick={async () => {
-                  const res = await fetch('/api/admin/users', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ id: actionModalUser._id }),
-                  });
-                  if (res.ok) window.location.href = '/dashboard';
-                  else showToast('Failed to login as user', 'error');
+                  setBalBusy('impersonate');
+                  try {
+                    const res = await fetch('/api/admin/users', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ id: actionModalUser._id }),
+                    });
+                    if (res.ok) {
+                      window.location.assign('/dashboard');
+                    } else {
+                      const d = await res.json().catch(() => ({}));
+                      showToast(d.error || 'Failed to login as user', 'error');
+                    }
+                  } catch {
+                    showToast('Network error', 'error');
+                  } finally {
+                    setBalBusy(null);
+                  }
                 }}
               >
-                Login as User
+                {balBusy === 'impersonate' ? <span style={{ width: 12, height: 12, border: '2px solid #fff', borderTopColor: 'transparent', borderRadius: '50%', display: 'inline-block', animation: 'admSpin 0.7s linear infinite' }} /> : 'Login as User'}
               </button>
             </div>
           </div>
