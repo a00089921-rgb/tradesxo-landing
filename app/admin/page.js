@@ -49,6 +49,7 @@ export default function AdminDashboard() {
   const [zoomScale, setZoomScale] = useState(1);
   const [balAdjust, setBalAdjust] = useState({});
   const [balBusy, setBalBusy] = useState(null);
+  const [openMenuUserId, setOpenMenuUserId] = useState(null);
 
   // Pay tab state
   const [paySubTab, setPaySubTab] = useState('deposits'); // 'deposits' | 'withdrawals'
@@ -557,13 +558,22 @@ export default function AdminDashboard() {
                     ) : (
                       pagedUsers.map((u) => (
                         <div className="adm-user-card" key={u._id}>
-                          <div className="adm-uc-top">
+                          <div className="adm-uc-top" style={{ position: 'relative' }}>
                             <div className="adm-badges">
                               <span className="adm-code-pill">#{u._id.slice(-6).toUpperCase()}</span>
                               <span className={`adm-status-pill ${u.kycStatus === 'Verified' ? 'ok' : u.kycStatus === 'Rejected' ? 'err' : 'warn'}`}>
                                 {u.kycStatus || 'Pending'}
                               </span>
                             </div>
+                            <button
+                              type="button"
+                              className="adm-icon-btn"
+                              style={{ width: 32, height: 32 }}
+                              onClick={() => setOpenMenuUserId(openMenuUserId === u._id ? null : u._id)}
+                              aria-label="User actions"
+                            >
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                            </button>
                           </div>
 
                           <div className="adm-uc-name">{u.fullName || 'Unnamed User'}</div>
@@ -587,8 +597,9 @@ export default function AdminDashboard() {
                             </div>
                           </div>
 
-                          {/* Full-Width Stacked Controls */}
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                          {/* Full-Width Stacked Controls inside Three-Dots Menu */}
+                          {openMenuUserId === u._id && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10, paddingTop: 10, borderTop: '1px solid #f1f5f9' }}>
                             <input
                               type="number"
                               className="adm-input"
@@ -636,6 +647,7 @@ export default function AdminDashboard() {
                               Login as User
                             </button>
                           </div>
+                          )}
                         </div>
                       ))
                     )}
