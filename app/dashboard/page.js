@@ -312,7 +312,7 @@ export default function DashboardPage() {
   };
 
   const exitPosition = async (pos) => {
-    const exitPrice = lastCandle.close || pos.entryPrice;
+    const exitPrice = getLivePrice(pos.symbol) || pos.entryPrice || pos.avgPrice;
     const res = await fetch('/api/orders', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -880,7 +880,7 @@ export default function DashboardPage() {
                         <div>
                           <strong style={{ fontSize: 15, color: '#0f172a' }}>{p.symbol}</strong>
                           <div style={{ fontSize: 11.5, color: '#64748b', marginTop: 2 }}>
-                            {entry.toFixed(2)} &rarr; {lp.toFixed(2)}
+                            {p.status === 'Active' ? `${entry.toFixed(2)} → ${lp.toFixed(2)}` : `Entry: ₹${entry.toFixed(2)} • Closed`}
                           </div>
                         </div>
                         {p.status === 'Active' && (
