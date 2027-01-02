@@ -29,7 +29,7 @@ export async function GET() {
       orders,
     ] = await Promise.all([
       User.countDocuments({}),
-      User.find({}, 'balance fullName mobile').lean(),
+      User.find({}, 'balance fullName mobile userId').lean(),
       Position.countDocuments({ status: 'Active' }),
       Order.countDocuments({ status: 'Executed' }),
       DepositRequest.countDocuments({ status: 'Pending' }),
@@ -45,17 +45,21 @@ export async function GET() {
 
     const userMap = {};
     for (const u of usersList) {
-      userMap[u._id.toString()] = {
+      const info = {
         fullName: u.fullName || 'User',
         mobile: u.mobile || '',
+        userId: u.userId || '',
       };
+      userMap[u._id.toString()] = info;
+      if (u.userId) userMap[u.userId] = info;
     }
 
     const enrichedPositions = positions.map((p) => ({
       ...p,
       _id: p._id.toString(),
+      avgPrice: Number(p.avgPrice || p.entryPrice || 0),
       userName: userMap[p.userId]?.fullName || 'User',
-      userMobile: userMap[p.userId]?.mobile || '',
+      userMobile: userMap[p.userId]?.mobile || p.userId || '',
     }));
 
     const enrichedOrders = orders.map((o) => ({
